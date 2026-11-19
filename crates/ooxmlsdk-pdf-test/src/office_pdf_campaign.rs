@@ -647,6 +647,17 @@ impl CampaignAssignment {
             )?,
         );
         options.field_update_time_zone = Some(observed.time_zone.clone());
+        if self.family == OfficeFamily::Word {
+            // Word DATE/TIME retain the opening snapshot throughout this
+            // headless transaction. Preserve the independent print clock.
+            options.field_open_datetime = Some(
+                crate::office_golden::parse_utc_datetime_in_reference_time_zone(
+                    &observed.clock.opened_at_utc,
+                    &observed.time_zone,
+                    &observed.format_locale,
+                )?,
+            );
+        }
         options.include_hidden_slides = self.office.print_hidden_slides;
         if let Some(name) = reference_opened_file_name(&crate::workspace_root(), self, record)? {
             options.source_file_name = Some(name);
@@ -660,6 +671,8 @@ impl CampaignAssignment {
         validate_reference_user_profile(&crate::workspace_root(), self, record)?;
         options.field_user_name = observed.user_name.clone();
         options.field_user_initials = observed.user_initials.clone();
+        validate_reference_attached_template(&crate::workspace_root(), self, record)?;
+        options.field_template_path = observed.attached_template_path.clone();
         options.linked_styles_template =
             reference_linked_styles_template(&crate::workspace_root(), self, record)?;
         options.english_hyphenation_dictionary =
@@ -693,6 +706,28 @@ fn reference_opened_file_path(
         return Err("reference input context storage path drift".into());
     }
     Ok(Some(path.to_string()))
+}
+
+fn validate_reference_attached_template(
+    root: &Path,
+    assignment: &CampaignAssignment,
+    record: &CampaignConversionRecord,
+) -> Result<(), String> {
+    let context = reference_input_context(root, assignment, record, "reference-attached-template")?;
+    let path = record
+        .render_environment
+        .as_ref()
+        .and_then(|environment| environment.attached_template_path.as_deref());
+    if let Some(path) = path {
+        let name = path.rsplit(['\\', '/']).next().unwrap_or_default();
+        validate_reference_opened_file_path(path, name)?;
+    }
+    if context.is_some_and(|context| {
+        path.is_none() || context["attached_template_path"] != serde_json::json!(path)
+    }) {
+        return Err("reference input context attached template drift".into());
+    }
+    Ok(())
 }
 
 fn validate_reference_user_profile(
@@ -1005,6 +1040,8 @@ pub struct OfficeRenderEnvironment {
     user_name: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     user_initials: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    attached_template_path: Option<String>,
     clock: OfficeReferenceClock,
 }
 
@@ -4447,6 +4484,7 @@ mod tests {
             opened_file_path: None,
             user_name: None,
             user_initials: None,
+            attached_template_path: None,
             clock: OfficeReferenceClock {
                 opened_at_utc: "2026-09-11T06:54:54Z".into(),
                 refresh_started_at_utc: "2026-09-11T06:54:55Z".into(),

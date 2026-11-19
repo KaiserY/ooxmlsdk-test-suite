@@ -1,0 +1,1412 @@
+{
+  "schema_version": 1,
+  "configuration_id": "8a844dc3a158e257a57a063b5497028082db6ba6c55f76765b6275a9db016d14",
+  "reason": "Standing user-authorized single-case reference revision after the independent visible implementation repair. Original source bytes, assigned PDF options and languages are unchanged. Specific evidence for checking this reference was44changed-source terminal-break controls: all actual native/SDK page counts agree. The saved and current original first pages are pixel-identical under the standard PDFium1333/flags17 rendering. One strict original export with Word16.0.20527.20112 has1page and passes the unchanged complete SDK comparison; the retained Word16.0.20326 reference has2pages with a blank final page. This records an observed exporter conflict and does not infer causality solely from build numbers. The SDK repair independently restores the VML conservative path enclosure: saved golden and SDK first-page808-point path bounds now exactly match, and first-page significant pixel fraction is0.001930094. All96native controls and2811affected previously protected cases pass;212private tests, actual devGDB and image review confirm the implementation. Pagination behavior, source/configuration and acceptance gates are unchanged. The reference revision itself is not a separate implementation gain.",
+  "user_approval": "沿用用户既有明确授权：确证的同类冲突按之前逻辑更新 golden，并保留历史和版本。",
+  "approval_scope": "standing instruction; no new per-case confirmation",
+  "reference_revision_is_separate_implementation_gain": false,
+  "source_unchanged": true,
+  "office_options_unchanged": true,
+  "acceptance_gates_unchanged": true,
+  "previous_conversion": {
+    "schema_version": 4,
+    "campaign_id": "office-ooxml-pdf-options-v2",
+    "assignment_algorithm": "sha256-balanced-marginals-v1",
+    "file": "sw/qa/extras/ooxmlimport/data/n820504.docx",
+    "family": "word",
+    "source_extension": "docx",
+    "source_bytes": 23684,
+    "source_sha256": "e8080d155808c49fc445502f163a9d709cd5147ea5196db7a17aff5cf5874e77",
+    "configuration_id": "8a844dc3a158e257a57a063b5497028082db6ba6c55f76765b6275a9db016d14",
+    "requested": {
+      "standards": [
+        "pdf_a3a"
+      ],
+      "compress_content_streams": false,
+      "ui_language": "fr-CA",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": false,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": false,
+      "open_bookmark_levels": 2,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 60,
+        "reduce_resolution": false,
+        "max_resolution_dpi": 600
+      },
+      "link_action": "remove_external_links",
+      "export_form_fields": true,
+      "viewer": {
+        "page_mode": "use_thumbs",
+        "page_layout": "default",
+        "magnification": "fit_width",
+        "initial_page": 1,
+        "hide_toolbar": false,
+        "hide_menubar": true,
+        "hide_window_controls": false,
+        "fit_window": false,
+        "center_window": false,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": "OOXMLSDK configured golden: LibreOffice/sw/qa/extras/ooxmlimport/data/n820504.docx",
+        "author": "ooxmlsdk-test-suite",
+        "subject": "Configured Office PDF fidelity",
+        "keywords": "ooxmlsdk,office,golden",
+        "creator": null,
+        "producer": null,
+        "creation_date": {
+          "year": 2026,
+          "month": 8,
+          "day": 18,
+          "hour": 12,
+          "minute": 0,
+          "second": 0,
+          "utc_offset_hour": 8,
+          "utc_offset_minute": 0
+        }
+      },
+      "embed_campaign_attachment": true
+    },
+    "effective": {
+      "standards": [
+        "pdf_a3a"
+      ],
+      "compress_content_streams": false,
+      "ui_language": "fr-CA",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": true,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": false,
+      "open_bookmark_levels": null,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 60,
+        "reduce_resolution": false,
+        "max_resolution_dpi": null
+      },
+      "link_action": "remove_external_links",
+      "export_form_fields": true,
+      "viewer": {
+        "page_mode": "use_thumbs",
+        "page_layout": "default",
+        "magnification": "fit_width",
+        "initial_page": 1,
+        "hide_toolbar": false,
+        "hide_menubar": true,
+        "hide_window_controls": false,
+        "fit_window": false,
+        "center_window": false,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": "OOXMLSDK configured golden: LibreOffice/sw/qa/extras/ooxmlimport/data/n820504.docx",
+        "author": "ooxmlsdk-test-suite",
+        "subject": "Configured Office PDF fidelity",
+        "keywords": "ooxmlsdk,office,golden",
+        "creator": null,
+        "producer": null,
+        "creation_date": {
+          "year": 2026,
+          "month": 8,
+          "day": 18,
+          "hour": 12,
+          "minute": 0,
+          "second": 0,
+          "utc_offset_hour": 8,
+          "utc_offset_minute": 0
+        }
+      },
+      "embed_campaign_attachment": true
+    },
+    "adjustments": [
+      {
+        "feature": "ui-language",
+        "reason": "application-generated UI strings currently fall back to English outside English and Chinese resource packs"
+      },
+      {
+        "feature": "tagged-pdf",
+        "reason": "the requested PDF/A conformance requires tagged PDF"
+      },
+      {
+        "feature": "image-downsampling",
+        "reason": "maximum image resolution is inactive when downsampling is disabled"
+      },
+      {
+        "feature": "bookmarks",
+        "reason": "open bookmark levels are inactive when bookmark export is disabled"
+      }
+    ],
+    "office_options": {
+      "quality": "print",
+      "include_document_properties": true,
+      "page_from": null,
+      "page_to": null,
+      "tagged_pdf": true,
+      "bookmarks": "none",
+      "pdf_a_1": true,
+      "bitmap_missing_fonts": true,
+      "print_hidden_slides": false
+    },
+    "status": "converted",
+    "reference_engine": "Microsoft Office",
+    "environment_id": "11e66c0c9eadf75fe526c94ebdb71b4a5b69a2139695b0e913ff297876ec121a",
+    "application": "Word",
+    "application_version": "16.0",
+    "application_build": "16.0.20326",
+    "output": "sw/qa/extras/ooxmlimport/data/n820504.docx.pdf",
+    "output_bytes": 54507,
+    "output_sha256": "1dbd5a702e3d1cfdda8869c1c4b6a4135f79966ecf2a3df453b3d8d51d08f2cd",
+    "observed_pdf": {
+      "header_version": "1.7",
+      "page_count": 2,
+      "tagged_pdf": true,
+      "has_outlines": false,
+      "pdf_a_part": 3,
+      "pdf_a_conformance": "A"
+    },
+    "render_environment": {
+      "ui_language": "fr-CA",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "time_zone": "Asia/Shanghai",
+      "windows_time_zone": "China Standard Time",
+      "clock": {
+        "opened_at_utc": "2026-09-11T12:35:52.2547377Z",
+        "refresh_started_at_utc": "2026-09-11T12:35:52.4169431Z",
+        "refresh_completed_at_utc": "2026-09-11T12:35:52.6085701Z",
+        "export_started_at_utc": "2026-09-11T12:35:52.6281068Z",
+        "export_completed_at_utc": "2026-09-11T12:35:53.1152171Z"
+      }
+    },
+    "converted_at_utc": "2026-09-11T12:35:56.223866499Z",
+    "elapsed_ms": 6407,
+    "attempts": 1,
+    "annotations": [],
+    "failure_class": "",
+    "error_code": "",
+    "error": ""
+  },
+  "revised_conversion": {
+    "schema_version": 4,
+    "campaign_id": "office-ooxml-pdf-options-v2",
+    "assignment_algorithm": "sha256-balanced-marginals-v1",
+    "file": "sw/qa/extras/ooxmlimport/data/n820504.docx",
+    "family": "word",
+    "source_extension": "docx",
+    "source_bytes": 23684,
+    "source_sha256": "e8080d155808c49fc445502f163a9d709cd5147ea5196db7a17aff5cf5874e77",
+    "configuration_id": "8a844dc3a158e257a57a063b5497028082db6ba6c55f76765b6275a9db016d14",
+    "requested": {
+      "standards": [
+        "pdf_a3a"
+      ],
+      "compress_content_streams": false,
+      "ui_language": "fr-CA",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": false,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": false,
+      "open_bookmark_levels": 2,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 60,
+        "reduce_resolution": false,
+        "max_resolution_dpi": 600
+      },
+      "link_action": "remove_external_links",
+      "export_form_fields": true,
+      "viewer": {
+        "page_mode": "use_thumbs",
+        "page_layout": "default",
+        "magnification": "fit_width",
+        "initial_page": 1,
+        "hide_toolbar": false,
+        "hide_menubar": true,
+        "hide_window_controls": false,
+        "fit_window": false,
+        "center_window": false,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": "OOXMLSDK configured golden: LibreOffice/sw/qa/extras/ooxmlimport/data/n820504.docx",
+        "author": "ooxmlsdk-test-suite",
+        "subject": "Configured Office PDF fidelity",
+        "keywords": "ooxmlsdk,office,golden",
+        "creator": null,
+        "producer": null,
+        "creation_date": {
+          "year": 2026,
+          "month": 8,
+          "day": 18,
+          "hour": 12,
+          "minute": 0,
+          "second": 0,
+          "utc_offset_hour": 8,
+          "utc_offset_minute": 0
+        }
+      },
+      "embed_campaign_attachment": true
+    },
+    "effective": {
+      "standards": [
+        "pdf_a3a"
+      ],
+      "compress_content_streams": false,
+      "ui_language": "fr-CA",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": true,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": false,
+      "open_bookmark_levels": null,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 60,
+        "reduce_resolution": false,
+        "max_resolution_dpi": null
+      },
+      "link_action": "remove_external_links",
+      "export_form_fields": true,
+      "viewer": {
+        "page_mode": "use_thumbs",
+        "page_layout": "default",
+        "magnification": "fit_width",
+        "initial_page": 1,
+        "hide_toolbar": false,
+        "hide_menubar": true,
+        "hide_window_controls": false,
+        "fit_window": false,
+        "center_window": false,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": "OOXMLSDK configured golden: LibreOffice/sw/qa/extras/ooxmlimport/data/n820504.docx",
+        "author": "ooxmlsdk-test-suite",
+        "subject": "Configured Office PDF fidelity",
+        "keywords": "ooxmlsdk,office,golden",
+        "creator": null,
+        "producer": null,
+        "creation_date": {
+          "year": 2026,
+          "month": 8,
+          "day": 18,
+          "hour": 12,
+          "minute": 0,
+          "second": 0,
+          "utc_offset_hour": 8,
+          "utc_offset_minute": 0
+        }
+      },
+      "embed_campaign_attachment": true
+    },
+    "adjustments": [
+      {
+        "feature": "ui-language",
+        "reason": "application-generated UI strings currently fall back to English outside English and Chinese resource packs"
+      },
+      {
+        "feature": "tagged-pdf",
+        "reason": "the requested PDF/A conformance requires tagged PDF"
+      },
+      {
+        "feature": "image-downsampling",
+        "reason": "maximum image resolution is inactive when downsampling is disabled"
+      },
+      {
+        "feature": "bookmarks",
+        "reason": "open bookmark levels are inactive when bookmark export is disabled"
+      }
+    ],
+    "office_options": {
+      "quality": "print",
+      "include_document_properties": true,
+      "page_from": null,
+      "page_to": null,
+      "tagged_pdf": true,
+      "bookmarks": "none",
+      "pdf_a_1": true,
+      "bitmap_missing_fonts": true,
+      "print_hidden_slides": false
+    },
+    "status": "converted",
+    "reference_engine": "Microsoft Office",
+    "environment_id": "cccf83225353fa31816797c7c0eef7f4370783f88a2dcb0449978e6684b9f205",
+    "application": "Word",
+    "application_version": "16.0",
+    "application_build": "16.0.20527",
+    "output": "sw/qa/extras/ooxmlimport/data/n820504.docx.pdf",
+    "output_bytes": 53924,
+    "output_sha256": "d2aff75a403c38a4c9bda9c1d88003047d5e9d388ca702eb79aed92c1ef0e711",
+    "observed_pdf": {
+      "header_version": "1.7",
+      "page_count": 1,
+      "tagged_pdf": true,
+      "has_outlines": false,
+      "pdf_a_part": 3,
+      "pdf_a_conformance": "A"
+    },
+    "render_environment": {
+      "ui_language": "fr-CA",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "time_zone": "Asia/Shanghai",
+      "windows_time_zone": "China Standard Time",
+      "clock": {
+        "opened_at_utc": "2026-11-06T04:44:37.9707367Z",
+        "refresh_started_at_utc": "2026-11-06T04:44:38.2344786Z",
+        "refresh_completed_at_utc": "2026-11-06T04:44:38.3960516Z",
+        "export_started_at_utc": "2026-11-06T04:44:38.4374494Z",
+        "export_completed_at_utc": "2026-11-06T04:44:39.0275410Z"
+      },
+      "update_fields_at_print": true
+    },
+    "converted_at_utc": "2026-11-06T04:44:39.0275410Z",
+    "elapsed_ms": 1834,
+    "attempts": 1,
+    "annotations": [
+      {
+        "kind": "reference-revision",
+        "configuration_id": "8a844dc3a158e257a57a063b5497028082db6ba6c55f76765b6275a9db016d14",
+        "previous_environment_id": "11e66c0c9eadf75fe526c94ebdb71b4a5b69a2139695b0e913ff297876ec121a",
+        "environment_id": "cccf83225353fa31816797c7c0eef7f4370783f88a2dcb0449978e6684b9f205",
+        "source_sha256": "e8080d155808c49fc445502f163a9d709cd5147ea5196db7a17aff5cf5874e77",
+        "output_sha256": "d2aff75a403c38a4c9bda9c1d88003047d5e9d388ca702eb79aed92c1ef0e711",
+        "reason": "Standing user-authorized single-case reference revision after the independent visible implementation repair. Original source bytes, assigned PDF options and languages are unchanged. Specific evidence for checking this reference was44changed-source terminal-break controls: all actual native/SDK page counts agree. The saved and current original first pages are pixel-identical under the standard PDFium1333/flags17 rendering. One strict original export with Word16.0.20527.20112 has1page and passes the unchanged complete SDK comparison; the retained Word16.0.20326 reference has2pages with a blank final page. This records an observed exporter conflict and does not infer causality solely from build numbers. The SDK repair independently restores the VML conservative path enclosure: saved golden and SDK first-page808-point path bounds now exactly match, and first-page significant pixel fraction is0.001930094. All96native controls and2811affected previously protected cases pass;212private tests, actual devGDB and image review confirm the implementation. Pagination behavior, source/configuration and acceptance gates are unchanged. The reference revision itself is not a separate implementation gain.",
+        "approved_by": "user",
+        "previous_output_sha256": "1dbd5a702e3d1cfdda8869c1c4b6a4135f79966ecf2a3df453b3d8d51d08f2cd",
+        "previous_application_build": "16.0.20326",
+        "application_build": "16.0.20527",
+        "previous_page_count": 2,
+        "page_count": 1
+      }
+    ],
+    "failure_class": "",
+    "error_code": "",
+    "error": ""
+  },
+  "original_full_office_version": "16.0.20326.20144",
+  "current_full_office_version": "16.0.20527.20112",
+  "environment_capture": {
+    "schema_version": 1,
+    "environment_id": "cccf83225353fa31816797c7c0eef7f4370783f88a2dcb0449978e6684b9f205",
+    "observed_at_utc": "2026-11-06T04:45:25.7671078Z",
+    "environment": {
+      "schema_version": 1,
+      "campaign_id": "office-ooxml-pdf-options-v2",
+      "converter_version": 2,
+      "probe_script_sha256": "7ef90e02af0b4bf5e74be0d46a394b0a555f697f3dfa62147f170e07e71556e4",
+      "controller_script_sha256": "a33a2697c363d68c5dd8e76db16b99223839357f6469a1101004421cf8b7eb66",
+      "environment_helper_sha256": "16f0694a8b9c0c11223263f16c3158fa96d312eaf9affe6dc3d312671eb9dcc2",
+      "reference_engine": "Microsoft Office",
+      "windows": {
+        "product_name": "Windows 10 Pro",
+        "display_version": "25H2",
+        "full_build": "26200.9711"
+      },
+      "office": {
+        "ui_languages": [
+          "de-DE",
+          "en-US",
+          "es-MX",
+          "fr-CA",
+          "ja-JP",
+          "ko-KR",
+          "zh-CN",
+          "zh-TW"
+        ],
+        "applications": [
+          {
+            "name": "Word",
+            "ui_language": "de-DE",
+            "version": "16.0"
+          },
+          {
+            "name": "Excel",
+            "ui_language": "de-DE",
+            "version": "16.0"
+          },
+          {
+            "name": "PowerPoint",
+            "ui_language": "de-DE",
+            "version": "16.0"
+          }
+        ],
+        "platform": "x64",
+        "product_release_ids": "O365ProPlusRetail",
+        "version_to_report": "16.0.20527.20112"
+      },
+      "locale": {
+        "culture": "zh-CN",
+        "ui_culture": "de-DE",
+        "document_language": "zh-CN",
+        "iana_time_zone": "Asia/Shanghai",
+        "time_zone": "China Standard Time"
+      },
+      "default_paper": {
+        "name": "A4",
+        "width_hundredths_inch": 827,
+        "height_hundredths_inch": 1169,
+        "landscape": false
+      },
+      "fonts": {
+        "file_count": 932,
+        "fingerprint_kind": "name-size-mtime",
+        "sha256": "d798b1247882a615681b01bba74e58bad4940c5954b6aa3041a14c9b70d0a2d7"
+      },
+      "dependencies": [
+        "probe-script",
+        "environment-controller",
+        "office-build",
+        "windows-build",
+        "installed-font-files",
+        "locale-and-time-zone",
+        "default-paper",
+        "per-source-office-export-configuration"
+      ]
+    },
+    "approved_references": [
+      {
+        "configuration_id": "8a844dc3a158e257a57a063b5497028082db6ba6c55f76765b6275a9db016d14",
+        "source_sha256": "e8080d155808c49fc445502f163a9d709cd5147ea5196db7a17aff5cf5874e77",
+        "output_sha256": "d2aff75a403c38a4c9bda9c1d88003047d5e9d388ca702eb79aed92c1ef0e711"
+      }
+    ]
+  },
+  "evidence_owner": "/tmp/ooxmlsdk-n820504-20261106",
+  "native_modules": [
+    {
+      "path": "C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE",
+      "version": "16.0.20527.20112",
+      "sha256": "e3c23a9bdde0ebeea66e159d852581beec4d8f102e8f31354d2f35cc5573d0c3"
+    },
+    {
+      "path": "C:\\Program Files\\Microsoft Office\\root\\Office16\\WWLIB.DLL",
+      "version": "16.0.20527.20112",
+      "sha256": "a95f99d0b8f91fda9733ddbd59700fb9f4c589fe0162669f35927629549b13d8"
+    },
+    {
+      "path": "C:\\Program Files\\Microsoft Office\\root\\Office16\\CHART.DLL",
+      "version": "16.0.20527.20088",
+      "sha256": "392e6a8164125c2deade89c295f799c5996ce869d8192203d5060021cedebbe0"
+    }
+  ],
+  "original_controls": {
+    "status": "ACTUAL_NATIVE_EXPORTS_VERIFIED",
+    "partial_prefix": null,
+    "queue_summary": {
+      "cases": [
+        {
+          "index": 0,
+          "file": "control-00.docx",
+          "exit_code": 0,
+          "remaining_office_processes": []
+        }
+      ],
+      "language_snapshot_equal": true,
+      "host_snapshot_equal": true,
+      "remaining_office_processes": []
+    },
+    "cases": [
+      {
+        "index": 0,
+        "spec": {
+          "kind": "strict-original-unchanged"
+        },
+        "source": "/tmp/ooxmlsdk-n820504-20261106/native-original-v10/inputs/control-00.docx",
+        "sha256": "e8080d155808c49fc445502f163a9d709cd5147ea5196db7a17aff5cf5874e77",
+        "options": {
+          "quality": "print",
+          "include_document_properties": true,
+          "page_from": null,
+          "page_to": null,
+          "tagged_pdf": true,
+          "bookmarks": "none",
+          "pdf_a_1": true,
+          "bitmap_missing_fonts": true,
+          "print_hidden_slides": false
+        },
+        "environment": {
+          "ui_language": "fr-CA",
+          "format_locale": "zh-CN",
+          "document_language": "zh-CN",
+          "time_zone": "Asia/Shanghai"
+        },
+        "original_source_exported": true,
+        "pdf": "/tmp/ooxmlsdk-n820504-20261106/native-original-v10/jobs/00/output/case-000.pdf",
+        "pdf_sha256": "d2aff75a403c38a4c9bda9c1d88003047d5e9d388ca702eb79aed92c1ef0e711",
+        "receipt": "/tmp/ooxmlsdk-n820504-20261106/native-original-v10/jobs/00/output/case-000.json",
+        "print_observer": "/tmp/ooxmlsdk-n820504-20261106/native-original-v10/jobs/00/output/_worker-stage/case-000/control-00.pdf.print-options.json",
+        "pages": [
+          {
+            "fill_paths": 1,
+            "curves": 0,
+            "lines": 681,
+            "path_hash": "be7b6ac4148fd7fee17132e93b888b68ae4202d765c559cb16014977b334282e"
+          }
+        ]
+      }
+    ]
+  },
+  "native_vs_sdk": {
+    "status": "ACTUAL_DIAGNOSTIC_DERIVATIVE_AUDITS",
+    "runtime": "v1242",
+    "count": 1,
+    "cases": [
+      {
+        "index": 0,
+        "kind": "strict-original-unchanged",
+        "source": "/tmp/ooxmlsdk-n820504-20261106/native-original-v10-sdk-v1242/00/control.docx",
+        "source_sha256": "e8080d155808c49fc445502f163a9d709cd5147ea5196db7a17aff5cf5874e77",
+        "golden": "/tmp/ooxmlsdk-n820504-20261106/native-original-v10-sdk-v1242/00/control.docx.pdf",
+        "golden_sha256": "d2aff75a403c38a4c9bda9c1d88003047d5e9d388ca702eb79aed92c1ef0e711",
+        "candidate": "/tmp/ooxmlsdk-n820504-20261106/native-original-v10-sdk-v1242/00/candidate.pdf",
+        "candidate_sha256": "22e0863555fd9edcf9eaf315b32470802fc25a9c882393b4775fb54aa3bb510c",
+        "task": "/tmp/ooxmlsdk-n820504-20261106/native-original-v10-sdk-v1242/00/task.json",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-original-v10-sdk-v1242/00/result.json",
+        "verdict": "PASS"
+      }
+    ],
+    "build": {
+      "runtime": "v1242",
+      "mode": "release",
+      "command": [
+        "cargo",
+        "build",
+        "-p",
+        "ooxmlsdk-pdf-test",
+        "--bin",
+        "office_pdf_campaign",
+        "--release",
+        "--message-format=json"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 143.47980931100028,
+      "binary": "/home/kazeno/git/ooxmlsdk-test-suite/target/release/office_pdf_campaign",
+      "binary_sha256": "16fd30ea5008deba74e23b534cf71a26bf2cdbe68fa259ac937abf8bb185ac9e",
+      "source_manifest": "/tmp/ooxmlsdk-batch63-20261023/source-v1242/manifest.json",
+      "source_manifest_sha256": "143f0ed9a64291739a32659abde27b34141c5196bd913dc621f87457d667632b",
+      "command_receipt": {
+        "path": "/tmp/ooxmlsdk-batch63-20261023/build-release-v1242/receipt.json",
+        "sha256": "624d6490b4115401629ef881a5bd4ab0fe4cf8ed1c307b668a53c858c29bbbe1"
+      },
+      "execution": "CURRENT_SOURCE_MATCHED_RUNTIME"
+    }
+  },
+  "native_matrix": {
+    "status": "ACTUAL_NATIVE_MATRIX_COMPARISON",
+    "runtime": "v1242",
+    "count": 96,
+    "passed": 96,
+    "previous_passed": 54,
+    "regressions": [],
+    "cases": [
+      {
+        "native_owner": "native-terminal-break-v2",
+        "index": 0,
+        "previous": "FAIL",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-terminal-break-v2-sdk-v1242/00/result.json"
+      },
+      {
+        "native_owner": "native-terminal-break-v2",
+        "index": 1,
+        "previous": "FAIL",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-terminal-break-v2-sdk-v1242/01/result.json"
+      },
+      {
+        "native_owner": "native-terminal-break-v2",
+        "index": 2,
+        "previous": "FAIL",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-terminal-break-v2-sdk-v1242/02/result.json"
+      },
+      {
+        "native_owner": "native-terminal-break-v2",
+        "index": 3,
+        "previous": "FAIL",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-terminal-break-v2-sdk-v1242/03/result.json"
+      },
+      {
+        "native_owner": "native-terminal-break-v2",
+        "index": 4,
+        "previous": "FAIL",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-terminal-break-v2-sdk-v1242/04/result.json"
+      },
+      {
+        "native_owner": "native-terminal-break-v2",
+        "index": 5,
+        "previous": "FAIL",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-terminal-break-v2-sdk-v1242/05/result.json"
+      },
+      {
+        "native_owner": "native-terminal-break-v2",
+        "index": 6,
+        "previous": "FAIL",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-terminal-break-v2-sdk-v1242/06/result.json"
+      },
+      {
+        "native_owner": "native-terminal-break-v2",
+        "index": 7,
+        "previous": "FAIL",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-terminal-break-v2-sdk-v1242/07/result.json"
+      },
+      {
+        "native_owner": "native-terminal-break-v2",
+        "index": 8,
+        "previous": "FAIL",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-terminal-break-v2-sdk-v1242/08/result.json"
+      },
+      {
+        "native_owner": "native-terminal-break-v2",
+        "index": 9,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-terminal-break-v2-sdk-v1242/09/result.json"
+      },
+      {
+        "native_owner": "native-terminal-break-v2",
+        "index": 10,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-terminal-break-v2-sdk-v1242/10/result.json"
+      },
+      {
+        "native_owner": "native-terminal-break-v2",
+        "index": 11,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-terminal-break-v2-sdk-v1242/11/result.json"
+      },
+      {
+        "native_owner": "native-terminal-break-v2",
+        "index": 12,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-terminal-break-v2-sdk-v1242/12/result.json"
+      },
+      {
+        "native_owner": "native-terminal-break-v2",
+        "index": 13,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-terminal-break-v2-sdk-v1242/13/result.json"
+      },
+      {
+        "native_owner": "native-terminal-break-v2",
+        "index": 14,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-terminal-break-v2-sdk-v1242/14/result.json"
+      },
+      {
+        "native_owner": "native-terminal-break-v2",
+        "index": 15,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-terminal-break-v2-sdk-v1242/15/result.json"
+      },
+      {
+        "native_owner": "native-terminal-break-v2",
+        "index": 16,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-terminal-break-v2-sdk-v1242/16/result.json"
+      },
+      {
+        "native_owner": "native-terminal-break-v2",
+        "index": 17,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-terminal-break-v2-sdk-v1242/17/result.json"
+      },
+      {
+        "native_owner": "native-terminal-break-v2",
+        "index": 18,
+        "previous": "FAIL",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-terminal-break-v2-sdk-v1242/18/result.json"
+      },
+      {
+        "native_owner": "native-terminal-break-v2",
+        "index": 19,
+        "previous": "FAIL",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-terminal-break-v2-sdk-v1242/19/result.json"
+      },
+      {
+        "native_owner": "native-terminal-break-v2",
+        "index": 20,
+        "previous": "FAIL",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-terminal-break-v2-sdk-v1242/20/result.json"
+      },
+      {
+        "native_owner": "native-terminal-break-v2",
+        "index": 21,
+        "previous": "FAIL",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-terminal-break-v2-sdk-v1242/21/result.json"
+      },
+      {
+        "native_owner": "native-terminal-break-v2",
+        "index": 22,
+        "previous": "FAIL",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-terminal-break-v2-sdk-v1242/22/result.json"
+      },
+      {
+        "native_owner": "native-terminal-break-v2",
+        "index": 23,
+        "previous": "FAIL",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-terminal-break-v2-sdk-v1242/23/result.json"
+      },
+      {
+        "native_owner": "native-terminal-break-v2",
+        "index": 24,
+        "previous": "FAIL",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-terminal-break-v2-sdk-v1242/24/result.json"
+      },
+      {
+        "native_owner": "native-terminal-break-v2",
+        "index": 25,
+        "previous": "FAIL",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-terminal-break-v2-sdk-v1242/25/result.json"
+      },
+      {
+        "native_owner": "native-terminal-break-v2",
+        "index": 26,
+        "previous": "FAIL",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-terminal-break-v2-sdk-v1242/26/result.json"
+      },
+      {
+        "native_owner": "native-terminal-break-v2",
+        "index": 27,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-terminal-break-v2-sdk-v1242/27/result.json"
+      },
+      {
+        "native_owner": "native-terminal-break-v2",
+        "index": 28,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-terminal-break-v2-sdk-v1242/28/result.json"
+      },
+      {
+        "native_owner": "native-terminal-break-v2",
+        "index": 29,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-terminal-break-v2-sdk-v1242/29/result.json"
+      },
+      {
+        "native_owner": "native-terminal-break-v2",
+        "index": 30,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-terminal-break-v2-sdk-v1242/30/result.json"
+      },
+      {
+        "native_owner": "native-terminal-break-v2",
+        "index": 31,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-terminal-break-v2-sdk-v1242/31/result.json"
+      },
+      {
+        "native_owner": "native-terminal-break-v2",
+        "index": 32,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-terminal-break-v2-sdk-v1242/32/result.json"
+      },
+      {
+        "native_owner": "native-terminal-break-v2",
+        "index": 33,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-terminal-break-v2-sdk-v1242/33/result.json"
+      },
+      {
+        "native_owner": "native-terminal-break-v2",
+        "index": 34,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-terminal-break-v2-sdk-v1242/34/result.json"
+      },
+      {
+        "native_owner": "native-terminal-break-v2",
+        "index": 35,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-terminal-break-v2-sdk-v1242/35/result.json"
+      },
+      {
+        "native_owner": "native-terminal-break-v2",
+        "index": 36,
+        "previous": "FAIL",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-terminal-break-v2-sdk-v1242/36/result.json"
+      },
+      {
+        "native_owner": "native-terminal-break-v2",
+        "index": 37,
+        "previous": "FAIL",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-terminal-break-v2-sdk-v1242/37/result.json"
+      },
+      {
+        "native_owner": "native-terminal-break-v2",
+        "index": 38,
+        "previous": "FAIL",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-terminal-break-v2-sdk-v1242/38/result.json"
+      },
+      {
+        "native_owner": "native-terminal-break-v2",
+        "index": 39,
+        "previous": "FAIL",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-terminal-break-v2-sdk-v1242/39/result.json"
+      },
+      {
+        "native_owner": "native-terminal-break-v2",
+        "index": 40,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-terminal-break-v2-sdk-v1242/40/result.json"
+      },
+      {
+        "native_owner": "native-terminal-break-v2",
+        "index": 41,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-terminal-break-v2-sdk-v1242/41/result.json"
+      },
+      {
+        "native_owner": "native-terminal-break-v2",
+        "index": 42,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-terminal-break-v2-sdk-v1242/42/result.json"
+      },
+      {
+        "native_owner": "native-terminal-break-v2",
+        "index": 43,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-terminal-break-v2-sdk-v1242/43/result.json"
+      },
+      {
+        "native_owner": "native-group-origin-v3",
+        "index": 0,
+        "previous": "FAIL",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-group-origin-v3-sdk-v1242/00/result.json"
+      },
+      {
+        "native_owner": "native-group-origin-v3",
+        "index": 1,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-group-origin-v3-sdk-v1242/01/result.json"
+      },
+      {
+        "native_owner": "native-group-origin-v3",
+        "index": 2,
+        "previous": "FAIL",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-group-origin-v3-sdk-v1242/02/result.json"
+      },
+      {
+        "native_owner": "native-group-origin-v3",
+        "index": 3,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-group-origin-v3-sdk-v1242/03/result.json"
+      },
+      {
+        "native_owner": "native-group-origin-v3",
+        "index": 4,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-group-origin-v3-sdk-v1242/04/result.json"
+      },
+      {
+        "native_owner": "native-group-origin-v3",
+        "index": 5,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-group-origin-v3-sdk-v1242/05/result.json"
+      },
+      {
+        "native_owner": "native-group-origin-v3",
+        "index": 6,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-group-origin-v3-sdk-v1242/06/result.json"
+      },
+      {
+        "native_owner": "native-group-origin-v3",
+        "index": 7,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-group-origin-v3-sdk-v1242/07/result.json"
+      },
+      {
+        "native_owner": "native-group-origin-v3",
+        "index": 8,
+        "previous": "FAIL",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-group-origin-v3-sdk-v1242/08/result.json"
+      },
+      {
+        "native_owner": "native-group-origin-v3",
+        "index": 9,
+        "previous": "FAIL",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-group-origin-v3-sdk-v1242/09/result.json"
+      },
+      {
+        "native_owner": "native-group-origin-v3",
+        "index": 10,
+        "previous": "FAIL",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-group-origin-v3-sdk-v1242/10/result.json"
+      },
+      {
+        "native_owner": "native-group-origin-v3",
+        "index": 11,
+        "previous": "FAIL",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-group-origin-v3-sdk-v1242/11/result.json"
+      },
+      {
+        "native_owner": "native-group-origin-v3",
+        "index": 12,
+        "previous": "FAIL",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-group-origin-v3-sdk-v1242/12/result.json"
+      },
+      {
+        "native_owner": "native-group-origin-v3",
+        "index": 13,
+        "previous": "FAIL",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-group-origin-v3-sdk-v1242/13/result.json"
+      },
+      {
+        "native_owner": "native-group-origin-v3",
+        "index": 14,
+        "previous": "FAIL",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-group-origin-v3-sdk-v1242/14/result.json"
+      },
+      {
+        "native_owner": "native-group-origin-v3",
+        "index": 15,
+        "previous": "FAIL",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-group-origin-v3-sdk-v1242/15/result.json"
+      },
+      {
+        "native_owner": "native-path-bounds-v4",
+        "index": 0,
+        "previous": "FAIL",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-path-bounds-v4-sdk-v1242/00/result.json"
+      },
+      {
+        "native_owner": "native-path-bounds-v4",
+        "index": 1,
+        "previous": "FAIL",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-path-bounds-v4-sdk-v1242/01/result.json"
+      },
+      {
+        "native_owner": "native-path-bounds-v4",
+        "index": 2,
+        "previous": "FAIL",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-path-bounds-v4-sdk-v1242/02/result.json"
+      },
+      {
+        "native_owner": "native-path-bounds-v4",
+        "index": 3,
+        "previous": "FAIL",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-path-bounds-v4-sdk-v1242/03/result.json"
+      },
+      {
+        "native_owner": "native-path-bounds-v4",
+        "index": 4,
+        "previous": "FAIL",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-path-bounds-v4-sdk-v1242/04/result.json"
+      },
+      {
+        "native_owner": "native-path-bounds-v4",
+        "index": 5,
+        "previous": "FAIL",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-path-bounds-v4-sdk-v1242/05/result.json"
+      },
+      {
+        "native_owner": "native-path-bounds-v4",
+        "index": 6,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-path-bounds-v4-sdk-v1242/06/result.json"
+      },
+      {
+        "native_owner": "native-path-bounds-v4",
+        "index": 7,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-path-bounds-v4-sdk-v1242/07/result.json"
+      },
+      {
+        "native_owner": "native-path-bounds-v4",
+        "index": 8,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-path-bounds-v4-sdk-v1242/08/result.json"
+      },
+      {
+        "native_owner": "native-path-bounds-v4",
+        "index": 9,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-path-bounds-v4-sdk-v1242/09/result.json"
+      },
+      {
+        "native_owner": "native-path-bounds-v4",
+        "index": 10,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-path-bounds-v4-sdk-v1242/10/result.json"
+      },
+      {
+        "native_owner": "native-path-bounds-v4",
+        "index": 11,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-path-bounds-v4-sdk-v1242/11/result.json"
+      },
+      {
+        "native_owner": "native-path-bounds-v4",
+        "index": 12,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-path-bounds-v4-sdk-v1242/12/result.json"
+      },
+      {
+        "native_owner": "native-path-bounds-v4",
+        "index": 13,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-path-bounds-v4-sdk-v1242/13/result.json"
+      },
+      {
+        "native_owner": "native-path-bounds-v4",
+        "index": 14,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-path-bounds-v4-sdk-v1242/14/result.json"
+      },
+      {
+        "native_owner": "native-path-bounds-v4",
+        "index": 15,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-path-bounds-v4-sdk-v1242/15/result.json"
+      },
+      {
+        "native_owner": "native-path-bounds-v4",
+        "index": 16,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-path-bounds-v4-sdk-v1242/16/result.json"
+      },
+      {
+        "native_owner": "native-path-bounds-v4",
+        "index": 17,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-path-bounds-v4-sdk-v1242/17/result.json"
+      },
+      {
+        "native_owner": "native-path-bounds-v4",
+        "index": 18,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-path-bounds-v4-sdk-v1242/18/result.json"
+      },
+      {
+        "native_owner": "native-path-bounds-v4",
+        "index": 19,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-path-bounds-v4-sdk-v1242/19/result.json"
+      },
+      {
+        "native_owner": "native-path-bounds-v4",
+        "index": 20,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-path-bounds-v4-sdk-v1242/20/result.json"
+      },
+      {
+        "native_owner": "native-path-bounds-v4",
+        "index": 21,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-path-bounds-v4-sdk-v1242/21/result.json"
+      },
+      {
+        "native_owner": "native-path-bounds-v4",
+        "index": 22,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-path-bounds-v4-sdk-v1242/22/result.json"
+      },
+      {
+        "native_owner": "native-path-bounds-v4",
+        "index": 23,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-path-bounds-v4-sdk-v1242/23/result.json"
+      },
+      {
+        "native_owner": "native-authored-origin-v9",
+        "index": 0,
+        "previous": "FAIL",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-authored-origin-v9-sdk-v1242/00/result.json"
+      },
+      {
+        "native_owner": "native-authored-origin-v9",
+        "index": 1,
+        "previous": "FAIL",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-authored-origin-v9-sdk-v1242/01/result.json"
+      },
+      {
+        "native_owner": "native-authored-origin-v9",
+        "index": 2,
+        "previous": "FAIL",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-authored-origin-v9-sdk-v1242/02/result.json"
+      },
+      {
+        "native_owner": "native-authored-origin-v9",
+        "index": 3,
+        "previous": "FAIL",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-authored-origin-v9-sdk-v1242/03/result.json"
+      },
+      {
+        "native_owner": "native-authored-origin-v9",
+        "index": 4,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-authored-origin-v9-sdk-v1242/04/result.json"
+      },
+      {
+        "native_owner": "native-authored-origin-v9",
+        "index": 5,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-authored-origin-v9-sdk-v1242/05/result.json"
+      },
+      {
+        "native_owner": "native-authored-origin-v9",
+        "index": 6,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-authored-origin-v9-sdk-v1242/06/result.json"
+      },
+      {
+        "native_owner": "native-authored-origin-v9",
+        "index": 7,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-authored-origin-v9-sdk-v1242/07/result.json"
+      },
+      {
+        "native_owner": "native-authored-origin-v9",
+        "index": 8,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-authored-origin-v9-sdk-v1242/08/result.json"
+      },
+      {
+        "native_owner": "native-authored-origin-v9",
+        "index": 9,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-authored-origin-v9-sdk-v1242/09/result.json"
+      },
+      {
+        "native_owner": "native-authored-origin-v9",
+        "index": 10,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-authored-origin-v9-sdk-v1242/10/result.json"
+      },
+      {
+        "native_owner": "native-authored-origin-v9",
+        "index": 11,
+        "previous": "PASS",
+        "current": "PASS",
+        "result": "/tmp/ooxmlsdk-n820504-20261106/native-authored-origin-v9-sdk-v1242/11/result.json"
+      }
+    ]
+  },
+  "affected_protection": {
+    "manifest": {
+      "started_utc": "2026-11-06T04:42:46.736394+00:00",
+      "baseline_sha256": "2cd944ebe9abb0bec8cfe6a25848f9a6756e139cc2be99bba9078780fa57f43d",
+      "binary_sha256": "16fd30ea5008deba74e23b534cf71a26bf2cdbe68fa259ac937abf8bb185ac9e",
+      "scope": "union",
+      "count": 2811,
+      "jobs": 12,
+      "timeout_seconds": 180,
+      "comparison": "canonical batch audit; original configured golden tolerance",
+      "previous_results_sha256": null
+    },
+    "counts": {
+      "PASS": 2811
+    },
+    "accepted": true,
+    "union_counts": {
+      "PASS": 2811
+    },
+    "results_sha256": "cf548eb425e5817d057531bfdff096251e47398f0167a4cc6da35dfcd1f4ca40",
+    "finished_utc": "2026-11-06T04:43:45.294151+00:00",
+    "elapsed_seconds": 58.56813632400008,
+    "campaign_seconds": 57.465263234000304,
+    "wrapper_seconds": 1.1028730899997754,
+    "build_seconds": 0.0,
+    "changes": null,
+    "unresolved_union": []
+  },
+  "private_tests": {
+    "command": [
+      "cargo",
+      "test",
+      "-p",
+      "ooxmlsdk-layout",
+      "--lib",
+      "--release",
+      "--message-format=json",
+      "vml",
+      "--",
+      "--nocapture"
+    ],
+    "cwd": "/home/kazeno/git/ooxmlsdk",
+    "started_utc": "2026-11-06T04:36:25.917490+00:00",
+    "finished_utc": "2026-11-06T04:38:38.034548+00:00",
+    "elapsed_seconds": 132.11705855199943,
+    "exit_code": 0,
+    "diagnostics": [],
+    "logs": {
+      "/tmp/ooxmlsdk-n820504-20261106/private-vml-v1242/stdout.jsonl": "27d65a31a75266e6ee570c1f49cd7e4352bc1c61252fae12d0723be6fc374cf1",
+      "/tmp/ooxmlsdk-n820504-20261106/private-vml-v1242/stderr.log": "d66d978cfa4f5ffeadd91f8fa1cf1a30e3e260c0a1dd850b23112329727583a3"
+    },
+    "tests": {
+      "status": "ok",
+      "passed": 212,
+      "failed": 0,
+      "ignored": 0
+    }
+  },
+  "gdb_checks": {
+    "nonempty": true,
+    "both_owners": true,
+    "no_errors": true,
+    "normal_exit": true,
+    "pins_stable": true,
+    "dev_release_byte_equal": true
+  },
+  "visual_review": {
+    "status": "ACTUAL_IMAGE_REVIEW",
+    "image": "/tmp/ooxmlsdk-n820504-20261106/ab-page1-v1242-release.json",
+    "image_receipt_sha256": "f7b85c758e011730328d8f0a91a7c8a4228fb275d4614878d6af4d530fbd1dd6",
+    "observations": [
+      "All certificate border edges, four corner decorations and inner plaque present",
+      "Text remains visible and in its intended table rows; no newly missing or covered text",
+      "Large border translation gone; remaining faint raster/glyph contours are within the original visual tolerance"
+    ],
+    "first_page_metrics": "/tmp/ooxmlsdk-n820504-20261106/first-page-v1242.json",
+    "reviewed_utc": "2026-11-06T04:47:30.286344+00:00"
+  },
+  "first_page": {
+    "qualification": "Diagnostic firstpage only; canonical remains page-count FAIL",
+    "over16_fraction": 0.001930094174028944,
+    "mean_absolute_channel_delta": 0.05779454572380959,
+    "max_delta": 141,
+    "path_bounds": [
+      {
+        "kind": "golden",
+        "bounds": [
+          36.4,
+          37.5,
+          756.4,
+          577.5
+        ],
+        "points": 808
+      },
+      {
+        "kind": "sdk",
+        "bounds": [
+          36.4,
+          37.5,
+          756.4,
+          577.5
+        ],
+        "points": 808
+      }
+    ]
+  },
+  "current_original_first_page": {
+    "qualification": "First page only; saved golden2pages vs actual current original1page",
+    "max_channel_delta": 0,
+    "significant_pixel_fraction": 0.0,
+    "mean_absolute_channel_delta": 0.0,
+    "golden_sha256": "1dbd5a702e3d1cfdda8869c1c4b6a4135f79966ecf2a3df453b3d8d51d08f2cd",
+    "current_office_pdf_sha256": "d2aff75a403c38a4c9bda9c1d88003047d5e9d388ca702eb79aed92c1ef0e711"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "before": {
+    "fields": true,
+    "links": true
+  },
+  "observed": {
+    "fields": true,
+    "links": true
+  },
+  "after": {
+    "fields": true,
+    "links": true
+  },
+  "restored": true
+}

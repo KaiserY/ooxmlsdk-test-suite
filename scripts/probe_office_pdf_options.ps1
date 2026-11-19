@@ -217,6 +217,12 @@ function Export-WithWord {
             $RenderEnvironment.clock.refresh_started_at_utc = [DateTime]::UtcNow.ToString('o')
             Update-OfficeWordClockFields $document
             $RenderEnvironment.clock.refresh_completed_at_utc = [DateTime]::UtcNow.ToString('o')
+            $attachedTemplate = $document.AttachedTemplate
+            try {
+                $RenderEnvironment['attached_template_path'] = [string]$attachedTemplate.FullName
+            } finally {
+                [void][System.Runtime.InteropServices.Marshal]::ReleaseComObject($attachedTemplate)
+            }
         }
         Assert-ProbeOptions $Options "Word" ([int]$document.ComputeStatistics(2))
         $range = if ($null -eq $Options.page_from) { 0 } else { 3 }

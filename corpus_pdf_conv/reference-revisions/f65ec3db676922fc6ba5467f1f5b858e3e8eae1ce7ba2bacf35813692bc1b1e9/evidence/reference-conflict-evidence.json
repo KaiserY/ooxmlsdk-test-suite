@@ -1,0 +1,136 @@
+{
+  "status": "ACTUAL_ORIGINAL_SAME_OPTIONS_NONDETERMINISTIC_IMAGE_RESOURCES",
+  "case_count": 4,
+  "input_paths": [
+    "/tmp/ooxmlsdk-tdf106606-20261106/native-original-repeat-v6/inputs/control-00.docx"
+  ],
+  "source_sha256": "4d739a86f7734abc42e53e1d660193e018190cca90b0e356bfdb69b254eb681a",
+  "image_sizes_by_repeat": [
+    [
+      [
+        "10",
+        "12"
+      ],
+      [
+        "10",
+        "12"
+      ],
+      [
+        "51",
+        "61"
+      ],
+      [
+        "51",
+        "61"
+      ],
+      [
+        "51",
+        "61"
+      ],
+      [
+        "51",
+        "61"
+      ],
+      [
+        "51",
+        "61"
+      ]
+    ],
+    [
+      [
+        "10",
+        "12"
+      ],
+      [
+        "10",
+        "12"
+      ],
+      [
+        "51",
+        "61"
+      ],
+      [
+        "51",
+        "61"
+      ],
+      [
+        "51",
+        "61"
+      ],
+      [
+        "51",
+        "61"
+      ],
+      [
+        "51",
+        "61"
+      ]
+    ],
+    [
+      [
+        "51",
+        "61"
+      ],
+      [
+        "51",
+        "61"
+      ],
+      [
+        "51",
+        "61"
+      ],
+      [
+        "51",
+        "61"
+      ],
+      [
+        "51",
+        "61"
+      ],
+      [
+        "51",
+        "61"
+      ],
+      [
+        "51",
+        "61"
+      ]
+    ],
+    [
+      [
+        "10",
+        "12"
+      ],
+      [
+        "10",
+        "12"
+      ],
+      [
+        "51",
+        "61"
+      ],
+      [
+        "51",
+        "61"
+      ],
+      [
+        "51",
+        "61"
+      ],
+      [
+        "51",
+        "61"
+      ],
+      [
+        "51",
+        "61"
+      ]
+    ]
+  ],
+  "native_observer_used": false,
+  "same_module_version": true,
+  "office_version": "16.0.20527.20150",
+  "golden_unchanged": true,
+  "proposed_stable_native_reference_repeat": 2,
+  "implementation_status": "v1253source sealed, tests/build pending; no corpus baseline update"
+}

@@ -12,7 +12,7 @@
 
 | Total files | Round-trip candidates | Open-only | Invalid | Known failures | Last run | Passed | Failed |
 | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| 886 | 880 | 3 | 3 | 0 | 2026-11-03 | 886 | 0 |
+| 886 | 880 | 3 | 3 | 0 | 2026-11-10 | 886 | 0 |
 
 The current scaffold generates one ignored test per supported Office package
 fixture. Encrypted and intentionally invalid fixtures are classified as
@@ -27,11 +27,12 @@ cargo test -p ooxmlsdk-roundtrip-tests --test open_xml_sdk_roundtrip -- --ignore
 Result:
 
 ```text
-test result: ok. 886 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.91s
+test result: ok. 886 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.27s
 ```
 
-Rechecked for ooxmlsdk 0.15.0 on 2026-11-03 with zip 9.2.2 and the default
-thread stack. Original-package comparison and second-save stability both pass.
+Rechecked for ooxmlsdk 0.15.0 on 2026-11-10 with zip 9.2.2, release
+optimization, and the default thread stack. The complete five-corpus run used
+`cargo test -p ooxmlsdk-roundtrip-tests --release --no-fail-fast -- --ignored`. Original-package comparison and second-save stability both pass.
 The comparator now retains significant Unicode whitespace, leading text before
 entities, and inherited `xml:space` content. Existing schema-container formatting
 tolerance and manifest classifications are unchanged. Registered Unix extra
@@ -56,7 +57,11 @@ whitespace, whitespace before escaped text, inherited `xml:space`, literal
 entity-like strings, and unexpected content in nominally empty relationship
 parts. These controls exercise both original-versus-save and strict
 save-versus-save comparisons. The first comparison still reads the untouched
-source archive; it never substitutes SDK-normalized input.
+source archive; it never substitutes SDK-normalized input. When a Word package
+has conflicting ZIP header names involving `word/document.xml`, the expected
+main document follows Office's first matching central-record recovery rule.
+All other entries and the strict second-save checks remain unchanged; see
+[the Office ZIP repair comparison](LibreOffice.md#office-zip-repair-comparison).
 
 ZIP reading explicitly tries a zero archive base before automatic offset
 detection, preserving the pre-upgrade package-selection policy. The independent

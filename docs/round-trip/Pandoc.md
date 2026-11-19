@@ -12,7 +12,7 @@
 
 | Total files | Round-trip candidates | Open-only | Invalid | Known failures | Last run | Passed | Failed |
 | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| 235 | 235 | 0 | 0 | 0 | 2026-11-03 | 235 | 0 |
+| 235 | 235 | 0 | 0 | 0 | 2026-11-10 | 235 | 0 |
 
 The imported corpus covers Pandoc's DOCX, PPTX, and XLSX reader/writer fixtures:
 
@@ -37,11 +37,12 @@ cargo test -p ooxmlsdk-roundtrip-tests --test pandoc_roundtrip -- --ignored
 ## Last Run
 
 ```text
-test result: ok. 235 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.19s
+test result: ok. 235 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
 ```
 
-Rechecked for ooxmlsdk 0.15.0 on 2026-11-03 with zip 9.2.2 and the default
-thread stack. Original-package comparison and second-save stability both pass.
+Rechecked for ooxmlsdk 0.15.0 on 2026-11-10 with zip 9.2.2, release
+optimization, and the default thread stack. The complete five-corpus run used
+`cargo test -p ooxmlsdk-roundtrip-tests --release --no-fail-fast -- --ignored`. Original-package comparison and second-save stability both pass.
 The comparator now retains significant Unicode whitespace, leading text before
 entities, and inherited `xml:space` content. Existing schema-container formatting
 tolerance and manifest classifications are unchanged. Registered Unix extra

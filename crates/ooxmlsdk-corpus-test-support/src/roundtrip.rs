@@ -498,7 +498,7 @@ fn doc_sample_kind(file_name: &str) -> DocSampleKind {
 }
 
 fn assert_doc_sample_zip_equivalent(original: &[u8], roundtripped: &[u8], file_name: &str) {
-    let original = read_zip_entries(original, file_name);
+    let original = read_original_zip_entries_for_comparison(original, file_name);
     let roundtripped = read_zip_entries(roundtripped, file_name);
     let original = normalize_zip_entries_for_comparison(original, file_name, "original");
     let roundtripped =
@@ -553,6 +553,17 @@ fn assert_doc_sample_zip_equivalent(original: &[u8], roundtripped: &[u8], file_n
     );
 }
 
+fn read_original_zip_entries_for_comparison(
+    bytes: &[u8],
+    file_name: &str,
+) -> BTreeMap<String, Vec<u8>> {
+    read_zip_entries_with_word_repair(
+        bytes,
+        file_name,
+        matches!(doc_sample_kind(file_name), DocSampleKind::Wordprocessing),
+    )
+}
+
 fn assert_sdk_saved_package_stable(first_saved: &[u8], second_saved: &[u8], file_name: &str) {
     let first_saved = read_zip_entries(first_saved, file_name);
     let second_saved = read_zip_entries(second_saved, file_name);
@@ -598,6 +609,14 @@ fn assert_sdk_saved_package_stable(first_saved: &[u8], second_saved: &[u8], file
 }
 
 fn read_zip_entries(bytes: &[u8], file_name: &str) -> BTreeMap<String, Vec<u8>> {
+    read_zip_entries_with_word_repair(bytes, file_name, false)
+}
+
+fn read_zip_entries_with_word_repair(
+    bytes: &[u8],
+    file_name: &str,
+    recover_word_document: bool,
+) -> BTreeMap<String, Vec<u8>> {
     // Read the original bytes using Office-compatible zero-offset-first
     // recovery. zip 9.2's automatic detection selects a different document in
     // concatenated packages than zip 9.0 did. No SDK output is used here.
@@ -613,6 +632,8 @@ fn read_zip_entries(bytes: &[u8], file_name: &str) -> BTreeMap<String, Vec<u8>> 
     });
 
     let mut entries = BTreeMap::new();
+    let mut first_word_document = None;
+    let mut conflicting_word_headers = false;
     for idx in 0..archive.len() {
         let mut file = archive.by_index(idx).unwrap_or_else(|err| {
             panic!("failed to read zip entry {idx} for {file_name}: {err}");
@@ -629,31 +650,72 @@ fn read_zip_entries(bytes: &[u8], file_name: &str) -> BTreeMap<String, Vec<u8>> 
             })
             .into_owned();
 
+        // Office repair recognizes both header names in central-directory
+        // order. Read the original headers independently of the SDK; only a
+        // conflict involving the Word main document changes the expectation.
+        // Other parts and strict comparisons between SDK saves are unchanged.
+        if recover_word_document {
+            let central = zip_header_file_name(bytes, file.central_header_start(), true);
+            let local = zip_header_file_name(bytes, file.header_start(), false);
+            let names_word_document =
+                central == b"word/document.xml" || local == b"word/document.xml";
+            conflicting_word_headers |= names_word_document && central != local;
+            if names_word_document {
+                first_word_document.get_or_insert(idx);
+            }
+        }
+
         // Some legacy Office packages encode logically empty entries as Deflate
         // while storing no Deflate stream at all. Newer flate2 versions reject
         // those entries as truncated, so recognize only the unambiguous empty
         // form and keep all other decoder errors strict.
-        if file.compression() == CompressionMethod::Deflated
+        let legacy_empty_deflate = file.compression() == CompressionMethod::Deflated
             && file.compressed_size() == 0
             && file.size() == 0
-            && file.crc32() == 0
-        {
-            entries.insert(entry_name, Vec::new());
-            continue;
-        }
-
+            && file.crc32() == 0;
         let mut data = Vec::new();
-        file.read_to_end(&mut data).unwrap_or_else(|err| {
-            panic!(
-                "failed to read zip entry {} for {file_name}: {err}",
-                entry_name
-            );
-        });
-
+        if !legacy_empty_deflate {
+            file.read_to_end(&mut data).unwrap_or_else(|err| {
+                panic!(
+                    "failed to read zip entry {} for {file_name}: {err}",
+                    entry_name
+                );
+            });
+        }
         entries.insert(entry_name, data);
     }
 
+    if conflicting_word_headers && let Some(index) = first_word_document {
+        let mut document = Vec::new();
+        archive
+            .by_index(index)
+            .expect("Office-recovered document entry is missing")
+            .read_to_end(&mut document)
+            .expect("Office-recovered document entry is unreadable");
+        entries.insert("word/document.xml".to_string(), document);
+    }
     entries
+}
+
+fn zip_header_file_name(bytes: &[u8], offset: u64, central: bool) -> &[u8] {
+    let offset = usize::try_from(offset).expect("ZIP header offset does not fit in memory");
+    let (header_len, length_at, signature) = if central {
+        (46, 28, b"PK\x01\x02")
+    } else {
+        (30, 26, b"PK\x03\x04")
+    };
+    let header = bytes
+        .get(offset..)
+        .and_then(|tail| tail.get(..header_len))
+        .expect("ZIP filename recovery requires a complete header");
+    assert_eq!(&header[..4], signature, "invalid ZIP filename header");
+    let length = usize::from(u16::from_le_bytes([
+        header[length_at],
+        header[length_at + 1],
+    ]));
+    bytes[offset..][header_len..]
+        .get(..length)
+        .expect("ZIP filename recovery requires a complete filename")
 }
 
 fn normalize_zip_entries_for_comparison(
@@ -4500,11 +4562,16 @@ fn normalize_namespace_uri(value: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use std::{collections::BTreeMap, io::Read};
+    use std::{
+        collections::BTreeMap,
+        io::{Read, Write},
+    };
 
     use super::{
-        is_empty_relationships_entry, read_zip_entries, relationship_graph_signature,
-        relationship_source_path, strict_xml_equivalence_errors, xml_equivalence_errors,
+        assert_doc_sample_zip_equivalent, assert_sdk_saved_package_stable,
+        is_empty_relationships_entry, read_original_zip_entries_for_comparison, read_zip_entries,
+        relationship_graph_signature, relationship_source_path, strict_xml_equivalence_errors,
+        xml_equivalence_errors,
     };
     use zip::{CompressionMethod, ZipArchive, ZipWriter, write::SimpleFileOptions};
 
@@ -4512,6 +4579,164 @@ mod tests {
     const ENTRY_NAME: &str = "xl/charts/chart1.xml";
     const WORD_FILE_NAME: &str = "Pandoc/test/docx/sample.docx";
     const PANDOC_NS0_FILE_NAME: &str = "Pandoc/test/docx/ns0-reference.docx";
+    const OFFICE_ZIP_REPAIR_FILE_NAME: &str =
+        "LibreOffice/xmlsecurity/qa/unit/signing/data/signature-forgery-cdh-lfh.docx";
+
+    fn office_zip_repair_source() -> Vec<u8> {
+        std::fs::read(crate::corpus_file_path(OFFICE_ZIP_REPAIR_FILE_NAME)).unwrap()
+    }
+
+    fn zip_from_entries(entries: &BTreeMap<String, Vec<u8>>) -> Vec<u8> {
+        let mut writer = ZipWriter::new(std::io::Cursor::new(Vec::new()));
+        for (name, data) in entries {
+            writer
+                .start_file(name, SimpleFileOptions::default())
+                .unwrap();
+            writer.write_all(data).unwrap();
+        }
+        writer.finish().unwrap().into_inner()
+    }
+
+    fn word_zip_with_conflicting_headers(
+        swap_central: bool,
+        swap_local: bool,
+        reverse_directory: bool,
+    ) -> Vec<u8> {
+        let mut writer = ZipWriter::new(std::io::Cursor::new(Vec::new()));
+        for (name, data) in [
+            ("word/document.xml", "<document>first</document>"),
+            ("aaaaaaaaaaaaaaaaa", "<document>second</document>"),
+            ("word/styles.xml", "<styles/>"),
+        ] {
+            writer
+                .start_file(name, SimpleFileOptions::default())
+                .unwrap();
+            writer.write_all(data.as_bytes()).unwrap();
+        }
+        let mut bytes = writer.finish().unwrap().into_inner();
+        let mut archive = ZipArchive::new(std::io::Cursor::new(bytes.as_slice())).unwrap();
+        let positions = (0..archive.len())
+            .map(|index| {
+                let entry = archive.by_index_raw(index).unwrap();
+                (
+                    entry.header_start() as usize,
+                    entry.central_header_start() as usize,
+                )
+            })
+            .collect::<Vec<_>>();
+        drop(archive);
+        if swap_central {
+            bytes[positions[0].1 + 46..positions[0].1 + 63].copy_from_slice(b"aaaaaaaaaaaaaaaaa");
+            bytes[positions[1].1 + 46..positions[1].1 + 63].copy_from_slice(b"word/document.xml");
+        }
+        if swap_local {
+            bytes[positions[0].0 + 30..positions[0].0 + 47].copy_from_slice(b"aaaaaaaaaaaaaaaaa");
+            bytes[positions[1].0 + 30..positions[1].0 + 47].copy_from_slice(b"word/document.xml");
+        }
+        if reverse_directory {
+            let first = positions[0].1;
+            let second = positions[1].1;
+            let end = positions[2].1;
+            assert_eq!(second - first, end - second);
+            let record = bytes[first..second].to_vec();
+            bytes.copy_within(second..end, first);
+            bytes[second..end].copy_from_slice(&record);
+        }
+        bytes
+    }
+
+    #[test]
+    fn office_zip_repair_comparison_follows_native_header_order_controls() {
+        for (swap_central, swap_local, reversed, expected) in [
+            (
+                false,
+                false,
+                false,
+                b"<document>first</document>".as_slice(),
+            ),
+            (true, false, false, b"<document>first</document>".as_slice()),
+            (false, true, false, b"<document>first</document>".as_slice()),
+            (true, true, false, b"<document>second</document>".as_slice()),
+            (true, false, true, b"<document>second</document>".as_slice()),
+        ] {
+            let source = word_zip_with_conflicting_headers(swap_central, swap_local, reversed);
+            let mut expected_entries = read_zip_entries(&source, WORD_FILE_NAME);
+            expected_entries.insert("word/document.xml".to_string(), expected.to_vec());
+            let repaired = zip_from_entries(&expected_entries);
+            assert_doc_sample_zip_equivalent(&source, &repaired, WORD_FILE_NAME);
+        }
+    }
+
+    #[test]
+    fn office_zip_repair_comparison_uses_source_payload_for_any_word_filename() {
+        let source = office_zip_repair_source();
+        let mut entries = read_zip_entries(&source, OFFICE_ZIP_REPAIR_FILE_NAME);
+        entries.insert(
+            "word/document.xml".to_string(),
+            entries["aaaaaaaaaaaaaaaaa"].clone(),
+        );
+        let repaired = zip_from_entries(&entries);
+        for file_name in [OFFICE_ZIP_REPAIR_FILE_NAME, WORD_FILE_NAME] {
+            assert_doc_sample_zip_equivalent(&source, &repaired, file_name);
+        }
+        assert!(
+            std::panic::catch_unwind(|| {
+                assert_doc_sample_zip_equivalent(&source, &repaired, FILE_NAME);
+            })
+            .is_err()
+        );
+    }
+
+    #[test]
+    fn office_zip_repair_comparison_rejects_wrong_documents() {
+        let source = office_zip_repair_source();
+        assert!(
+            std::panic::catch_unwind(|| {
+                assert_doc_sample_zip_equivalent(&source, &source, WORD_FILE_NAME);
+            })
+            .is_err()
+        );
+        // Matching headers receive the unchanged lossless comparison.
+        let source = word_zip_with_conflicting_headers(false, false, false);
+        let mut entries = read_zip_entries(&source, WORD_FILE_NAME);
+        entries.insert(
+            "word/document.xml".to_string(),
+            b"<document>wrong</document>".to_vec(),
+        );
+        let wrong = zip_from_entries(&entries);
+        assert!(
+            std::panic::catch_unwind(|| {
+                assert_doc_sample_zip_equivalent(&source, &wrong, WORD_FILE_NAME);
+            })
+            .is_err()
+        );
+    }
+
+    #[test]
+    fn office_zip_repair_comparison_keeps_other_parts_and_second_saves_strict() {
+        let source = office_zip_repair_source();
+        let mut entries =
+            read_original_zip_entries_for_comparison(&source, OFFICE_ZIP_REPAIR_FILE_NAME);
+        let repaired = zip_from_entries(&entries);
+        entries.insert("word/styles.xml".to_string(), br#"<changed/>"#.to_vec());
+        let changed_styles = zip_from_entries(&entries);
+        assert!(
+            std::panic::catch_unwind(|| {
+                assert_doc_sample_zip_equivalent(
+                    &source,
+                    &changed_styles,
+                    OFFICE_ZIP_REPAIR_FILE_NAME,
+                );
+            })
+            .is_err()
+        );
+        assert!(
+            std::panic::catch_unwind(|| {
+                assert_sdk_saved_package_stable(&source, &repaired, OFFICE_ZIP_REPAIR_FILE_NAME);
+            })
+            .is_err()
+        );
+    }
 
     #[test]
     fn xml_space_preserves_extension_text_but_not_schema_container_indentation() {

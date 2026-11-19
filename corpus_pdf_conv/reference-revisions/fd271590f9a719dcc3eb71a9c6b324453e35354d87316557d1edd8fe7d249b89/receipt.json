@@ -1,0 +1,44 @@
+{
+  "schema_version": 2,
+  "file": "control-00.docx",
+  "application": "Word",
+  "application_version": "16.0",
+  "application_build": "16.0.20527",
+  "options": {
+    "quality": "print",
+    "include_document_properties": true,
+    "page_from": null,
+    "page_to": null,
+    "tagged_pdf": true,
+    "bookmarks": "none",
+    "pdf_a_1": false,
+    "bitmap_missing_fonts": false,
+    "print_hidden_slides": false
+  },
+  "source_sha256": "14a0fb57fe465b3d0ad22e5c2ddc408a4db29f81293cae89aabf505fb632d9bb",
+  "output": "case-000.pdf",
+  "output_bytes": 255754,
+  "output_sha256": "6e951a1ab882785a7f5213d3b33e3cfd1088faacd44d62b8e0f5cb111239c975",
+  "elapsed_ms": 1397,
+  "environment": {
+    "ui_language": "de-DE",
+    "format_locale": "zh-CN",
+    "document_language": "zh-CN",
+    "time_zone": "Asia/Shanghai",
+    "windows_time_zone": "China Standard Time",
+    "clock": {
+      "opened_at_utc": "2026-11-13T08:09:36.6246248Z",
+      "refresh_started_at_utc": "2026-11-13T08:09:36.8474733Z",
+      "refresh_completed_at_utc": "2026-11-13T08:09:36.9992000Z",
+      "export_started_at_utc": "2026-11-13T08:09:37.0367596Z",
+      "export_completed_at_utc": "2026-11-13T08:09:37.5915262Z"
+    }
+  },
+  "diagnostic_emf": {
+    "method": "Document.ActiveWindow.Panes(1).Pages(1).EnhMetaFileBits",
+    "scope": "first observed page; collected after configured PDF export",
+    "output": "case-000.emf",
+    "output_bytes": 28736,
+    "output_sha256": "d258d2824f0b932b4757a3b199a2c23fb1bdcbf202f325c45ef504c78179e7ed"
+  }
+}

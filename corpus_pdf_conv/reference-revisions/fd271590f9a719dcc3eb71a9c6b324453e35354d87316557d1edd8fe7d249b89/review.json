@@ -1,0 +1,1479 @@
+{
+  "schema_version": 1,
+  "configuration_id": "fd271590f9a719dcc3eb71a9c6b324453e35354d87316557d1edd8fe7d249b89",
+  "reason": "Standing user-authorized single-case revision of a confirmed terminal blank-page conflict. Before checking the original, source XML and actual devGDB established default legacy mode12, splitPgBreakAndParaMark=false and a final explicit break with an empty paragraph-mark target. The existing rule is independently established by16changed-source controls for the adjacent style/2.docx owner; that evidence is reused, not claimed rerun. Two exact-original exports with unchanged configured PDF options/languages and observed print-field update ON/OFF both have2pages and pass the unchanged complete SDK comparison. The first2pages are pixel-identical to the saved3-page golden; its lastpage is entirely white. Normalized current Word settings confirm split=false. Current Word16.0.20527.20150 and prior version are recorded without attributing causality solely to version numbers. No additional implementation change is necessary; source/configuration/campaignplan/gates are unchanged. This revision is not an implementation gain.",
+  "user_approval": "沿用用户既有授权：确证的同类冲突按此前逻辑更新 golden，并保留历史和版本。",
+  "approval_scope": "standing instruction; no new confirmation",
+  "reference_revision_is_separate_implementation_gain": false,
+  "implementation_changed": false,
+  "source_unchanged": true,
+  "office_options_unchanged": true,
+  "acceptance_gates_unchanged": true,
+  "previous_conversion": {
+    "schema_version": 4,
+    "campaign_id": "office-ooxml-pdf-options-v2",
+    "assignment_algorithm": "sha256-balanced-marginals-v1",
+    "file": "test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/wordprocessing/style/style3.docx",
+    "family": "word",
+    "source_extension": "docx",
+    "source_bytes": 14355,
+    "source_sha256": "14a0fb57fe465b3d0ad22e5c2ddc408a4db29f81293cae89aabf505fb632d9bb",
+    "configuration_id": "fd271590f9a719dcc3eb71a9c6b324453e35354d87316557d1edd8fe7d249b89",
+    "requested": {
+      "standards": [
+        "pdf16"
+      ],
+      "compress_content_streams": false,
+      "ui_language": "de-DE",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": true,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": false,
+      "open_bookmark_levels": 2,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 90,
+        "reduce_resolution": false,
+        "max_resolution_dpi": 600
+      },
+      "link_action": "remove_external_links",
+      "export_form_fields": true,
+      "viewer": {
+        "page_mode": "use_outlines",
+        "page_layout": "single_page",
+        "magnification": "fit_in_window",
+        "initial_page": 1,
+        "hide_toolbar": true,
+        "hide_menubar": false,
+        "hide_window_controls": false,
+        "fit_window": false,
+        "center_window": true,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": "OOXMLSDK configured golden: Open-XML-SDK/test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/wordprocessing/style/style3.docx",
+        "author": null,
+        "subject": null,
+        "keywords": null,
+        "creator": null,
+        "producer": null,
+        "creation_date": null
+      },
+      "embed_campaign_attachment": false
+    },
+    "effective": {
+      "standards": [
+        "pdf16"
+      ],
+      "compress_content_streams": false,
+      "ui_language": "de-DE",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": true,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": false,
+      "open_bookmark_levels": null,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 90,
+        "reduce_resolution": false,
+        "max_resolution_dpi": null
+      },
+      "link_action": "remove_external_links",
+      "export_form_fields": true,
+      "viewer": {
+        "page_mode": "use_outlines",
+        "page_layout": "single_page",
+        "magnification": "fit_in_window",
+        "initial_page": 1,
+        "hide_toolbar": true,
+        "hide_menubar": false,
+        "hide_window_controls": false,
+        "fit_window": false,
+        "center_window": true,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": "OOXMLSDK configured golden: Open-XML-SDK/test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/wordprocessing/style/style3.docx",
+        "author": null,
+        "subject": null,
+        "keywords": null,
+        "creator": null,
+        "producer": null,
+        "creation_date": null
+      },
+      "embed_campaign_attachment": false
+    },
+    "adjustments": [
+      {
+        "feature": "ui-language",
+        "reason": "application-generated UI strings currently fall back to English outside English and Chinese resource packs"
+      },
+      {
+        "feature": "image-downsampling",
+        "reason": "maximum image resolution is inactive when downsampling is disabled"
+      },
+      {
+        "feature": "bookmarks",
+        "reason": "open bookmark levels are inactive when bookmark export is disabled"
+      }
+    ],
+    "office_options": {
+      "quality": "print",
+      "include_document_properties": true,
+      "page_from": null,
+      "page_to": null,
+      "tagged_pdf": true,
+      "bookmarks": "none",
+      "pdf_a_1": false,
+      "bitmap_missing_fonts": false,
+      "print_hidden_slides": false
+    },
+    "status": "converted",
+    "reference_engine": "Microsoft Office",
+    "environment_id": "11e66c0c9eadf75fe526c94ebdb71b4a5b69a2139695b0e913ff297876ec121a",
+    "application": "Word",
+    "application_version": "16.0",
+    "application_build": "16.0.20326",
+    "output": "test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/wordprocessing/style/style3.docx.pdf",
+    "output_bytes": 256698,
+    "output_sha256": "1505036df5d99123f2298d65b98b8e53ca509b4c2f023e5eebcadc8fc557f082",
+    "observed_pdf": {
+      "header_version": "1.7",
+      "page_count": 3,
+      "tagged_pdf": true,
+      "has_outlines": false,
+      "pdf_a_part": null,
+      "pdf_a_conformance": null
+    },
+    "render_environment": {
+      "ui_language": "de-DE",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "time_zone": "Asia/Shanghai",
+      "windows_time_zone": "China Standard Time",
+      "clock": {
+        "opened_at_utc": "2026-09-11T13:53:14.6989431Z",
+        "refresh_started_at_utc": "2026-09-11T13:53:14.8481509Z",
+        "refresh_completed_at_utc": "2026-09-11T13:53:15.0605073Z",
+        "export_started_at_utc": "2026-09-11T13:53:15.0869478Z",
+        "export_completed_at_utc": "2026-09-11T13:53:15.5250638Z"
+      }
+    },
+    "converted_at_utc": "2026-09-11T13:53:18.265280585Z",
+    "elapsed_ms": 5006,
+    "attempts": 1,
+    "annotations": [],
+    "failure_class": "",
+    "error_code": "",
+    "error": ""
+  },
+  "revised_conversion": {
+    "schema_version": 4,
+    "campaign_id": "office-ooxml-pdf-options-v2",
+    "assignment_algorithm": "sha256-balanced-marginals-v1",
+    "file": "test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/wordprocessing/style/style3.docx",
+    "family": "word",
+    "source_extension": "docx",
+    "source_bytes": 14355,
+    "source_sha256": "14a0fb57fe465b3d0ad22e5c2ddc408a4db29f81293cae89aabf505fb632d9bb",
+    "configuration_id": "fd271590f9a719dcc3eb71a9c6b324453e35354d87316557d1edd8fe7d249b89",
+    "requested": {
+      "standards": [
+        "pdf16"
+      ],
+      "compress_content_streams": false,
+      "ui_language": "de-DE",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": true,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": false,
+      "open_bookmark_levels": 2,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 90,
+        "reduce_resolution": false,
+        "max_resolution_dpi": 600
+      },
+      "link_action": "remove_external_links",
+      "export_form_fields": true,
+      "viewer": {
+        "page_mode": "use_outlines",
+        "page_layout": "single_page",
+        "magnification": "fit_in_window",
+        "initial_page": 1,
+        "hide_toolbar": true,
+        "hide_menubar": false,
+        "hide_window_controls": false,
+        "fit_window": false,
+        "center_window": true,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": "OOXMLSDK configured golden: Open-XML-SDK/test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/wordprocessing/style/style3.docx",
+        "author": null,
+        "subject": null,
+        "keywords": null,
+        "creator": null,
+        "producer": null,
+        "creation_date": null
+      },
+      "embed_campaign_attachment": false
+    },
+    "effective": {
+      "standards": [
+        "pdf16"
+      ],
+      "compress_content_streams": false,
+      "ui_language": "de-DE",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": true,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": false,
+      "open_bookmark_levels": null,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 90,
+        "reduce_resolution": false,
+        "max_resolution_dpi": null
+      },
+      "link_action": "remove_external_links",
+      "export_form_fields": true,
+      "viewer": {
+        "page_mode": "use_outlines",
+        "page_layout": "single_page",
+        "magnification": "fit_in_window",
+        "initial_page": 1,
+        "hide_toolbar": true,
+        "hide_menubar": false,
+        "hide_window_controls": false,
+        "fit_window": false,
+        "center_window": true,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": "OOXMLSDK configured golden: Open-XML-SDK/test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/wordprocessing/style/style3.docx",
+        "author": null,
+        "subject": null,
+        "keywords": null,
+        "creator": null,
+        "producer": null,
+        "creation_date": null
+      },
+      "embed_campaign_attachment": false
+    },
+    "adjustments": [
+      {
+        "feature": "ui-language",
+        "reason": "application-generated UI strings currently fall back to English outside English and Chinese resource packs"
+      },
+      {
+        "feature": "image-downsampling",
+        "reason": "maximum image resolution is inactive when downsampling is disabled"
+      },
+      {
+        "feature": "bookmarks",
+        "reason": "open bookmark levels are inactive when bookmark export is disabled"
+      }
+    ],
+    "office_options": {
+      "quality": "print",
+      "include_document_properties": true,
+      "page_from": null,
+      "page_to": null,
+      "tagged_pdf": true,
+      "bookmarks": "none",
+      "pdf_a_1": false,
+      "bitmap_missing_fonts": false,
+      "print_hidden_slides": false
+    },
+    "status": "converted",
+    "reference_engine": "Microsoft Office",
+    "environment_id": "576e09aa8ea64928710960477676ad7911523b492612b3ed4688b9412965aa03",
+    "application": "Word",
+    "application_version": "16.0",
+    "application_build": "16.0.20527",
+    "output": "test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/wordprocessing/style/style3.docx.pdf",
+    "output_bytes": 255754,
+    "output_sha256": "6e951a1ab882785a7f5213d3b33e3cfd1088faacd44d62b8e0f5cb111239c975",
+    "observed_pdf": {
+      "header_version": "1.7",
+      "page_count": 2,
+      "tagged_pdf": true,
+      "has_outlines": false,
+      "pdf_a_part": null,
+      "pdf_a_conformance": null
+    },
+    "render_environment": {
+      "ui_language": "de-DE",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "time_zone": "Asia/Shanghai",
+      "windows_time_zone": "China Standard Time",
+      "clock": {
+        "opened_at_utc": "2026-11-13T08:09:36.6246248Z",
+        "refresh_started_at_utc": "2026-11-13T08:09:36.8474733Z",
+        "refresh_completed_at_utc": "2026-11-13T08:09:36.9992000Z",
+        "export_started_at_utc": "2026-11-13T08:09:37.0367596Z",
+        "export_completed_at_utc": "2026-11-13T08:09:37.5915262Z"
+      },
+      "update_fields_at_print": true
+    },
+    "converted_at_utc": "2026-11-13T08:09:37.5915262Z",
+    "elapsed_ms": 1397,
+    "attempts": 1,
+    "annotations": [
+      {
+        "kind": "reference-revision",
+        "configuration_id": "fd271590f9a719dcc3eb71a9c6b324453e35354d87316557d1edd8fe7d249b89",
+        "previous_environment_id": "11e66c0c9eadf75fe526c94ebdb71b4a5b69a2139695b0e913ff297876ec121a",
+        "environment_id": "576e09aa8ea64928710960477676ad7911523b492612b3ed4688b9412965aa03",
+        "source_sha256": "14a0fb57fe465b3d0ad22e5c2ddc408a4db29f81293cae89aabf505fb632d9bb",
+        "output_sha256": "6e951a1ab882785a7f5213d3b33e3cfd1088faacd44d62b8e0f5cb111239c975",
+        "reason": "Standing user-authorized single-case revision of a confirmed terminal blank-page conflict. Before checking the original, source XML and actual devGDB established default legacy mode12, splitPgBreakAndParaMark=false and a final explicit break with an empty paragraph-mark target. The existing rule is independently established by16changed-source controls for the adjacent style/2.docx owner; that evidence is reused, not claimed rerun. Two exact-original exports with unchanged configured PDF options/languages and observed print-field update ON/OFF both have2pages and pass the unchanged complete SDK comparison. The first2pages are pixel-identical to the saved3-page golden; its lastpage is entirely white. Normalized current Word settings confirm split=false. Current Word16.0.20527.20150 and prior version are recorded without attributing causality solely to version numbers. No additional implementation change is necessary; source/configuration/campaignplan/gates are unchanged. This revision is not an implementation gain.",
+        "approved_by": "user",
+        "previous_output_sha256": "1505036df5d99123f2298d65b98b8e53ca509b4c2f023e5eebcadc8fc557f082",
+        "previous_application_build": "16.0.20326",
+        "application_build": "16.0.20527",
+        "previous_page_count": 3,
+        "page_count": 2
+      }
+    ],
+    "failure_class": "",
+    "error_code": "",
+    "error": ""
+  },
+  "original_full_office_version": "16.0.20326.20144",
+  "current_full_office_version": "16.0.20527.20150",
+  "environment_capture": {
+    "schema_version": 1,
+    "environment_id": "576e09aa8ea64928710960477676ad7911523b492612b3ed4688b9412965aa03",
+    "observed_at_utc": "2026-11-13T08:12:50.1000667Z",
+    "environment": {
+      "schema_version": 1,
+      "campaign_id": "office-ooxml-pdf-options-v2",
+      "converter_version": 2,
+      "probe_script_sha256": "a689ef22c239cc34507684639d75bdaf5612ed468ae11a6aa4e920a7f4d8a9f4",
+      "controller_script_sha256": "8d2642642ae2c08b91fcdce4b508e245c73ec1f4364c3139ef4a11d6bab9221d",
+      "environment_helper_sha256": "16f0694a8b9c0c11223263f16c3158fa96d312eaf9affe6dc3d312671eb9dcc2",
+      "reference_engine": "Microsoft Office",
+      "windows": {
+        "product_name": "Windows 10 Pro",
+        "display_version": "25H2",
+        "full_build": "26200.9974"
+      },
+      "office": {
+        "ui_languages": [
+          "de-DE",
+          "en-US",
+          "es-MX",
+          "fr-CA",
+          "ja-JP",
+          "ko-KR",
+          "zh-CN",
+          "zh-TW"
+        ],
+        "applications": [
+          {
+            "name": "Word",
+            "ui_language": "de-DE",
+            "version": "16.0"
+          },
+          {
+            "name": "Excel",
+            "ui_language": "de-DE",
+            "version": "16.0"
+          },
+          {
+            "name": "PowerPoint",
+            "ui_language": "de-DE",
+            "version": "16.0"
+          }
+        ],
+        "platform": "x64",
+        "product_release_ids": "O365ProPlusRetail",
+        "version_to_report": "16.0.20527.20150"
+      },
+      "locale": {
+        "culture": "zh-CN",
+        "ui_culture": "de-DE",
+        "document_language": "zh-CN",
+        "iana_time_zone": "Asia/Shanghai",
+        "time_zone": "China Standard Time"
+      },
+      "default_paper": {
+        "name": "A4",
+        "width_hundredths_inch": 827,
+        "height_hundredths_inch": 1169,
+        "landscape": false
+      },
+      "fonts": {
+        "file_count": 932,
+        "fingerprint_kind": "name-size-mtime",
+        "sha256": "661dfbc1d8318252200cf5af9d95aecb739cd2ed0300437163de88308572c012"
+      },
+      "dependencies": [
+        "probe-script",
+        "environment-controller",
+        "office-build",
+        "windows-build",
+        "installed-font-files",
+        "locale-and-time-zone",
+        "default-paper",
+        "per-source-office-export-configuration"
+      ]
+    },
+    "approved_references": [
+      {
+        "configuration_id": "9431996c7a8b93492e4c462d04aca73e6842e1936faeb3f25c5f205730d36cff",
+        "source_sha256": "14a0fb57fe465b3d0ad22e5c2ddc408a4db29f81293cae89aabf505fb632d9bb",
+        "output_sha256": "7ce56da235178c5a6819b5a6658098213cb25a85ab8af9419492b014bb456835"
+      },
+      {
+        "configuration_id": "fd271590f9a719dcc3eb71a9c6b324453e35354d87316557d1edd8fe7d249b89",
+        "source_sha256": "14a0fb57fe465b3d0ad22e5c2ddc408a4db29f81293cae89aabf505fb632d9bb",
+        "output_sha256": "6e951a1ab882785a7f5213d3b33e3cfd1088faacd44d62b8e0f5cb111239c975"
+      }
+    ]
+  },
+  "evidence_owner": "/tmp/ooxmlsdk-style3-fd271590-20261113",
+  "native_modules": [
+    {
+      "path": "C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE",
+      "version": "16.0.20527.20150",
+      "sha256": "7fd401c318f9ea9c9937379313bfc10485b97151980600530447a24e6c5d988e"
+    },
+    {
+      "path": "C:\\Program Files\\Microsoft Office\\root\\Office16\\WWLIB.DLL",
+      "version": "16.0.20527.20150",
+      "sha256": "dde71d3b4f38209f2eb06799fc43c3ef1c8474474805fe01c51906fc855c1d28"
+    },
+    {
+      "path": "C:\\Program Files\\Microsoft Office\\root\\Office16\\CHART.DLL",
+      "version": "16.0.20527.20088",
+      "sha256": "392e6a8164125c2deade89c295f799c5996ce869d8192203d5060021cedebbe0"
+    }
+  ],
+  "original_controls": {
+    "status": "ACTUAL_EXACT_ORIGINAL_PRINT_STATES_VERIFIED",
+    "count": 2,
+    "cases": [
+      {
+        "index": 0,
+        "spec": {
+          "kind": "exact-original",
+          "fields_at_print": true
+        },
+        "source": "/tmp/ooxmlsdk-style3-fd271590-20261113/native-original-v1/inputs/control-00.docx",
+        "sha256": "14a0fb57fe465b3d0ad22e5c2ddc408a4db29f81293cae89aabf505fb632d9bb",
+        "options": {
+          "quality": "print",
+          "include_document_properties": true,
+          "page_from": null,
+          "page_to": null,
+          "tagged_pdf": true,
+          "bookmarks": "none",
+          "pdf_a_1": false,
+          "bitmap_missing_fonts": false,
+          "print_hidden_slides": false
+        },
+        "environment": {
+          "ui_language": "de-DE",
+          "format_locale": "zh-CN",
+          "document_language": "zh-CN",
+          "time_zone": "Asia/Shanghai"
+        },
+        "control": {
+          "fields_at_print": true,
+          "links_at_print": false,
+          "before_export": "none",
+          "observe_placement": false
+        },
+        "pdf": "/tmp/ooxmlsdk-style3-fd271590-20261113/native-original-v1/jobs/00/output/case-000.pdf",
+        "pdf_sha256": "6e951a1ab882785a7f5213d3b33e3cfd1088faacd44d62b8e0f5cb111239c975",
+        "receipt": "/tmp/ooxmlsdk-style3-fd271590-20261113/native-original-v1/jobs/00/output/case-000.json",
+        "print_observer": "/tmp/ooxmlsdk-style3-fd271590-20261113/native-original-v1/jobs/00/output/_worker-stage/case-000/control-00.pdf.print-options.json",
+        "normalized_xml": "/tmp/ooxmlsdk-style3-fd271590-20261113/native-original-v1/jobs/00/output/_worker-stage/case-000/control-00.pdf.normalized.xml",
+        "effective_split": false,
+        "pages": 2,
+        "old_first_two_pages": [
+          {
+            "page": 1,
+            "max_channel_delta": 0,
+            "over16_fraction": 0.0
+          },
+          {
+            "page": 2,
+            "max_channel_delta": 0,
+            "over16_fraction": 0.0
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "spec": {
+          "kind": "exact-original",
+          "fields_at_print": false
+        },
+        "source": "/tmp/ooxmlsdk-style3-fd271590-20261113/native-original-v1/inputs/control-01.docx",
+        "sha256": "14a0fb57fe465b3d0ad22e5c2ddc408a4db29f81293cae89aabf505fb632d9bb",
+        "options": {
+          "quality": "print",
+          "include_document_properties": true,
+          "page_from": null,
+          "page_to": null,
+          "tagged_pdf": true,
+          "bookmarks": "none",
+          "pdf_a_1": false,
+          "bitmap_missing_fonts": false,
+          "print_hidden_slides": false
+        },
+        "environment": {
+          "ui_language": "de-DE",
+          "format_locale": "zh-CN",
+          "document_language": "zh-CN",
+          "time_zone": "Asia/Shanghai"
+        },
+        "control": {
+          "fields_at_print": false,
+          "links_at_print": false,
+          "before_export": "none",
+          "observe_placement": false
+        },
+        "pdf": "/tmp/ooxmlsdk-style3-fd271590-20261113/native-original-v1/jobs/01/output/case-000.pdf",
+        "pdf_sha256": "2ecb17e965247b1a75e48116a9bd2a995921a95d313fe3c05611b0d6981793da",
+        "receipt": "/tmp/ooxmlsdk-style3-fd271590-20261113/native-original-v1/jobs/01/output/case-000.json",
+        "print_observer": "/tmp/ooxmlsdk-style3-fd271590-20261113/native-original-v1/jobs/01/output/_worker-stage/case-000/control-01.pdf.print-options.json",
+        "normalized_xml": "/tmp/ooxmlsdk-style3-fd271590-20261113/native-original-v1/jobs/01/output/_worker-stage/case-000/control-01.pdf.normalized.xml",
+        "effective_split": false,
+        "pages": 2,
+        "old_first_two_pages": [
+          {
+            "page": 1,
+            "max_channel_delta": 0,
+            "over16_fraction": 0.0
+          },
+          {
+            "page": 2,
+            "max_channel_delta": 0,
+            "over16_fraction": 0.0
+          }
+        ]
+      }
+    ],
+    "native_modules": [
+      {
+        "path": "C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE",
+        "version": "16.0.20527.20150",
+        "sha256": "7fd401c318f9ea9c9937379313bfc10485b97151980600530447a24e6c5d988e"
+      },
+      {
+        "path": "C:\\Program Files\\Microsoft Office\\root\\Office16\\WWLIB.DLL",
+        "version": "16.0.20527.20150",
+        "sha256": "dde71d3b4f38209f2eb06799fc43c3ef1c8474474805fe01c51906fc855c1d28"
+      },
+      {
+        "path": "C:\\Program Files\\Microsoft Office\\root\\Office16\\CHART.DLL",
+        "version": "16.0.20527.20088",
+        "sha256": "392e6a8164125c2deade89c295f799c5996ce869d8192203d5060021cedebbe0"
+      }
+    ],
+    "checks": {
+      "source_options_locales_unchanged": true,
+      "normal_exits": true,
+      "host_restored": true,
+      "owned_office_zero": true,
+      "effective_split_false": true,
+      "first_two_pages_exact_to_saved_golden": true,
+      "old_third_page_all_white": true,
+      "print_on_off_equal": true
+    }
+  },
+  "native_matrix": {
+    "status": "ACTUAL_16_NATIVE_TERMINAL_CONTROLS_VERIFIED",
+    "count": 16,
+    "cases": [
+      {
+        "index": 0,
+        "spec": {
+          "context": "full",
+          "split": null,
+          "mode": null,
+          "break_present": true,
+          "plain_mark": false
+        },
+        "source": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/inputs/control-00.docx",
+        "sha256": "d0e4112a19c0eb4f567fe97a46b6da90b8517bb0a201b7a70fb27ca5559067d7",
+        "options": {
+          "quality": "print",
+          "include_document_properties": true,
+          "page_from": null,
+          "page_to": null,
+          "tagged_pdf": false,
+          "bookmarks": "headings",
+          "pdf_a_1": false,
+          "bitmap_missing_fonts": true,
+          "print_hidden_slides": false
+        },
+        "environment": {
+          "ui_language": "en-US",
+          "format_locale": "zh-CN",
+          "document_language": "zh-CN",
+          "time_zone": "Asia/Shanghai"
+        },
+        "control": {
+          "fields_at_print": true,
+          "links_at_print": true,
+          "before_export": "none",
+          "observe_placement": false
+        },
+        "pdf": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/00/output/case-000.pdf",
+        "pdf_sha256": "6a55aa29a3305da53b8a98ae3768faafc5bd1c940eaeb92b1269f87f28b2fb08",
+        "receipt": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/00/output/case-000.json",
+        "receipt_sha256": "64149c71255b5d72392af73434b5abbc163d78327ddd39ee57099b43bcea5876",
+        "print_observer": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/00/output/_worker-stage/case-000/control-00.pdf.print-options.json",
+        "pages": 2,
+        "page_char_counts": [
+          1806,
+          1316
+        ],
+        "qualification": "Source XML flags and actual fixed output verified. This adapter intentionally does not read WordOpenXML; no normalized flag claim."
+      },
+      {
+        "index": 1,
+        "spec": {
+          "context": "full",
+          "split": null,
+          "mode": 15,
+          "break_present": true,
+          "plain_mark": false
+        },
+        "source": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/inputs/control-01.docx",
+        "sha256": "c74e091c726487f472ce251a890aa26462698729cdccb71247710e8e673713d7",
+        "options": {
+          "quality": "print",
+          "include_document_properties": true,
+          "page_from": null,
+          "page_to": null,
+          "tagged_pdf": false,
+          "bookmarks": "headings",
+          "pdf_a_1": false,
+          "bitmap_missing_fonts": true,
+          "print_hidden_slides": false
+        },
+        "environment": {
+          "ui_language": "en-US",
+          "format_locale": "zh-CN",
+          "document_language": "zh-CN",
+          "time_zone": "Asia/Shanghai"
+        },
+        "control": {
+          "fields_at_print": true,
+          "links_at_print": true,
+          "before_export": "none",
+          "observe_placement": false
+        },
+        "pdf": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/01/output/case-000.pdf",
+        "pdf_sha256": "549af79d8620f37341d59e2721e4bc2543e43462827802d183f0f07aca0a14f6",
+        "receipt": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/01/output/case-000.json",
+        "receipt_sha256": "edb7211372c59afe8ab24bbefeae5b5670b52107b685cc3f6cc61a37c6074d1b",
+        "print_observer": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/01/output/_worker-stage/case-000/control-01.pdf.print-options.json",
+        "pages": 2,
+        "page_char_counts": [
+          1806,
+          1316
+        ],
+        "qualification": "Source XML flags and actual fixed output verified. This adapter intentionally does not read WordOpenXML; no normalized flag claim."
+      },
+      {
+        "index": 2,
+        "spec": {
+          "context": "full",
+          "split": false,
+          "mode": null,
+          "break_present": true,
+          "plain_mark": false
+        },
+        "source": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/inputs/control-02.docx",
+        "sha256": "ffbc80e92134ff525c72ef9beeb23f36a49c8c1a7ae3135a1ef9f6daa2b23a8d",
+        "options": {
+          "quality": "print",
+          "include_document_properties": true,
+          "page_from": null,
+          "page_to": null,
+          "tagged_pdf": false,
+          "bookmarks": "headings",
+          "pdf_a_1": false,
+          "bitmap_missing_fonts": true,
+          "print_hidden_slides": false
+        },
+        "environment": {
+          "ui_language": "en-US",
+          "format_locale": "zh-CN",
+          "document_language": "zh-CN",
+          "time_zone": "Asia/Shanghai"
+        },
+        "control": {
+          "fields_at_print": true,
+          "links_at_print": true,
+          "before_export": "none",
+          "observe_placement": false
+        },
+        "pdf": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/02/output/case-000.pdf",
+        "pdf_sha256": "e6617960689f3f3cdd9e6d8d901260fe4dc5d03d57de9662ca2980d36d3555df",
+        "receipt": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/02/output/case-000.json",
+        "receipt_sha256": "89e7eecb64d430484d32f3cb858fe848cd4ed4803f9f1b6a880539658d6d4729",
+        "print_observer": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/02/output/_worker-stage/case-000/control-02.pdf.print-options.json",
+        "pages": 2,
+        "page_char_counts": [
+          1806,
+          1316
+        ],
+        "qualification": "Source XML flags and actual fixed output verified. This adapter intentionally does not read WordOpenXML; no normalized flag claim."
+      },
+      {
+        "index": 3,
+        "spec": {
+          "context": "full",
+          "split": false,
+          "mode": 15,
+          "break_present": true,
+          "plain_mark": false
+        },
+        "source": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/inputs/control-03.docx",
+        "sha256": "5b465d7b3b06f86d452d00ba65ba2f9b5d3b434fbad9d5aca9c6426c9c238d3d",
+        "options": {
+          "quality": "print",
+          "include_document_properties": true,
+          "page_from": null,
+          "page_to": null,
+          "tagged_pdf": false,
+          "bookmarks": "headings",
+          "pdf_a_1": false,
+          "bitmap_missing_fonts": true,
+          "print_hidden_slides": false
+        },
+        "environment": {
+          "ui_language": "en-US",
+          "format_locale": "zh-CN",
+          "document_language": "zh-CN",
+          "time_zone": "Asia/Shanghai"
+        },
+        "control": {
+          "fields_at_print": true,
+          "links_at_print": true,
+          "before_export": "none",
+          "observe_placement": false
+        },
+        "pdf": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/03/output/case-000.pdf",
+        "pdf_sha256": "919ebb9606835e88855f613865ed7cf59a51652580c03d4001d00fc00f63ec49",
+        "receipt": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/03/output/case-000.json",
+        "receipt_sha256": "bb1fb1e9cc01cff6c1ce2c3c1e0c160f28e6d64ae91dd2ea1457aee38fdbb9da",
+        "print_observer": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/03/output/_worker-stage/case-000/control-03.pdf.print-options.json",
+        "pages": 2,
+        "page_char_counts": [
+          1806,
+          1316
+        ],
+        "qualification": "Source XML flags and actual fixed output verified. This adapter intentionally does not read WordOpenXML; no normalized flag claim."
+      },
+      {
+        "index": 4,
+        "spec": {
+          "context": "full",
+          "split": true,
+          "mode": null,
+          "break_present": true,
+          "plain_mark": false
+        },
+        "source": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/inputs/control-04.docx",
+        "sha256": "14e752fada44e47fbbbaa0622296d68c0b8775b2f07c415e5b69d0ff47603372",
+        "options": {
+          "quality": "print",
+          "include_document_properties": true,
+          "page_from": null,
+          "page_to": null,
+          "tagged_pdf": false,
+          "bookmarks": "headings",
+          "pdf_a_1": false,
+          "bitmap_missing_fonts": true,
+          "print_hidden_slides": false
+        },
+        "environment": {
+          "ui_language": "en-US",
+          "format_locale": "zh-CN",
+          "document_language": "zh-CN",
+          "time_zone": "Asia/Shanghai"
+        },
+        "control": {
+          "fields_at_print": true,
+          "links_at_print": true,
+          "before_export": "none",
+          "observe_placement": false
+        },
+        "pdf": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/04/output/case-000.pdf",
+        "pdf_sha256": "d057384dfda81af0c338cd19cc4fbb3630a41a86ca7f219b92a7aa8158b6d486",
+        "receipt": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/04/output/case-000.json",
+        "receipt_sha256": "83b5d02cf4d1ec866a624fbb1559ee0c07b894911ba0543587e7502f2df8f33b",
+        "print_observer": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/04/output/_worker-stage/case-000/control-04.pdf.print-options.json",
+        "pages": 3,
+        "page_char_counts": [
+          1806,
+          1316,
+          0
+        ],
+        "qualification": "Source XML flags and actual fixed output verified. This adapter intentionally does not read WordOpenXML; no normalized flag claim."
+      },
+      {
+        "index": 5,
+        "spec": {
+          "context": "full",
+          "split": true,
+          "mode": 15,
+          "break_present": true,
+          "plain_mark": false
+        },
+        "source": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/inputs/control-05.docx",
+        "sha256": "ed572b8a375835353821f1b857840d95e9fa7b6e17754ecb90ad954570562404",
+        "options": {
+          "quality": "print",
+          "include_document_properties": true,
+          "page_from": null,
+          "page_to": null,
+          "tagged_pdf": false,
+          "bookmarks": "headings",
+          "pdf_a_1": false,
+          "bitmap_missing_fonts": true,
+          "print_hidden_slides": false
+        },
+        "environment": {
+          "ui_language": "en-US",
+          "format_locale": "zh-CN",
+          "document_language": "zh-CN",
+          "time_zone": "Asia/Shanghai"
+        },
+        "control": {
+          "fields_at_print": true,
+          "links_at_print": true,
+          "before_export": "none",
+          "observe_placement": false
+        },
+        "pdf": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/05/output/case-000.pdf",
+        "pdf_sha256": "477ad3254c27128575aa02dcbcc6dcec3deabc28ff0aef13fd4a60b659140aa6",
+        "receipt": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/05/output/case-000.json",
+        "receipt_sha256": "e38c3496748580d11f374d360af10100dcc66d1ffba39ceb358d2b1b35c08305",
+        "print_observer": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/05/output/_worker-stage/case-000/control-05.pdf.print-options.json",
+        "pages": 2,
+        "page_char_counts": [
+          1806,
+          1316
+        ],
+        "qualification": "Source XML flags and actual fixed output verified. This adapter intentionally does not read WordOpenXML; no normalized flag claim."
+      },
+      {
+        "index": 6,
+        "spec": {
+          "context": "minimal",
+          "split": null,
+          "mode": null,
+          "break_present": true,
+          "plain_mark": false
+        },
+        "source": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/inputs/control-06.docx",
+        "sha256": "9112a32ea34a72cce94ea3cdf214294b51326b867f652dbdf3d29f6a1aeb97f6",
+        "options": {
+          "quality": "print",
+          "include_document_properties": true,
+          "page_from": null,
+          "page_to": null,
+          "tagged_pdf": false,
+          "bookmarks": "headings",
+          "pdf_a_1": false,
+          "bitmap_missing_fonts": true,
+          "print_hidden_slides": false
+        },
+        "environment": {
+          "ui_language": "en-US",
+          "format_locale": "zh-CN",
+          "document_language": "zh-CN",
+          "time_zone": "Asia/Shanghai"
+        },
+        "control": {
+          "fields_at_print": true,
+          "links_at_print": true,
+          "before_export": "none",
+          "observe_placement": false
+        },
+        "pdf": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/06/output/case-000.pdf",
+        "pdf_sha256": "65dd46731ee1676fbdd2844791a5f708db65ad69e77c38e58c0a6895149259c9",
+        "receipt": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/06/output/case-000.json",
+        "receipt_sha256": "7eeb51414e74d74fef9b6b3850ccbf8c1e2a18a70da0b3be05493c356e52aee9",
+        "print_observer": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/06/output/_worker-stage/case-000/control-06.pdf.print-options.json",
+        "pages": 1,
+        "page_char_counts": [
+          7
+        ],
+        "qualification": "Source XML flags and actual fixed output verified. This adapter intentionally does not read WordOpenXML; no normalized flag claim."
+      },
+      {
+        "index": 7,
+        "spec": {
+          "context": "minimal",
+          "split": null,
+          "mode": 15,
+          "break_present": true,
+          "plain_mark": false
+        },
+        "source": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/inputs/control-07.docx",
+        "sha256": "804a162d9e2342e45cb45b2850fe8405fb4fb79ebde83f3262769ac8b07e4e24",
+        "options": {
+          "quality": "print",
+          "include_document_properties": true,
+          "page_from": null,
+          "page_to": null,
+          "tagged_pdf": false,
+          "bookmarks": "headings",
+          "pdf_a_1": false,
+          "bitmap_missing_fonts": true,
+          "print_hidden_slides": false
+        },
+        "environment": {
+          "ui_language": "en-US",
+          "format_locale": "zh-CN",
+          "document_language": "zh-CN",
+          "time_zone": "Asia/Shanghai"
+        },
+        "control": {
+          "fields_at_print": true,
+          "links_at_print": true,
+          "before_export": "none",
+          "observe_placement": false
+        },
+        "pdf": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/07/output/case-000.pdf",
+        "pdf_sha256": "5aabb53490200c44277c5c13cac64d958c2f68a9c4adc93a1d200ca878725082",
+        "receipt": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/07/output/case-000.json",
+        "receipt_sha256": "6f0c18d66016528446e9e3df4157c3c5d08677871c8a71ee895a5184aa4d0eaa",
+        "print_observer": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/07/output/_worker-stage/case-000/control-07.pdf.print-options.json",
+        "pages": 1,
+        "page_char_counts": [
+          7
+        ],
+        "qualification": "Source XML flags and actual fixed output verified. This adapter intentionally does not read WordOpenXML; no normalized flag claim."
+      },
+      {
+        "index": 8,
+        "spec": {
+          "context": "minimal",
+          "split": false,
+          "mode": null,
+          "break_present": true,
+          "plain_mark": false
+        },
+        "source": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/inputs/control-08.docx",
+        "sha256": "a60f2bf8509c7661c01e57ef4dba4965427167ae837965601da7fe83eafc1396",
+        "options": {
+          "quality": "print",
+          "include_document_properties": true,
+          "page_from": null,
+          "page_to": null,
+          "tagged_pdf": false,
+          "bookmarks": "headings",
+          "pdf_a_1": false,
+          "bitmap_missing_fonts": true,
+          "print_hidden_slides": false
+        },
+        "environment": {
+          "ui_language": "en-US",
+          "format_locale": "zh-CN",
+          "document_language": "zh-CN",
+          "time_zone": "Asia/Shanghai"
+        },
+        "control": {
+          "fields_at_print": true,
+          "links_at_print": true,
+          "before_export": "none",
+          "observe_placement": false
+        },
+        "pdf": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/08/output/case-000.pdf",
+        "pdf_sha256": "c14ba8a915e4d5bf627ff820b89d2907bd0b69abe1c1a5452ba9310d0b6f5d7f",
+        "receipt": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/08/output/case-000.json",
+        "receipt_sha256": "b98dd98ac521c74dba80679e77494d1f718c01a48e117068b414bf70632bbaee",
+        "print_observer": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/08/output/_worker-stage/case-000/control-08.pdf.print-options.json",
+        "pages": 1,
+        "page_char_counts": [
+          7
+        ],
+        "qualification": "Source XML flags and actual fixed output verified. This adapter intentionally does not read WordOpenXML; no normalized flag claim."
+      },
+      {
+        "index": 9,
+        "spec": {
+          "context": "minimal",
+          "split": false,
+          "mode": 15,
+          "break_present": true,
+          "plain_mark": false
+        },
+        "source": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/inputs/control-09.docx",
+        "sha256": "c62a72bd6d48cc2db3e1a1a8077d78b4e777d4e7edc0c652ec86819a1b42bd00",
+        "options": {
+          "quality": "print",
+          "include_document_properties": true,
+          "page_from": null,
+          "page_to": null,
+          "tagged_pdf": false,
+          "bookmarks": "headings",
+          "pdf_a_1": false,
+          "bitmap_missing_fonts": true,
+          "print_hidden_slides": false
+        },
+        "environment": {
+          "ui_language": "en-US",
+          "format_locale": "zh-CN",
+          "document_language": "zh-CN",
+          "time_zone": "Asia/Shanghai"
+        },
+        "control": {
+          "fields_at_print": true,
+          "links_at_print": true,
+          "before_export": "none",
+          "observe_placement": false
+        },
+        "pdf": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/09/output/case-000.pdf",
+        "pdf_sha256": "4ec3aeec8ffbff55ddafc2b04bb640ff7b8d93d5f8a17811c4f8e4a2097e9ab9",
+        "receipt": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/09/output/case-000.json",
+        "receipt_sha256": "b62e077271e1e163d9bb0e82950998878d7b8ce0f7f6cc1591189f57c3b61260",
+        "print_observer": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/09/output/_worker-stage/case-000/control-09.pdf.print-options.json",
+        "pages": 1,
+        "page_char_counts": [
+          7
+        ],
+        "qualification": "Source XML flags and actual fixed output verified. This adapter intentionally does not read WordOpenXML; no normalized flag claim."
+      },
+      {
+        "index": 10,
+        "spec": {
+          "context": "minimal",
+          "split": true,
+          "mode": null,
+          "break_present": true,
+          "plain_mark": false
+        },
+        "source": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/inputs/control-10.docx",
+        "sha256": "c438ff0fd34075ca83ea1a2dbf3e3a75972921a2695cfba313bb762736b40093",
+        "options": {
+          "quality": "print",
+          "include_document_properties": true,
+          "page_from": null,
+          "page_to": null,
+          "tagged_pdf": false,
+          "bookmarks": "headings",
+          "pdf_a_1": false,
+          "bitmap_missing_fonts": true,
+          "print_hidden_slides": false
+        },
+        "environment": {
+          "ui_language": "en-US",
+          "format_locale": "zh-CN",
+          "document_language": "zh-CN",
+          "time_zone": "Asia/Shanghai"
+        },
+        "control": {
+          "fields_at_print": true,
+          "links_at_print": true,
+          "before_export": "none",
+          "observe_placement": false
+        },
+        "pdf": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/10/output/case-000.pdf",
+        "pdf_sha256": "05533b2e0115e161a222e8ce7e49697dea9b87f6ae62646433e1a80c24e448bb",
+        "receipt": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/10/output/case-000.json",
+        "receipt_sha256": "bfcb5c058a53ce9ab1eff592d38fbedc0d9bbc6e706597040a29c9558044d073",
+        "print_observer": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/10/output/_worker-stage/case-000/control-10.pdf.print-options.json",
+        "pages": 2,
+        "page_char_counts": [
+          7,
+          0
+        ],
+        "qualification": "Source XML flags and actual fixed output verified. This adapter intentionally does not read WordOpenXML; no normalized flag claim."
+      },
+      {
+        "index": 11,
+        "spec": {
+          "context": "minimal",
+          "split": true,
+          "mode": 15,
+          "break_present": true,
+          "plain_mark": false
+        },
+        "source": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/inputs/control-11.docx",
+        "sha256": "aa556a6963238698bbdb8014954e9b4778f1426c233441a686b1139526bfaca8",
+        "options": {
+          "quality": "print",
+          "include_document_properties": true,
+          "page_from": null,
+          "page_to": null,
+          "tagged_pdf": false,
+          "bookmarks": "headings",
+          "pdf_a_1": false,
+          "bitmap_missing_fonts": true,
+          "print_hidden_slides": false
+        },
+        "environment": {
+          "ui_language": "en-US",
+          "format_locale": "zh-CN",
+          "document_language": "zh-CN",
+          "time_zone": "Asia/Shanghai"
+        },
+        "control": {
+          "fields_at_print": true,
+          "links_at_print": true,
+          "before_export": "none",
+          "observe_placement": false
+        },
+        "pdf": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/11/output/case-000.pdf",
+        "pdf_sha256": "8a94b012714575f5e578511c3b788f7284d0c45f8e1ba39abf6baea371696cda",
+        "receipt": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/11/output/case-000.json",
+        "receipt_sha256": "9579d32cb310e7379b1ad20739beeece27a6bb5db91a88abdef556e6b2e36194",
+        "print_observer": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/11/output/_worker-stage/case-000/control-11.pdf.print-options.json",
+        "pages": 1,
+        "page_char_counts": [
+          7
+        ],
+        "qualification": "Source XML flags and actual fixed output verified. This adapter intentionally does not read WordOpenXML; no normalized flag claim."
+      },
+      {
+        "index": 12,
+        "spec": {
+          "context": "full",
+          "split": null,
+          "mode": null,
+          "break_present": false,
+          "plain_mark": false
+        },
+        "source": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/inputs/control-12.docx",
+        "sha256": "0b9c12073166253e7f96708bd25cf92ad8397ebb0d504d155a1975a2e73921e3",
+        "options": {
+          "quality": "print",
+          "include_document_properties": true,
+          "page_from": null,
+          "page_to": null,
+          "tagged_pdf": false,
+          "bookmarks": "headings",
+          "pdf_a_1": false,
+          "bitmap_missing_fonts": true,
+          "print_hidden_slides": false
+        },
+        "environment": {
+          "ui_language": "en-US",
+          "format_locale": "zh-CN",
+          "document_language": "zh-CN",
+          "time_zone": "Asia/Shanghai"
+        },
+        "control": {
+          "fields_at_print": true,
+          "links_at_print": true,
+          "before_export": "none",
+          "observe_placement": false
+        },
+        "pdf": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/12/output/case-000.pdf",
+        "pdf_sha256": "78f63ed09af0df38cfda0f4ecce85f9172c0debd59ea342aeace52d453142a59",
+        "receipt": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/12/output/case-000.json",
+        "receipt_sha256": "b37b3960f5c606602830c3c8562534b3af8bdd6a8218d51876c08a05ba7d893f",
+        "print_observer": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/12/output/_worker-stage/case-000/control-12.pdf.print-options.json",
+        "pages": 2,
+        "page_char_counts": [
+          1806,
+          1316
+        ],
+        "qualification": "Source XML flags and actual fixed output verified. This adapter intentionally does not read WordOpenXML; no normalized flag claim."
+      },
+      {
+        "index": 13,
+        "spec": {
+          "context": "minimal",
+          "split": null,
+          "mode": null,
+          "break_present": false,
+          "plain_mark": false
+        },
+        "source": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/inputs/control-13.docx",
+        "sha256": "0f5ffa75ae185b60382dcee0b04412781bbfb5ef7ed84448e7d5368234241081",
+        "options": {
+          "quality": "print",
+          "include_document_properties": true,
+          "page_from": null,
+          "page_to": null,
+          "tagged_pdf": false,
+          "bookmarks": "headings",
+          "pdf_a_1": false,
+          "bitmap_missing_fonts": true,
+          "print_hidden_slides": false
+        },
+        "environment": {
+          "ui_language": "en-US",
+          "format_locale": "zh-CN",
+          "document_language": "zh-CN",
+          "time_zone": "Asia/Shanghai"
+        },
+        "control": {
+          "fields_at_print": true,
+          "links_at_print": true,
+          "before_export": "none",
+          "observe_placement": false
+        },
+        "pdf": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/13/output/case-000.pdf",
+        "pdf_sha256": "b5eca99b709f2cae1f69905bcd65ad637351521386b8a32f5e597a05e54868ba",
+        "receipt": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/13/output/case-000.json",
+        "receipt_sha256": "d1d5ff2ff81acdfea28e67211266d4b4a994e45724436c129731a5c3a8ae4fb1",
+        "print_observer": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/13/output/_worker-stage/case-000/control-13.pdf.print-options.json",
+        "pages": 1,
+        "page_char_counts": [
+          7
+        ],
+        "qualification": "Source XML flags and actual fixed output verified. This adapter intentionally does not read WordOpenXML; no normalized flag claim."
+      },
+      {
+        "index": 14,
+        "spec": {
+          "context": "full",
+          "split": null,
+          "mode": null,
+          "break_present": true,
+          "plain_mark": true
+        },
+        "source": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/inputs/control-14.docx",
+        "sha256": "cd95f114099f0248db6e2bab275e83a079d33dff1a298aba4f8aa72b950fdd4b",
+        "options": {
+          "quality": "print",
+          "include_document_properties": true,
+          "page_from": null,
+          "page_to": null,
+          "tagged_pdf": false,
+          "bookmarks": "headings",
+          "pdf_a_1": false,
+          "bitmap_missing_fonts": true,
+          "print_hidden_slides": false
+        },
+        "environment": {
+          "ui_language": "en-US",
+          "format_locale": "zh-CN",
+          "document_language": "zh-CN",
+          "time_zone": "Asia/Shanghai"
+        },
+        "control": {
+          "fields_at_print": true,
+          "links_at_print": true,
+          "before_export": "none",
+          "observe_placement": false
+        },
+        "pdf": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/14/output/case-000.pdf",
+        "pdf_sha256": "403eba760e097491cd8abe04ab95121983b57b1ffb4190f7df4f7108056a2703",
+        "receipt": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/14/output/case-000.json",
+        "receipt_sha256": "36d38e8e5a8413b990068b309cd1825694ba5476e7956e17694f29b26de76ecc",
+        "print_observer": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/14/output/_worker-stage/case-000/control-14.pdf.print-options.json",
+        "pages": 2,
+        "page_char_counts": [
+          1806,
+          1316
+        ],
+        "qualification": "Source XML flags and actual fixed output verified. This adapter intentionally does not read WordOpenXML; no normalized flag claim."
+      },
+      {
+        "index": 15,
+        "spec": {
+          "context": "minimal",
+          "split": null,
+          "mode": null,
+          "break_present": true,
+          "plain_mark": true
+        },
+        "source": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/inputs/control-15.docx",
+        "sha256": "44344bec2079c5342fb149fe2a153b32dcf6a8188fd1b6a3e3d835456ecad4a2",
+        "options": {
+          "quality": "print",
+          "include_document_properties": true,
+          "page_from": null,
+          "page_to": null,
+          "tagged_pdf": false,
+          "bookmarks": "headings",
+          "pdf_a_1": false,
+          "bitmap_missing_fonts": true,
+          "print_hidden_slides": false
+        },
+        "environment": {
+          "ui_language": "en-US",
+          "format_locale": "zh-CN",
+          "document_language": "zh-CN",
+          "time_zone": "Asia/Shanghai"
+        },
+        "control": {
+          "fields_at_print": true,
+          "links_at_print": true,
+          "before_export": "none",
+          "observe_placement": false
+        },
+        "pdf": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/15/output/case-000.pdf",
+        "pdf_sha256": "81dbf9c492a4a212dd5fc8277fd18f284f303b7d100509bd45aa1ac32d81e2bc",
+        "receipt": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/15/output/case-000.json",
+        "receipt_sha256": "29add6f01dc32440d3e5c1a1a34bcd8f44f366e4b3c1745791acc79c21bdf131",
+        "print_observer": "/tmp/ooxmlsdk-style2-9431996c-20261112/native-terminal-v1/jobs/15/output/_worker-stage/case-000/control-15.pdf.print-options.json",
+        "pages": 1,
+        "page_char_counts": [
+          7
+        ],
+        "qualification": "Source XML flags and actual fixed output verified. This adapter intentionally does not read WordOpenXML; no normalized flag claim."
+      }
+    ],
+    "native_modules": [
+      {
+        "path": "C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE",
+        "version": "16.0.20527.20150",
+        "sha256": "7fd401c318f9ea9c9937379313bfc10485b97151980600530447a24e6c5d988e"
+      },
+      {
+        "path": "C:\\Program Files\\Microsoft Office\\root\\Office16\\WWLIB.DLL",
+        "version": "16.0.20527.20150",
+        "sha256": "dde71d3b4f38209f2eb06799fc43c3ef1c8474474805fe01c51906fc855c1d28"
+      },
+      {
+        "path": "C:\\Program Files\\Microsoft Office\\root\\Office16\\CHART.DLL",
+        "version": "16.0.20527.20088",
+        "sha256": "392e6a8164125c2deade89c295f799c5996ce869d8192203d5060021cedebbe0"
+      }
+    ],
+    "rule": "Absent/false split flag ends terminal paragraph on master. True retains follow in legacy mode; modern mode ignores it. Authored14pt mark versus inherited11pt and source context do not alter this.",
+    "checks": {
+      "identities_options_locales": true,
+      "normal_exits": true,
+      "host_restored": true,
+      "owned_office_zero": true,
+      "source_parameters_verified": true,
+      "actual_pdf_page_counts": true
+    }
+  },
+  "native_vs_sdk": [
+    {
+      "status": "ACTUAL_DIAGNOSTIC_DERIVATIVE_AUDITS",
+      "runtime": "v1567",
+      "count": 2,
+      "cases": [
+        {
+          "index": 0,
+          "kind": "exact-original",
+          "source": "/tmp/ooxmlsdk-style3-fd271590-20261113/native-original-v1-sdk-v1567-opened-name/00/control-00.docx",
+          "source_sha256": "14a0fb57fe465b3d0ad22e5c2ddc408a4db29f81293cae89aabf505fb632d9bb",
+          "golden": "/tmp/ooxmlsdk-style3-fd271590-20261113/native-original-v1-sdk-v1567-opened-name/00/control-00.docx.pdf",
+          "golden_sha256": "6e951a1ab882785a7f5213d3b33e3cfd1088faacd44d62b8e0f5cb111239c975",
+          "candidate": "/tmp/ooxmlsdk-style3-fd271590-20261113/native-original-v1-sdk-v1567-opened-name/00/candidate.pdf",
+          "candidate_sha256": "41d7e7410833b8c03fc53da400511775e2769bcafe543e8b1c1b158d30de9cb2",
+          "task": "/tmp/ooxmlsdk-style3-fd271590-20261113/native-original-v1-sdk-v1567-opened-name/00/task.json",
+          "result": "/tmp/ooxmlsdk-style3-fd271590-20261113/native-original-v1-sdk-v1567-opened-name/00/result.json",
+          "verdict": "PASS"
+        },
+        {
+          "index": 1,
+          "kind": "exact-original",
+          "source": "/tmp/ooxmlsdk-style3-fd271590-20261113/native-original-v1-sdk-v1567-opened-name/01/control-01.docx",
+          "source_sha256": "14a0fb57fe465b3d0ad22e5c2ddc408a4db29f81293cae89aabf505fb632d9bb",
+          "golden": "/tmp/ooxmlsdk-style3-fd271590-20261113/native-original-v1-sdk-v1567-opened-name/01/control-01.docx.pdf",
+          "golden_sha256": "2ecb17e965247b1a75e48116a9bd2a995921a95d313fe3c05611b0d6981793da",
+          "candidate": "/tmp/ooxmlsdk-style3-fd271590-20261113/native-original-v1-sdk-v1567-opened-name/01/candidate.pdf",
+          "candidate_sha256": "41d7e7410833b8c03fc53da400511775e2769bcafe543e8b1c1b158d30de9cb2",
+          "task": "/tmp/ooxmlsdk-style3-fd271590-20261113/native-original-v1-sdk-v1567-opened-name/01/task.json",
+          "result": "/tmp/ooxmlsdk-style3-fd271590-20261113/native-original-v1-sdk-v1567-opened-name/01/result.json",
+          "verdict": "PASS"
+        }
+      ],
+      "build": {
+        "runtime": "v1567",
+        "mode": "release",
+        "command": [
+          "cargo",
+          "build",
+          "-p",
+          "ooxmlsdk-pdf-test",
+          "--bin",
+          "office_pdf_campaign",
+          "--release",
+          "--message-format=json"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 164.9663879590007,
+        "binary": "/home/kazeno/git/ooxmlsdk-test-suite/target/release/office_pdf_campaign",
+        "binary_sha256": "6612cb6e7eb9a2b92441613f7ae5a521e7a3824301a63bb5dbabbac704968d62",
+        "source_manifest": "/tmp/ooxmlsdk-batch63-20261023/source-v1567/manifest.json",
+        "source_manifest_sha256": "d5a002e3a7cd4c8553bd84df05fbe5b7830d4e3dbf1edf888d5b3b16a7c2365b",
+        "command_receipt": {
+          "path": "/tmp/ooxmlsdk-batch63-20261023/build-release-v1567/receipt.json",
+          "sha256": "fe6396da6b8010523bc5b98beb0937405addd0b3171379c21dfda0e9b43e463f"
+        },
+        "execution": "CURRENT_SOURCE_MATCHED_RUNTIME"
+      }
+    }
+  ],
+  "gdb_checks": {
+    "pins_stable": true,
+    "normal_exit": true,
+    "no_errors": true,
+    "owners_captured": true,
+    "dev_release_paint_equal": true
+  },
+  "gdb_observations": [
+    {
+      "owner": "literal-page-break",
+      "values": {
+        "flow.compatibility_mode": "12",
+        "flow.split_page_break_and_paragraph_mark": "false",
+        "pages.len": "0",
+        "current.body_content_frames": "13",
+        "current.items.len": "63"
+      }
+    },
+    {
+      "owner": "literal-page-break",
+      "values": {
+        "flow.compatibility_mode": "12",
+        "flow.split_page_break_and_paragraph_mark": "false",
+        "pages.len": "1",
+        "current.body_content_frames": "9",
+        "current.items.len": "52"
+      }
+    },
+    {
+      "owner": "terminal-page-decision",
+      "values": {
+        "self.document.compatibility_mode": "12",
+        "self.document.split_page_break_and_paragraph_mark": "false",
+        "self.pages.len": "2",
+        "self.current.explicit_break_target": "true",
+        "self.current.items.len": "0",
+        "self.current.body_content_frames": "1",
+        "self.current.preserve_empty": "false",
+        "suppress_terminal_page_break_target": "true"
+      }
+    }
+  ],
+  "accepted_full_baseline": "/tmp/ooxmlsdk-batch80-audit-preparation-20261112/closure-current.json",
+  "current_unmodified_implementation_runtime": "v1567",
+  "current_implementation_source_manifest": "/tmp/ooxmlsdk-batch63-20261023/source-v1567/manifest.json",
+  "accepted_baseline_sha256": "17494acb4449a5b379457b4eec2f78eead964a56bfe97b2ca7c572a062af6b73"
+}

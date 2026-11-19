@@ -1,0 +1,670 @@
+[
+  {
+    "events": "/tmp/ooxmlsdk-tdf106606-20261106/native-cache-key-v5/jobs/00/output/_worker-stage/case-000/control-00.pdf.capture/events.jsonl",
+    "observations": [
+      {
+        "kind": "key-constructor-entry",
+        "key": 2606361182000,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          3611000776,
+          606
+        ]
+      },
+      {
+        "kind": "key-constructor-exit",
+        "key": 2606361182000,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          3611000776,
+          606
+        ]
+      },
+      {
+        "kind": "key-constructor-entry",
+        "key": 2606361175120,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          19937,
+          0
+        ]
+      },
+      {
+        "kind": "key-constructor-exit",
+        "key": 2606361175120,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          19937,
+          0
+        ]
+      },
+      {
+        "kind": "key-constructor-entry",
+        "key": 874268961752,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          127,
+          32766
+        ]
+      },
+      {
+        "kind": "key-constructor-exit",
+        "key": 874268961752,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          127,
+          32766
+        ]
+      },
+      {
+        "kind": "cache-lookup",
+        "key": 874268961752,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          10,
+          11
+        ]
+      },
+      {
+        "kind": "key-compare",
+        "key": 2604069537888,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          10,
+          11
+        ],
+        "other_padding": "000000",
+        "key_differences": []
+      },
+      {
+        "kind": "key-constructor-entry",
+        "key": 2606361179936,
+        "flag": 119,
+        "padding": "732e43",
+        "target": [
+          1667200115,
+          829306231
+        ]
+      },
+      {
+        "kind": "key-constructor-exit",
+        "key": 2606361179936,
+        "flag": 0,
+        "padding": "732e43",
+        "target": [
+          1667200115,
+          829306231
+        ]
+      },
+      {
+        "kind": "key-constructor-entry",
+        "key": 2606361175120,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          19937,
+          0
+        ]
+      },
+      {
+        "kind": "key-constructor-exit",
+        "key": 2606361175120,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          19937,
+          0
+        ]
+      },
+      {
+        "kind": "key-constructor-entry",
+        "key": 2606361182000,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          3611000776,
+          606
+        ]
+      },
+      {
+        "kind": "key-constructor-exit",
+        "key": 2606361182000,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          3611000776,
+          606
+        ]
+      },
+      {
+        "kind": "key-constructor-entry",
+        "key": 874268961752,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          127,
+          32766
+        ]
+      },
+      {
+        "kind": "key-constructor-exit",
+        "key": 874268961752,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          127,
+          32766
+        ]
+      },
+      {
+        "kind": "cache-lookup",
+        "key": 874268961752,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          10,
+          12
+        ]
+      },
+      {
+        "kind": "key-compare",
+        "key": 2604069537888,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          10,
+          11
+        ],
+        "other_padding": "000000",
+        "key_differences": []
+      },
+      {
+        "kind": "key-compare",
+        "key": 2604069537888,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          10,
+          11
+        ],
+        "other_padding": "000000",
+        "key_differences": []
+      },
+      {
+        "kind": "key-constructor-entry",
+        "key": 2606361170304,
+        "flag": 119,
+        "padding": "732e43",
+        "target": [
+          1667200115,
+          829306231
+        ]
+      },
+      {
+        "kind": "key-constructor-exit",
+        "key": 2606361170304,
+        "flag": 0,
+        "padding": "732e43",
+        "target": [
+          1667200115,
+          829306231
+        ]
+      },
+      {
+        "kind": "key-constructor-entry",
+        "key": 2606361174432,
+        "flag": 119,
+        "padding": "732e43",
+        "target": [
+          1667200115,
+          829306231
+        ]
+      },
+      {
+        "kind": "key-constructor-exit",
+        "key": 2606361174432,
+        "flag": 0,
+        "padding": "732e43",
+        "target": [
+          1667200115,
+          829306231
+        ]
+      },
+      {
+        "kind": "key-constructor-entry",
+        "key": 2606361175120,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          19937,
+          0
+        ]
+      },
+      {
+        "kind": "key-constructor-exit",
+        "key": 2606361175120,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          19937,
+          0
+        ]
+      },
+      {
+        "kind": "key-constructor-entry",
+        "key": 874268961752,
+        "flag": 94,
+        "padding": "020000",
+        "target": [
+          3396105409,
+          32766
+        ]
+      },
+      {
+        "kind": "key-constructor-exit",
+        "key": 874268961752,
+        "flag": 0,
+        "padding": "020000",
+        "target": [
+          3396105409,
+          32766
+        ]
+      },
+      {
+        "kind": "cache-lookup",
+        "key": 874268961752,
+        "flag": 0,
+        "padding": "020000",
+        "target": [
+          10,
+          11
+        ]
+      },
+      {
+        "kind": "key-compare",
+        "key": 2604069537888,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          10,
+          12
+        ],
+        "other_padding": "020000",
+        "key_differences": [
+          77
+        ]
+      },
+      {
+        "kind": "key-compare",
+        "key": 2604069537888,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          10,
+          12
+        ],
+        "other_padding": "020000",
+        "key_differences": [
+          77
+        ]
+      },
+      {
+        "kind": "key-compare",
+        "key": 2604069537888,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          10,
+          12
+        ],
+        "other_padding": "020000",
+        "key_differences": [
+          77
+        ]
+      },
+      {
+        "kind": "key-compare",
+        "key": 2604069538000,
+        "flag": 0,
+        "padding": "020000",
+        "target": [
+          10,
+          11
+        ],
+        "other_padding": "020000",
+        "key_differences": []
+      },
+      {
+        "kind": "key-constructor-entry",
+        "key": 2606361170304,
+        "flag": 0,
+        "padding": "732e43",
+        "target": [
+          1667200115,
+          829306231
+        ]
+      },
+      {
+        "kind": "key-constructor-exit",
+        "key": 2606361170304,
+        "flag": 0,
+        "padding": "732e43",
+        "target": [
+          1667200115,
+          829306231
+        ]
+      },
+      {
+        "kind": "key-constructor-entry",
+        "key": 2606361182000,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          3611000776,
+          606
+        ]
+      },
+      {
+        "kind": "key-constructor-exit",
+        "key": 2606361182000,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          3611000776,
+          606
+        ]
+      },
+      {
+        "kind": "key-constructor-entry",
+        "key": 2606361174432,
+        "flag": 0,
+        "padding": "732e43",
+        "target": [
+          1667200115,
+          829306231
+        ]
+      },
+      {
+        "kind": "key-constructor-exit",
+        "key": 2606361174432,
+        "flag": 0,
+        "padding": "732e43",
+        "target": [
+          1667200115,
+          829306231
+        ]
+      }
+    ],
+    "last": "detached"
+  },
+  {
+    "events": "/tmp/ooxmlsdk-tdf106606-20261106/native-cache-key-v5/jobs/01/output/_worker-stage/case-000/control-01.pdf.capture/events.jsonl",
+    "observations": [
+      {
+        "kind": "key-constructor-entry",
+        "key": 2112986808704,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          19937,
+          0
+        ]
+      },
+      {
+        "kind": "key-constructor-exit",
+        "key": 2112986808704,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          19937,
+          0
+        ]
+      },
+      {
+        "kind": "key-constructor-entry",
+        "key": 2112986814896,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          19937,
+          0
+        ]
+      },
+      {
+        "kind": "key-constructor-exit",
+        "key": 2112986814896,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          19937,
+          0
+        ]
+      },
+      {
+        "kind": "key-constructor-entry",
+        "key": 814516972840,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          124,
+          32766
+        ]
+      },
+      {
+        "kind": "key-constructor-exit",
+        "key": 814516972840,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          124,
+          32766
+        ]
+      },
+      {
+        "kind": "cache-lookup",
+        "key": 814516972840,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          10,
+          11
+        ]
+      },
+      {
+        "kind": "key-compare",
+        "key": 2111005711456,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          10,
+          11
+        ],
+        "other_padding": "000000",
+        "key_differences": []
+      },
+      {
+        "kind": "key-constructor-entry",
+        "key": 2112986815584,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          19937,
+          0
+        ]
+      },
+      {
+        "kind": "key-constructor-exit",
+        "key": 2112986815584,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          19937,
+          0
+        ]
+      },
+      {
+        "kind": "key-constructor-entry",
+        "key": 2112986815584,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          19937,
+          0
+        ]
+      },
+      {
+        "kind": "key-constructor-exit",
+        "key": 2112986815584,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          19937,
+          0
+        ]
+      },
+      {
+        "kind": "key-constructor-entry",
+        "key": 2112986814896,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          19937,
+          0
+        ]
+      },
+      {
+        "kind": "key-constructor-exit",
+        "key": 2112986814896,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          19937,
+          0
+        ]
+      },
+      {
+        "kind": "key-constructor-entry",
+        "key": 814516972840,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          3396487990,
+          32766
+        ]
+      },
+      {
+        "kind": "key-constructor-exit",
+        "key": 814516972840,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          3396487990,
+          32766
+        ]
+      },
+      {
+        "kind": "cache-lookup",
+        "key": 814516972840,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          51,
+          61
+        ]
+      },
+      {
+        "kind": "key-compare",
+        "key": 2111005711456,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          10,
+          11
+        ],
+        "other_padding": "000000",
+        "key_differences": []
+      },
+      {
+        "kind": "key-compare",
+        "key": 2111005711456,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          10,
+          11
+        ],
+        "other_padding": "000000",
+        "key_differences": []
+      },
+      {
+        "kind": "key-constructor-entry",
+        "key": 2112986808704,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          19937,
+          0
+        ]
+      },
+      {
+        "kind": "key-constructor-exit",
+        "key": 2112986808704,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          19937,
+          0
+        ]
+      },
+      {
+        "kind": "key-constructor-entry",
+        "key": 2112986814896,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          19937,
+          0
+        ]
+      },
+      {
+        "kind": "key-constructor-exit",
+        "key": 2112986814896,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          19937,
+          0
+        ]
+      },
+      {
+        "kind": "key-constructor-entry",
+        "key": 2112986808704,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          19937,
+          0
+        ]
+      },
+      {
+        "kind": "key-constructor-exit",
+        "key": 2112986808704,
+        "flag": 0,
+        "padding": "000000",
+        "target": [
+          19937,
+          0
+        ]
+      }
+    ],
+    "last": "detached"
+  }
+]

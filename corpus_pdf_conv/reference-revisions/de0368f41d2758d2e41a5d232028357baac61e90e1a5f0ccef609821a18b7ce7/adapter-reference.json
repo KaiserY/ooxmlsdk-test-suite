@@ -1,0 +1,13 @@
+{
+  "environment_id": "298779e4f97f1432253029f1fc955ed72e5c160f3ea4e219a1ccd5632fefa064",
+  "path": "reference-adapters/298779e4f97f1432253029f1fc955ed72e5c160f3ea4e219a1ccd5632fefa064",
+  "files": {
+    "ChartSnapshot.ps1": "489aa38c16d52067629193d65c71c6804b14582c30736920db63ac6aa32cbbca",
+    "NativeChartSnapshot.cs": "e3841479408ceb596c330d514de98c678c4cd20371d7855c1b2adb7e4b924225",
+    "BibliographySnapshot.cs": "aafa9b9331e7f1fb944905908430ca05ae4eb80f9a8a84f894d61c1f7216e80f",
+    "office_pdf_environment.ps1": "16f0694a8b9c0c11223263f16c3158fa96d312eaf9affe6dc3d312671eb9dcc2",
+    "probe_office_pdf_campaign_environment.ps1": "7227cc9159e61a6b3e32cbb080f2c615cddd0ccbf7dd308c72e438ba2ee52895",
+    "invoke_office_pdf_worker.ps1": "4defe65afeae06fa42170d913c5f5ab768aa11c9714f9bc73975974f87f9e9f0",
+    "probe_office_pdf_options.ps1": "11e6fdc0074046c3cf1c27adb49e0add33f619219a98db21de38eff38ccf8632"
+  }
+}

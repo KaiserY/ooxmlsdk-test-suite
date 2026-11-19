@@ -1,0 +1,17 @@
+[
+  {
+    "path": "C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE",
+    "version": "16.0.20527.20150",
+    "sha256": "7fd401c318f9ea9c9937379313bfc10485b97151980600530447a24e6c5d988e"
+  },
+  {
+    "path": "C:\\Program Files\\Microsoft Office\\root\\Office16\\WWLIB.DLL",
+    "version": "16.0.20527.20150",
+    "sha256": "dde71d3b4f38209f2eb06799fc43c3ef1c8474474805fe01c51906fc855c1d28"
+  },
+  {
+    "path": "C:\\Program Files\\Microsoft Office\\root\\Office16\\CHART.DLL",
+    "version": "16.0.20527.20088",
+    "sha256": "392e6a8164125c2deade89c295f799c5996ce869d8192203d5060021cedebbe0"
+  }
+]

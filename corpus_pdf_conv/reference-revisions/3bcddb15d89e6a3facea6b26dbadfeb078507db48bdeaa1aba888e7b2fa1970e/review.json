@@ -1,0 +1,686 @@
+{
+  "schema_version": 1,
+  "configuration_id": "3bcddb15d89e6a3facea6b26dbadfeb078507db48bdeaa1aba888e7b2fa1970e",
+  "reason": "The old configured reference contains a wholly white second page. An empty final page-break target is suppressed by the existing legacy paragraph-mark rule. In 30 changed-source controls covering ordinary, nested and gallery content controls, additional trailing paragraphs and the original floating-table layout, SDK and Word agree on physical page count. The same original source and configured options/locales exported with print fields ON and OFF produce one page, pixel-identical to the painted page of the previous reference. Both exports pass the complete original SDK comparison. The original and revised full Office versions are recorded in the review; these observations do not isolate a version change as the cause. This is a single reviewed reference revision.",
+  "user_approval": "沿用用户既有授权：确证的同类冲突按此前逻辑更新 golden，并保留历史和版本。",
+  "approval_scope": "standing instruction; no new confirmation",
+  "reference_revision_is_separate_implementation_gain": false,
+  "implementation_changed": false,
+  "source_unchanged": true,
+  "office_options_unchanged": true,
+  "acceptance_gates_unchanged": true,
+  "previous_conversion": {
+    "schema_version": 4,
+    "campaign_id": "office-ooxml-pdf-options-v2",
+    "assignment_algorithm": "sha256-balanced-marginals-v1",
+    "file": "test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/wordprocessing/cover page/coverpage2.docx",
+    "family": "word",
+    "source_extension": "docx",
+    "source_bytes": 20851,
+    "source_sha256": "c39493103d4e8e0ec71e651b1fcda86b287cdaa46c6e2e9e372bcbdb4e3da93b",
+    "configuration_id": "3bcddb15d89e6a3facea6b26dbadfeb078507db48bdeaa1aba888e7b2fa1970e",
+    "requested": {
+      "standards": [
+        "pdf16"
+      ],
+      "compress_content_streams": false,
+      "ui_language": "ja-JP",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": true,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": true,
+      "open_bookmark_levels": 0,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 90,
+        "reduce_resolution": true,
+        "max_resolution_dpi": 300
+      },
+      "link_action": "uri",
+      "export_form_fields": true,
+      "viewer": {
+        "page_mode": "use_outlines",
+        "page_layout": "single_page",
+        "magnification": "fit_visible",
+        "initial_page": 1,
+        "hide_toolbar": true,
+        "hide_menubar": false,
+        "hide_window_controls": false,
+        "fit_window": false,
+        "center_window": true,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": null,
+        "author": null,
+        "subject": null,
+        "keywords": null,
+        "creator": null,
+        "producer": null,
+        "creation_date": null
+      },
+      "embed_campaign_attachment": false
+    },
+    "effective": {
+      "standards": [
+        "pdf16"
+      ],
+      "compress_content_streams": false,
+      "ui_language": "ja-JP",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": true,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": true,
+      "open_bookmark_levels": 0,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 90,
+        "reduce_resolution": true,
+        "max_resolution_dpi": 300
+      },
+      "link_action": "uri",
+      "export_form_fields": true,
+      "viewer": {
+        "page_mode": "use_outlines",
+        "page_layout": "single_page",
+        "magnification": "fit_visible",
+        "initial_page": 1,
+        "hide_toolbar": true,
+        "hide_menubar": false,
+        "hide_window_controls": false,
+        "fit_window": false,
+        "center_window": true,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": null,
+        "author": null,
+        "subject": null,
+        "keywords": null,
+        "creator": null,
+        "producer": null,
+        "creation_date": null
+      },
+      "embed_campaign_attachment": false
+    },
+    "adjustments": [
+      {
+        "feature": "ui-language",
+        "reason": "application-generated UI strings currently fall back to English outside English and Chinese resource packs"
+      }
+    ],
+    "office_options": {
+      "quality": "print",
+      "include_document_properties": false,
+      "page_from": null,
+      "page_to": null,
+      "tagged_pdf": true,
+      "bookmarks": "word-bookmarks",
+      "pdf_a_1": false,
+      "bitmap_missing_fonts": false,
+      "print_hidden_slides": false
+    },
+    "status": "converted",
+    "reference_engine": "Microsoft Office",
+    "environment_id": "11e66c0c9eadf75fe526c94ebdb71b4a5b69a2139695b0e913ff297876ec121a",
+    "application": "Word",
+    "application_version": "16.0",
+    "application_build": "16.0.20326",
+    "output": "test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/wordprocessing/cover page/coverpage2.docx.pdf",
+    "output_bytes": 172870,
+    "output_sha256": "4cc675e16d8808b74e382f167496b258b298db0fff6307f0a157c7c6f50176a2",
+    "observed_pdf": {
+      "header_version": "1.7",
+      "page_count": 2,
+      "tagged_pdf": true,
+      "has_outlines": false,
+      "pdf_a_part": null,
+      "pdf_a_conformance": null
+    },
+    "render_environment": {
+      "ui_language": "ja-JP",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "time_zone": "Asia/Shanghai",
+      "windows_time_zone": "China Standard Time",
+      "clock": {
+        "opened_at_utc": "2026-09-11T13:41:06.1448933Z",
+        "refresh_started_at_utc": "2026-09-11T13:41:06.3065812Z",
+        "refresh_completed_at_utc": "2026-09-11T13:41:06.5194959Z",
+        "export_started_at_utc": "2026-09-11T13:41:06.5414604Z",
+        "export_completed_at_utc": "2026-09-11T13:41:06.7946785Z"
+      }
+    },
+    "converted_at_utc": "2026-09-11T13:41:09.668304176Z",
+    "elapsed_ms": 4905,
+    "attempts": 1,
+    "annotations": [],
+    "failure_class": "",
+    "error_code": "",
+    "error": ""
+  },
+  "revised_conversion": {
+    "schema_version": 4,
+    "campaign_id": "office-ooxml-pdf-options-v2",
+    "assignment_algorithm": "sha256-balanced-marginals-v1",
+    "file": "test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/wordprocessing/cover page/coverpage2.docx",
+    "family": "word",
+    "source_extension": "docx",
+    "source_bytes": 20851,
+    "source_sha256": "c39493103d4e8e0ec71e651b1fcda86b287cdaa46c6e2e9e372bcbdb4e3da93b",
+    "configuration_id": "3bcddb15d89e6a3facea6b26dbadfeb078507db48bdeaa1aba888e7b2fa1970e",
+    "requested": {
+      "standards": [
+        "pdf16"
+      ],
+      "compress_content_streams": false,
+      "ui_language": "ja-JP",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": true,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": true,
+      "open_bookmark_levels": 0,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 90,
+        "reduce_resolution": true,
+        "max_resolution_dpi": 300
+      },
+      "link_action": "uri",
+      "export_form_fields": true,
+      "viewer": {
+        "page_mode": "use_outlines",
+        "page_layout": "single_page",
+        "magnification": "fit_visible",
+        "initial_page": 1,
+        "hide_toolbar": true,
+        "hide_menubar": false,
+        "hide_window_controls": false,
+        "fit_window": false,
+        "center_window": true,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": null,
+        "author": null,
+        "subject": null,
+        "keywords": null,
+        "creator": null,
+        "producer": null,
+        "creation_date": null
+      },
+      "embed_campaign_attachment": false
+    },
+    "effective": {
+      "standards": [
+        "pdf16"
+      ],
+      "compress_content_streams": false,
+      "ui_language": "ja-JP",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": true,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": true,
+      "open_bookmark_levels": 0,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 90,
+        "reduce_resolution": true,
+        "max_resolution_dpi": 300
+      },
+      "link_action": "uri",
+      "export_form_fields": true,
+      "viewer": {
+        "page_mode": "use_outlines",
+        "page_layout": "single_page",
+        "magnification": "fit_visible",
+        "initial_page": 1,
+        "hide_toolbar": true,
+        "hide_menubar": false,
+        "hide_window_controls": false,
+        "fit_window": false,
+        "center_window": true,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": null,
+        "author": null,
+        "subject": null,
+        "keywords": null,
+        "creator": null,
+        "producer": null,
+        "creation_date": null
+      },
+      "embed_campaign_attachment": false
+    },
+    "adjustments": [
+      {
+        "feature": "ui-language",
+        "reason": "application-generated UI strings currently fall back to English outside English and Chinese resource packs"
+      }
+    ],
+    "office_options": {
+      "quality": "print",
+      "include_document_properties": false,
+      "page_from": null,
+      "page_to": null,
+      "tagged_pdf": true,
+      "bookmarks": "word-bookmarks",
+      "pdf_a_1": false,
+      "bitmap_missing_fonts": false,
+      "print_hidden_slides": false
+    },
+    "status": "converted",
+    "reference_engine": "Microsoft Office",
+    "environment_id": "e51d6edbaae30ec6bb4f72a6fb2bea54462c891a0a6e45a450e670d95e017c33",
+    "application": "Word",
+    "application_version": "16.0",
+    "application_build": "16.0.20527",
+    "output": "test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/wordprocessing/cover page/coverpage2.docx.pdf",
+    "output_bytes": 172300,
+    "output_sha256": "26c0f911a7c90cbeff3d8541fef3ecb2e3443e4262af94eba72b82b56809d3ca",
+    "observed_pdf": {
+      "header_version": "1.7",
+      "page_count": 1,
+      "tagged_pdf": true,
+      "has_outlines": false,
+      "pdf_a_part": null,
+      "pdf_a_conformance": null
+    },
+    "render_environment": {
+      "ui_language": "ja-JP",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "time_zone": "Asia/Shanghai",
+      "windows_time_zone": "China Standard Time",
+      "clock": {
+        "opened_at_utc": "2026-11-18T05:25:42.5360494Z",
+        "refresh_started_at_utc": "2026-11-18T05:25:42.6982548Z",
+        "refresh_completed_at_utc": "2026-11-18T05:25:42.8334819Z",
+        "export_started_at_utc": "2026-11-18T05:25:42.8594805Z",
+        "export_completed_at_utc": "2026-11-18T05:25:43.1453320Z"
+      },
+      "update_fields_at_print": true
+    },
+    "converted_at_utc": "2026-11-18T05:25:43.1453320Z",
+    "elapsed_ms": 948,
+    "attempts": 1,
+    "annotations": [
+      {
+        "kind": "reference-revision",
+        "configuration_id": "3bcddb15d89e6a3facea6b26dbadfeb078507db48bdeaa1aba888e7b2fa1970e",
+        "previous_environment_id": "11e66c0c9eadf75fe526c94ebdb71b4a5b69a2139695b0e913ff297876ec121a",
+        "environment_id": "e51d6edbaae30ec6bb4f72a6fb2bea54462c891a0a6e45a450e670d95e017c33",
+        "source_sha256": "c39493103d4e8e0ec71e651b1fcda86b287cdaa46c6e2e9e372bcbdb4e3da93b",
+        "output_sha256": "26c0f911a7c90cbeff3d8541fef3ecb2e3443e4262af94eba72b82b56809d3ca",
+        "reason": "The old configured reference contains a wholly white second page. An empty final page-break target is suppressed by the existing legacy paragraph-mark rule. In 30 changed-source controls covering ordinary, nested and gallery content controls, additional trailing paragraphs and the original floating-table layout, SDK and Word agree on physical page count. The same original source and configured options/locales exported with print fields ON and OFF produce one page, pixel-identical to the painted page of the previous reference. Both exports pass the complete original SDK comparison. The original and revised full Office versions are recorded in the review; these observations do not isolate a version change as the cause. This is a single reviewed reference revision.",
+        "approved_by": "user",
+        "previous_output_sha256": "4cc675e16d8808b74e382f167496b258b298db0fff6307f0a157c7c6f50176a2",
+        "previous_application_build": "16.0.20326",
+        "application_build": "16.0.20527",
+        "previous_page_count": 2,
+        "page_count": 1
+      }
+    ],
+    "failure_class": "",
+    "error_code": "",
+    "error": ""
+  },
+  "original_full_office_version": "16.0.20326.20144",
+  "current_full_office_version": "16.0.20527.20196",
+  "environment_capture": {
+    "schema_version": 1,
+    "environment_id": "e51d6edbaae30ec6bb4f72a6fb2bea54462c891a0a6e45a450e670d95e017c33",
+    "observed_at_utc": "2026-11-18T05:27:15.4924121Z",
+    "environment": {
+      "schema_version": 1,
+      "campaign_id": "office-ooxml-pdf-options-v2",
+      "converter_version": 2,
+      "probe_script_sha256": "a689ef22c239cc34507684639d75bdaf5612ed468ae11a6aa4e920a7f4d8a9f4",
+      "controller_script_sha256": "8d2642642ae2c08b91fcdce4b508e245c73ec1f4364c3139ef4a11d6bab9221d",
+      "environment_helper_sha256": "16f0694a8b9c0c11223263f16c3158fa96d312eaf9affe6dc3d312671eb9dcc2",
+      "reference_engine": "Microsoft Office",
+      "windows": {
+        "product_name": "Windows 10 Pro",
+        "display_version": "25H2",
+        "full_build": "26200.9974"
+      },
+      "office": {
+        "ui_languages": [
+          "de-DE",
+          "en-US",
+          "es-MX",
+          "fr-CA",
+          "ja-JP",
+          "ko-KR",
+          "zh-CN",
+          "zh-TW"
+        ],
+        "applications": [
+          {
+            "name": "Word",
+            "ui_language": "de-DE",
+            "version": "16.0"
+          },
+          {
+            "name": "Excel",
+            "ui_language": "de-DE",
+            "version": "16.0"
+          },
+          {
+            "name": "PowerPoint",
+            "ui_language": "de-DE",
+            "version": "16.0"
+          }
+        ],
+        "platform": "x64",
+        "product_release_ids": "O365ProPlusRetail",
+        "version_to_report": "16.0.20527.20196"
+      },
+      "locale": {
+        "culture": "zh-CN",
+        "ui_culture": "de-DE",
+        "document_language": "zh-CN",
+        "iana_time_zone": "Asia/Shanghai",
+        "time_zone": "China Standard Time"
+      },
+      "default_paper": {
+        "name": "A4",
+        "width_hundredths_inch": 827,
+        "height_hundredths_inch": 1169,
+        "landscape": false
+      },
+      "fonts": {
+        "file_count": 932,
+        "fingerprint_kind": "name-size-mtime",
+        "sha256": "661dfbc1d8318252200cf5af9d95aecb739cd2ed0300437163de88308572c012"
+      },
+      "dependencies": [
+        "probe-script",
+        "environment-controller",
+        "office-build",
+        "windows-build",
+        "installed-font-files",
+        "locale-and-time-zone",
+        "default-paper",
+        "per-source-office-export-configuration"
+      ]
+    },
+    "approved_references": [
+      {
+        "configuration_id": "3bcddb15d89e6a3facea6b26dbadfeb078507db48bdeaa1aba888e7b2fa1970e",
+        "source_sha256": "c39493103d4e8e0ec71e651b1fcda86b287cdaa46c6e2e9e372bcbdb4e3da93b",
+        "output_sha256": "26c0f911a7c90cbeff3d8541fef3ecb2e3443e4262af94eba72b82b56809d3ca"
+      }
+    ]
+  },
+  "evidence_owner": "/tmp/ooxmlsdk-coverpage2-3bcddb15-20261118",
+  "native_modules": [
+    {
+      "path": "C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE",
+      "version": "16.0.20527.20196",
+      "sha256": "c93a476ebae673f571414fd4e230a1920c1456807ff813105ac5e0ff34a24619"
+    },
+    {
+      "path": "C:\\Program Files\\Microsoft Office\\root\\Office16\\WWLIB.DLL",
+      "version": "16.0.20527.20196",
+      "sha256": "e250efe673c7bfb6bdfe62a128669e77486609aa2e8cbd15780853ae685b859f"
+    },
+    {
+      "path": "C:\\Program Files\\Microsoft Office\\root\\Office16\\CHART.DLL",
+      "version": "16.0.20527.20196",
+      "sha256": "2d492f38fc04ca7f382858b1687cac1c296606aea8810b2a0f2e28283b80de7c"
+    }
+  ],
+  "original_controls": {
+    "status": "ACTUAL_EXACT_ORIGINAL_PRINT_STATES_VERIFIED",
+    "count": 2,
+    "cases": [
+      {
+        "index": 0,
+        "spec": {
+          "kind": "exact-original",
+          "fields_at_print": true
+        },
+        "source": "/tmp/ooxmlsdk-coverpage2-3bcddb15-20261118/native-original-v1/inputs/control-00.docx",
+        "sha256": "c39493103d4e8e0ec71e651b1fcda86b287cdaa46c6e2e9e372bcbdb4e3da93b",
+        "options": {
+          "quality": "print",
+          "include_document_properties": false,
+          "page_from": null,
+          "page_to": null,
+          "tagged_pdf": true,
+          "bookmarks": "word-bookmarks",
+          "pdf_a_1": false,
+          "bitmap_missing_fonts": false,
+          "print_hidden_slides": false
+        },
+        "environment": {
+          "ui_language": "ja-JP",
+          "format_locale": "zh-CN",
+          "document_language": "zh-CN",
+          "time_zone": "Asia/Shanghai"
+        },
+        "control": {
+          "fields_at_print": true,
+          "links_at_print": false,
+          "before_export": "none",
+          "observe_placement": false
+        },
+        "pdf": "/tmp/ooxmlsdk-coverpage2-3bcddb15-20261118/native-original-v1/jobs/00/output/case-000.pdf",
+        "pdf_sha256": "26c0f911a7c90cbeff3d8541fef3ecb2e3443e4262af94eba72b82b56809d3ca",
+        "receipt": "/tmp/ooxmlsdk-coverpage2-3bcddb15-20261118/native-original-v1/jobs/00/output/case-000.json",
+        "print_observer": "/tmp/ooxmlsdk-coverpage2-3bcddb15-20261118/native-original-v1/jobs/00/output/_worker-stage/case-000/control-00.pdf.print-options.json",
+        "normalized_xml": "/tmp/ooxmlsdk-coverpage2-3bcddb15-20261118/native-original-v1/jobs/00/output/_worker-stage/case-000/control-00.pdf.normalized.xml",
+        "effective_split": false,
+        "pages": 1,
+        "old_painted_pages": [
+          {
+            "page": 1,
+            "max_channel_delta": 0,
+            "over16_fraction": 0.0
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "spec": {
+          "kind": "exact-original",
+          "fields_at_print": false
+        },
+        "source": "/tmp/ooxmlsdk-coverpage2-3bcddb15-20261118/native-original-v1/inputs/control-01.docx",
+        "sha256": "c39493103d4e8e0ec71e651b1fcda86b287cdaa46c6e2e9e372bcbdb4e3da93b",
+        "options": {
+          "quality": "print",
+          "include_document_properties": false,
+          "page_from": null,
+          "page_to": null,
+          "tagged_pdf": true,
+          "bookmarks": "word-bookmarks",
+          "pdf_a_1": false,
+          "bitmap_missing_fonts": false,
+          "print_hidden_slides": false
+        },
+        "environment": {
+          "ui_language": "ja-JP",
+          "format_locale": "zh-CN",
+          "document_language": "zh-CN",
+          "time_zone": "Asia/Shanghai"
+        },
+        "control": {
+          "fields_at_print": false,
+          "links_at_print": false,
+          "before_export": "none",
+          "observe_placement": false
+        },
+        "pdf": "/tmp/ooxmlsdk-coverpage2-3bcddb15-20261118/native-original-v1/jobs/01/output/case-000.pdf",
+        "pdf_sha256": "4fdf614e01861d2d326531d7d455db2df35a57b23be2784f5ecddcd4bea359b0",
+        "receipt": "/tmp/ooxmlsdk-coverpage2-3bcddb15-20261118/native-original-v1/jobs/01/output/case-000.json",
+        "print_observer": "/tmp/ooxmlsdk-coverpage2-3bcddb15-20261118/native-original-v1/jobs/01/output/_worker-stage/case-000/control-01.pdf.print-options.json",
+        "normalized_xml": "/tmp/ooxmlsdk-coverpage2-3bcddb15-20261118/native-original-v1/jobs/01/output/_worker-stage/case-000/control-01.pdf.normalized.xml",
+        "effective_split": false,
+        "pages": 1,
+        "old_painted_pages": [
+          {
+            "page": 1,
+            "max_channel_delta": 0,
+            "over16_fraction": 0.0
+          }
+        ]
+      }
+    ],
+    "native_modules": [
+      {
+        "path": "C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE",
+        "version": "16.0.20527.20196",
+        "sha256": "c93a476ebae673f571414fd4e230a1920c1456807ff813105ac5e0ff34a24619"
+      },
+      {
+        "path": "C:\\Program Files\\Microsoft Office\\root\\Office16\\WWLIB.DLL",
+        "version": "16.0.20527.20196",
+        "sha256": "e250efe673c7bfb6bdfe62a128669e77486609aa2e8cbd15780853ae685b859f"
+      },
+      {
+        "path": "C:\\Program Files\\Microsoft Office\\root\\Office16\\CHART.DLL",
+        "version": "16.0.20527.20196",
+        "sha256": "2d492f38fc04ca7f382858b1687cac1c296606aea8810b2a0f2e28283b80de7c"
+      }
+    ],
+    "checks": {
+      "source_options_locales_unchanged": true,
+      "normal_exits": true,
+      "host_restored": true,
+      "owned_office_zero": true,
+      "effective_split_false": true,
+      "painted_page_exact_to_saved_golden": true,
+      "old_second_page_all_white": true,
+      "print_on_off_equal": true
+    }
+  },
+  "native_matrix": {
+    "count": 30,
+    "native": "/tmp/ooxmlsdk-coverpage2-3bcddb15-20261118/native-terminal-v1/observations.json",
+    "sdk": "/tmp/ooxmlsdk-coverpage2-3bcddb15-20261118/sdk-terminal-v1773/observations.json",
+    "checks": {
+      "all_page_counts_match": true,
+      "all_exports_observed": true,
+      "word_exited": true
+    }
+  },
+  "native_vs_sdk": [
+    {
+      "status": "ACTUAL_DIAGNOSTIC_DERIVATIVE_AUDITS",
+      "runtime": "v1773",
+      "count": 2,
+      "cases": [
+        {
+          "index": 0,
+          "kind": "exact-original",
+          "source": "/tmp/ooxmlsdk-coverpage2-3bcddb15-20261118/native-original-v1-sdk-v1773-opened-name/00/control-00.docx",
+          "source_sha256": "c39493103d4e8e0ec71e651b1fcda86b287cdaa46c6e2e9e372bcbdb4e3da93b",
+          "golden": "/tmp/ooxmlsdk-coverpage2-3bcddb15-20261118/native-original-v1-sdk-v1773-opened-name/00/control-00.docx.pdf",
+          "golden_sha256": "26c0f911a7c90cbeff3d8541fef3ecb2e3443e4262af94eba72b82b56809d3ca",
+          "candidate": "/tmp/ooxmlsdk-coverpage2-3bcddb15-20261118/native-original-v1-sdk-v1773-opened-name/00/candidate.pdf",
+          "candidate_sha256": "eb5d13cf72acefc5cb2fb16006f87e5cb10694d2e03b31a5c0db84ec8b0cf97e",
+          "task": "/tmp/ooxmlsdk-coverpage2-3bcddb15-20261118/native-original-v1-sdk-v1773-opened-name/00/task.json",
+          "result": "/tmp/ooxmlsdk-coverpage2-3bcddb15-20261118/native-original-v1-sdk-v1773-opened-name/00/result.json",
+          "verdict": "PASS"
+        },
+        {
+          "index": 1,
+          "kind": "exact-original",
+          "source": "/tmp/ooxmlsdk-coverpage2-3bcddb15-20261118/native-original-v1-sdk-v1773-opened-name/01/control-01.docx",
+          "source_sha256": "c39493103d4e8e0ec71e651b1fcda86b287cdaa46c6e2e9e372bcbdb4e3da93b",
+          "golden": "/tmp/ooxmlsdk-coverpage2-3bcddb15-20261118/native-original-v1-sdk-v1773-opened-name/01/control-01.docx.pdf",
+          "golden_sha256": "4fdf614e01861d2d326531d7d455db2df35a57b23be2784f5ecddcd4bea359b0",
+          "candidate": "/tmp/ooxmlsdk-coverpage2-3bcddb15-20261118/native-original-v1-sdk-v1773-opened-name/01/candidate.pdf",
+          "candidate_sha256": "eb5d13cf72acefc5cb2fb16006f87e5cb10694d2e03b31a5c0db84ec8b0cf97e",
+          "task": "/tmp/ooxmlsdk-coverpage2-3bcddb15-20261118/native-original-v1-sdk-v1773-opened-name/01/task.json",
+          "result": "/tmp/ooxmlsdk-coverpage2-3bcddb15-20261118/native-original-v1-sdk-v1773-opened-name/01/result.json",
+          "verdict": "PASS"
+        }
+      ],
+      "build": {
+        "runtime": "v1773",
+        "mode": "release",
+        "command": [
+          "cargo",
+          "build",
+          "-p",
+          "ooxmlsdk-pdf-test",
+          "--bin",
+          "office_pdf_campaign",
+          "--release",
+          "--message-format=json"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 154.86004155400224,
+        "binary": "/home/kazeno/git/ooxmlsdk-test-suite/target/release/office_pdf_campaign",
+        "binary_sha256": "fb553308f69c3de54d54441a609820ce965ab3ce57e7cd35b576b827c463a41e",
+        "source_manifest": "/tmp/ooxmlsdk-batch63-20261023/source-v1773/manifest.json",
+        "source_manifest_sha256": "c9450ccc698e36fbc8190f197c26f07ef6332066f621197c9472f56ab4c80eb5",
+        "command_receipt": {
+          "path": "/tmp/ooxmlsdk-batch63-20261023/build-release-v1773/receipt.json",
+          "sha256": "10ebd7ab4cc4baa3a406126f69cf7a4c7ed3b47a9fc5f335ae17d8d71aed5ccb"
+        },
+        "execution": "COMPILED_SNAPSHOT_RUNTIME_SOURCE_CHANGED_SINCE_BUILD"
+      }
+    }
+  ],
+  "gdb_checks": {
+    "pins_stable": true,
+    "normal_exit": true,
+    "no_errors": true,
+    "owners_captured": true,
+    "dev_release_paint_equal": true
+  },
+  "gdb_observations": [
+    {
+      "owner": "literal-page-break",
+      "values": {
+        "flow.compatibility_mode": "12",
+        "flow.split_page_break_and_paragraph_mark": "false",
+        "pages.len": "0",
+        "current.body_content_frames": "6",
+        "current.items.len": "14"
+      }
+    },
+    {
+      "owner": "terminal-page-decision",
+      "values": {
+        "self.document.compatibility_mode": "12",
+        "self.document.split_page_break_and_paragraph_mark": "false",
+        "self.pages.len": "1",
+        "self.current.explicit_break_target": "true",
+        "self.current.items.len": "0",
+        "self.current.body_content_frames": "1",
+        "self.current.preserve_empty": "false",
+        "suppress_terminal_page_break_target": "true"
+      }
+    }
+  ],
+  "accepted_full_baseline": "/tmp/ooxmlsdk-batch81-audit-preparation-20261115/closure-current.json",
+  "current_unmodified_implementation_runtime": "v1773",
+  "current_implementation_source_manifest": "/tmp/ooxmlsdk-batch63-20261023/source-v1773/manifest.json",
+  "accepted_baseline_sha256": "0878119a8219bc1fdc2d8404dd08ab3725ad5a58d6c7ecd9936a8b8aa94aad8c"
+}

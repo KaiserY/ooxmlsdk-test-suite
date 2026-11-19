@@ -1,0 +1,197 @@
+{
+  "status": "ACTUAL_NATIVE_EXPORTS_VERIFIED",
+  "partial_prefix": null,
+  "queue_summary": {
+    "cases": [
+      {
+        "index": 0,
+        "file": "control-00.docx",
+        "exit_code": 0,
+        "remaining_office_processes": []
+      },
+      {
+        "index": 1,
+        "file": "control-00.docx",
+        "exit_code": 0,
+        "remaining_office_processes": []
+      },
+      {
+        "index": 2,
+        "file": "control-00.docx",
+        "exit_code": 0,
+        "remaining_office_processes": []
+      },
+      {
+        "index": 3,
+        "file": "control-00.docx",
+        "exit_code": 0,
+        "remaining_office_processes": []
+      }
+    ],
+    "language_snapshot_equal": true,
+    "host_snapshot_equal": true,
+    "remaining_office_processes": []
+  },
+  "cases": [
+    {
+      "index": 0,
+      "spec": {
+        "kind": "byte-identical-original-repeat",
+        "repeat": 0
+      },
+      "source": "/tmp/ooxmlsdk-tdf106606-20261106/native-original-repeat-v6/inputs/control-00.docx",
+      "sha256": "4d739a86f7734abc42e53e1d660193e018190cca90b0e356bfdb69b254eb681a",
+      "options": {
+        "quality": "screen",
+        "include_document_properties": false,
+        "page_from": null,
+        "page_to": null,
+        "tagged_pdf": true,
+        "bookmarks": "none",
+        "pdf_a_1": false,
+        "bitmap_missing_fonts": false,
+        "print_hidden_slides": false
+      },
+      "environment": {
+        "ui_language": "ko-KR",
+        "format_locale": "zh-CN",
+        "document_language": "zh-CN",
+        "time_zone": "Asia/Shanghai"
+      },
+      "original_source_exported": true,
+      "reason": "Actual native cache-key construction leaves3bytesuninitialized; fullkeycomparatorreads them. Established before original exports; not an Office-version drift guess.",
+      "pdf": "/tmp/ooxmlsdk-tdf106606-20261106/native-original-repeat-v6/jobs/00/output/case-000.pdf",
+      "pdf_sha256": "aa75d3dbc13bba0f8250c26b36fd3b20c17963970e8bba24b7cce54cd2ab0423",
+      "receipt": "/tmp/ooxmlsdk-tdf106606-20261106/native-original-repeat-v6/jobs/00/output/case-000.json",
+      "print_observer": "/tmp/ooxmlsdk-tdf106606-20261106/native-original-repeat-v6/jobs/00/output/_worker-stage/case-000/control-00.pdf.print-options.json",
+      "pages": [
+        {
+          "fill_paths": 0,
+          "curves": 0,
+          "lines": 0,
+          "path_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "spec": {
+        "kind": "byte-identical-original-repeat",
+        "repeat": 1
+      },
+      "source": "/tmp/ooxmlsdk-tdf106606-20261106/native-original-repeat-v6/inputs/control-00.docx",
+      "sha256": "4d739a86f7734abc42e53e1d660193e018190cca90b0e356bfdb69b254eb681a",
+      "options": {
+        "quality": "screen",
+        "include_document_properties": false,
+        "page_from": null,
+        "page_to": null,
+        "tagged_pdf": true,
+        "bookmarks": "none",
+        "pdf_a_1": false,
+        "bitmap_missing_fonts": false,
+        "print_hidden_slides": false
+      },
+      "environment": {
+        "ui_language": "ko-KR",
+        "format_locale": "zh-CN",
+        "document_language": "zh-CN",
+        "time_zone": "Asia/Shanghai"
+      },
+      "original_source_exported": true,
+      "reason": "Actual native cache-key construction leaves3bytesuninitialized; fullkeycomparatorreads them. Established before original exports; not an Office-version drift guess.",
+      "pdf": "/tmp/ooxmlsdk-tdf106606-20261106/native-original-repeat-v6/jobs/01/output/case-000.pdf",
+      "pdf_sha256": "fa3f778fb0bd1eff19cf8cb5115d9ceb3737aa453b255fa42428f7d29f04cfe8",
+      "receipt": "/tmp/ooxmlsdk-tdf106606-20261106/native-original-repeat-v6/jobs/01/output/case-000.json",
+      "print_observer": "/tmp/ooxmlsdk-tdf106606-20261106/native-original-repeat-v6/jobs/01/output/_worker-stage/case-000/control-00.pdf.print-options.json",
+      "pages": [
+        {
+          "fill_paths": 0,
+          "curves": 0,
+          "lines": 0,
+          "path_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "spec": {
+        "kind": "byte-identical-original-repeat",
+        "repeat": 2
+      },
+      "source": "/tmp/ooxmlsdk-tdf106606-20261106/native-original-repeat-v6/inputs/control-00.docx",
+      "sha256": "4d739a86f7734abc42e53e1d660193e018190cca90b0e356bfdb69b254eb681a",
+      "options": {
+        "quality": "screen",
+        "include_document_properties": false,
+        "page_from": null,
+        "page_to": null,
+        "tagged_pdf": true,
+        "bookmarks": "none",
+        "pdf_a_1": false,
+        "bitmap_missing_fonts": false,
+        "print_hidden_slides": false
+      },
+      "environment": {
+        "ui_language": "ko-KR",
+        "format_locale": "zh-CN",
+        "document_language": "zh-CN",
+        "time_zone": "Asia/Shanghai"
+      },
+      "original_source_exported": true,
+      "reason": "Actual native cache-key construction leaves3bytesuninitialized; fullkeycomparatorreads them. Established before original exports; not an Office-version drift guess.",
+      "pdf": "/tmp/ooxmlsdk-tdf106606-20261106/native-original-repeat-v6/jobs/02/output/case-000.pdf",
+      "pdf_sha256": "0477847ca47a74b7db7956e218565e6f26963b7295e8fdf0a54afa84ff24eda6",
+      "receipt": "/tmp/ooxmlsdk-tdf106606-20261106/native-original-repeat-v6/jobs/02/output/case-000.json",
+      "print_observer": "/tmp/ooxmlsdk-tdf106606-20261106/native-original-repeat-v6/jobs/02/output/_worker-stage/case-000/control-00.pdf.print-options.json",
+      "pages": [
+        {
+          "fill_paths": 0,
+          "curves": 0,
+          "lines": 0,
+          "path_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "spec": {
+        "kind": "byte-identical-original-repeat",
+        "repeat": 3
+      },
+      "source": "/tmp/ooxmlsdk-tdf106606-20261106/native-original-repeat-v6/inputs/control-00.docx",
+      "sha256": "4d739a86f7734abc42e53e1d660193e018190cca90b0e356bfdb69b254eb681a",
+      "options": {
+        "quality": "screen",
+        "include_document_properties": false,
+        "page_from": null,
+        "page_to": null,
+        "tagged_pdf": true,
+        "bookmarks": "none",
+        "pdf_a_1": false,
+        "bitmap_missing_fonts": false,
+        "print_hidden_slides": false
+      },
+      "environment": {
+        "ui_language": "ko-KR",
+        "format_locale": "zh-CN",
+        "document_language": "zh-CN",
+        "time_zone": "Asia/Shanghai"
+      },
+      "original_source_exported": true,
+      "reason": "Actual native cache-key construction leaves3bytesuninitialized; fullkeycomparatorreads them. Established before original exports; not an Office-version drift guess.",
+      "pdf": "/tmp/ooxmlsdk-tdf106606-20261106/native-original-repeat-v6/jobs/03/output/case-000.pdf",
+      "pdf_sha256": "4cffa771f5f0c8d44087eaa1aea282e4a90fe4cb318602796256a5bb04013cd1",
+      "receipt": "/tmp/ooxmlsdk-tdf106606-20261106/native-original-repeat-v6/jobs/03/output/case-000.json",
+      "print_observer": "/tmp/ooxmlsdk-tdf106606-20261106/native-original-repeat-v6/jobs/03/output/_worker-stage/case-000/control-00.pdf.print-options.json",
+      "pages": [
+        {
+          "fill_paths": 0,
+          "curves": 0,
+          "lines": 0,
+          "path_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    }
+  ]
+}

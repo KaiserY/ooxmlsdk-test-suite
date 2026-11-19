@@ -1,0 +1,13 @@
+{
+  "observed_at_utc": "2026-11-09T05:15:51.991129+00:00",
+  "profile": {
+    "user_name": "yang yue",
+    "user_initials": "yy",
+    "attached_template_path": "C:\\Users\\kazeno\\AppData\\Roaming\\Microsoft\\Templates\\Normal.dotm"
+  },
+  "native_source": "/tmp/ooxmlsdk-tdf164620-20261109/native-lifecycle-v2/inputs/control-00.docx",
+  "native_source_sha256": "b20f0138a82c9a1cc47a70e9791d1e2f45def2ea10fdbdccdca48b03f3ea36fb",
+  "observer_sha256": "13def45e5497218df2e48c43d51e6fe6054693e33c7bc39608200156753b5c10",
+  "original_source_exported": false,
+  "contract": "Values read directly from Application.UserName, Application.UserInitials and Document.AttachedTemplate.FullName; no expected PDF text was read to obtain inputs."
+}

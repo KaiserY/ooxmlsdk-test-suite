@@ -8,9 +8,23 @@ matching `reference-revision` annotation. An unknown, unscoped or mismatched
 environment remains rejected; bulk conversion and recovery restrictions remain.
 Numerical and semantic golden acceptance gates are unchanged.
 
-Frozen PowerShell/C# export adapters are retained once per environment under
-`corpus_pdf_conv/reference-adapters/<environment_id>/`. Revision folders use
-`adapter-reference.json` when sharing that snapshot. Only the scripts and their
+The 2026-11-12 revision of Open-XML-SDK `wordprocessing/style/2.docx`, configuration
+`9431996c7a8b93492e4c462d04aca73e6842e1936faeb3f25c5f205730d36cff`,
+resolved a terminal blank-page conflict. Sixteen changed-source Office
+controls pass the complete SDK comparison. Two exact-original exports with
+print-field update ON/OFF produce two pages; both pages are pixel-identical to
+the saved reference, whose third page is entirely white. Current Word
+16.0.20527.20150 retains the source's effective split flag=false. The established
+single-case procedure preserves the previous PDF, full old/new records, native
+receipts and versions under `corpus_pdf_conv/reference-revisions/<id>/`.
+Source/options/configuration/gates and implementation are unchanged; no
+version-only causal claim or implementation gain is made. Detailed evidence:
+`/tmp/ooxmlsdk-style2-9431996c-20261112/verification-current.json`.
+
+Frozen PowerShell/C# export adapters are retained under
+`corpus_pdf_conv/reference-adapters/`. Each revision's `adapter-reference.json`
+identifies its snapshot. Environments can share a snapshot when all script and
+C# dependency hashes match. Only the scripts and their
 actual C# dependencies are retained; unused experiment attachments live under
 `/tmp/`. Registered exporter/controller/environment script hashes stay unchanged.
 
@@ -183,3 +197,86 @@ and an adapter reference under `corpus_pdf_conv/reference-revisions/<id>/`. Envi
 `2745802959e232d8be20849cd3bfcf29ef3e2b50f2256ca6c04af917e15cbf35`
 authorizes only its exact configuration/source/PDF triple. Evidence:
 `/tmp/ooxmlsdk-tdf160049-anchorMargin15-20261031/verification-current.json`.
+
+## Modern body-top spacing with embedded charts, 2026-11-05
+
+`LibreOffice/sw/qa/extras/ooxmlexport/data/wDateValueFormat.docx` retains
+19 pages with Word16.0.20527.20112. The Word16.0.20326.20144 PDF and complete
+conversion record are preserved. Implementation first repaired AutoFit, semantic
+EMF text/clips/pens, picture-line descent, floating VML origins and full-width
+table device paint. All four exact-original exports (normal/recovery open ×
+print-field update ON/OFF) pass the unchanged complete comparison. The separate
+reference conflict concerns 12pt paragraph-before space at modern body-page tops;
+the build difference is recorded without assigning it sole causality.
+
+The user's standing single-case revision procedure applies. Source bytes,
+configuration, original campaign plan/environment and acceptance gates remain
+unchanged. The reference revision is not an extra implementation gain.
+Configuration `de0368f41d2758d2e41a5d232028357baac61e90e1a5f0ccef609821a18b7ce7`
+keeps old/new records, old PDF, all four current outputs, flags, module hashes
+and an adapter reference under `corpus_pdf_conv/reference-revisions/<id>/`.
+Environment `298779e4f97f1432253029f1fc955ed72e5c160f3ea4e219a1ccd5632fefa064`
+authorizes only the exact configuration/source/PDF triple. Final private81 and
+4,180 prior protected cases pass; actual read-only GDB and image review verify
+the repaired output. Evidence:
+`/tmp/ooxmlsdk-wDateValueFormat-20261105/verification-current.json`.
+
+## Picture PNG cache nondeterminism, 2026-11-06
+
+`LibreOffice/sw/qa/extras/ooxmlimport/data/tdf106606.docx` retains one page.
+Observation-only C# captures and hash-pinned MSO disassembly establish that
+Word's image-cache key comparison reads three uninitialized padding bytes.
+Only after this evidence, four fresh unobserved Word16.0.20527.20150 exports
+of the exact original, with identical options and languages, produced two
+resource patterns: three keep two10×12 images; one shares51×61 throughout.
+This is same-build nondeterminism, not an assumed Office-version change.
+
+The user's standing single-case revision procedure applies. The selected
+reference is the actual all-shared native output, consistent with semantic
+source identity and observed larger-surface reuse. Old Word16.0.20326.20144
+PDF, full records, all four current outputs and native cache evidence remain
+under `corpus_pdf_conv/reference-revisions/f65ec3db676922fc6ba5467f1f5b858e3e8eae1ce7ba2bacf35813692bc1b1e9/`.
+Environment `e1b80fdaa9cce5a3de84b4cea7afe75a8e955b5b8548ff475b1ba19757f50074`
+authorizes only this exact configuration/source/PDF triple. Source, original
+campaign plan/environment and acceptance gates are unchanged; SDK PDF bytes
+are identical before/after revision.105private and286prior protected cases
+PASS; finalGDB31captures and image review verified. Detailed receipt:
+`/tmp/ooxmlsdk-tdf106606-20261106/verification-current.json`.
+
+## Terminal paragraph-mark blank pages in style documents, 2026-11-13
+
+Open-XML-SDK `wordprocessing/style/style3.docx` now retains two pages. Before
+checking the original, actual GDB and source XML identified the same legacy
+`splitPgBreakAndParaMark=false` owner already verified for `style/2.docx`.
+Two exact-original exports with unchanged options/languages and print-field
+update ON/OFF have two pages; their painted pages are pixel-identical to the
+old golden's first two pages, and its third page is entirely white. Both pass
+the unchanged complete SDK comparison. Word16.0.20527.20150 and the previous
+16.0.20326.20144 are recorded without a version-only causal claim.
+
+Standing single-case authorization applies. Source, configuration, campaign
+plan/environment, gates, implementation and SDK candidate bytes are unchanged.
+The revision is not an implementation gain. Old/new PDF and complete records,
+controls, normalized settings, GDB and module evidence remain under
+`corpus_pdf_conv/reference-revisions/fd271590f9a719dcc3eb71a9c6b324453e35354d87316557d1edd8fe7d249b89/`.
+The existing environment `576e09aa8ea64928710960477676ad7911523b492612b3ed4688b9412965aa03`
+preserves every previous approval and adds only this exact source/output triple.
+158affected protected cases PASS. Detailed verification:
+`/tmp/ooxmlsdk-style3-fd271590-20261113/verification-current.json`.
+
+## Cover page with a terminal manual break, 2026-11-18
+
+Open-XML-SDK `wordprocessing/cover page/coverpage2.docx` has one page in both
+configured exports of the original from Word 16.0.20527.20196. With print field
+updates on or off, every pixel matches the painted first page of the previous
+Word 16.0.20326.20144 PDF. Its second page was entirely white. Both new exports
+pass the complete SDK comparison. The existing implementation also matches Word
+on page count in 30 changed-source controls, including additional empty
+paragraphs, nested controls and the original floating-table layout.
+
+The previous PDF, both original exports, versions, GDB observations and
+receipts are under `corpus_pdf_conv/reference-revisions/3bcddb15d89e6a3facea6b26dbadfeb078507db48bdeaa1aba888e7b2fa1970e/`.
+Environment `e51d6edbaae30ec6bb4f72a6fb2bea54462c891a0a6e45a450e670d95e017c33` authorizes the
+exact source, configuration and revised output. All nine export-adapter files
+match the existing archived snapshot. Detailed evidence is in
+`/tmp/ooxmlsdk-coverpage2-3bcddb15-20261118/verification-current.json`.

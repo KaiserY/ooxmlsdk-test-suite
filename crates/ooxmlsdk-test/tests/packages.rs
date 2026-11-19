@@ -108,6 +108,70 @@ fn concatenated_zip_recovery_keeps_the_office_first_document() {
     }
 }
 
+#[test]
+fn conflicting_zip_headers_keep_the_office_document_through_save() {
+    let path = corpus_file(
+        "corpus/LibreOffice/xmlsecurity/qa/unit/signing/data/signature-forgery-cdh-lfh.docx",
+    );
+    let bytes = std::fs::read(&path).unwrap();
+    let assert_text = |package: &WordprocessingDocument| {
+        let part = package.main_document_part().unwrap();
+        let root = part.root_element(package).unwrap();
+        let BodyChoice::Paragraph(paragraph) = &root.body.as_ref().unwrap().body_choice[0] else {
+            panic!("expected the recovered document paragraph");
+        };
+        let text = paragraph
+            .paragraph_choice
+            .iter()
+            .filter_map(|choice| {
+                let ParagraphChoice::WRun(run) = choice else {
+                    return None;
+                };
+                Some(
+                    run.run_choice
+                        .iter()
+                        .filter_map(|choice| {
+                            let RunChoice::Text(text) = choice else {
+                                return None;
+                            };
+                            text.xml_content.as_deref()
+                        })
+                        .collect::<String>(),
+                )
+            })
+            .collect::<String>();
+        // Configured Office and independent OpenAndRepair/SaveAs controls
+        // select this payload; the competing central entry says "valid".
+        assert_eq!(text, "OOXML test file without any signature.");
+    };
+    for open_mode in [PackageOpenMode::Lazy, PackageOpenMode::Eager] {
+        let settings = OpenSettings {
+            open_mode,
+            ..Default::default()
+        };
+        let from_file =
+            WordprocessingDocument::new_from_file_with_settings(&path, settings).unwrap();
+        let from_bytes =
+            WordprocessingDocument::new_with_settings(Cursor::new(bytes.as_slice()), settings)
+                .unwrap();
+        for package in [from_file, from_bytes] {
+            assert_text(&package);
+            let saved = package.to_package_bytes().unwrap();
+            let mut zip = zip::ZipArchive::new(Cursor::new(saved.as_slice())).unwrap();
+            zip.validate_header_consistency().unwrap();
+            drop(zip);
+            let reopened =
+                WordprocessingDocument::new_with_settings(Cursor::new(saved), settings).unwrap();
+            assert_text(&reopened);
+            let saved_again = reopened.to_package_bytes().unwrap();
+            let reopened_again =
+                WordprocessingDocument::new_with_settings(Cursor::new(saved_again), settings)
+                    .unwrap();
+            assert_text(&reopened_again);
+        }
+    }
+}
+
 #[cfg(feature = "mce")]
 fn office_2007_process_all_settings() -> OpenSettings {
     OpenSettings {

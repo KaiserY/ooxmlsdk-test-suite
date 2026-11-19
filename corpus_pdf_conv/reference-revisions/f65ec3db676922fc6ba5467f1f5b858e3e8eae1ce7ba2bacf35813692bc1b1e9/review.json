@@ -1,0 +1,711 @@
+{
+  "schema_version": 1,
+  "configuration_id": "f65ec3db676922fc6ba5467f1f5b858e3e8eae1ce7ba2bacf35813692bc1b1e9",
+  "reason": "Verified same-build Office PNG image-cache nondeterminism. Four fresh, unobserved Word exports of byte-identical original input with unchanged configured options produced two image-resource patterns: three exports retained two 10x12 surfaces and one reused a 51x61 surface at all seven occurrences. Separate hash-pinned observation-only C# captures and PE disassembly establish that the native cache comparator reads three uninitialized key-padding bytes. Select the actual all-shared 51x61 native output, consistent with semantic source identity and the native per-axis larger-surface reuse rule. SDK line metrics and image sharing are repaired and independently verified before this revision. This is not attributed to Office version drift and does not change any gate.",
+  "authorization": {
+    "kind": "standing-user-single-case-reference-revision-instruction",
+    "instruction": "这个你就按照之前的逻辑更新 golden pdf 即可 又不是第一次了",
+    "scope": "One verified reference conflict with historical PDF, versions and evidence retained.",
+    "case_specific_approval_requested": false
+  },
+  "source_unchanged": true,
+  "office_options_unchanged": true,
+  "previous_conversion": {
+    "schema_version": 4,
+    "campaign_id": "office-ooxml-pdf-options-v2",
+    "assignment_algorithm": "sha256-balanced-marginals-v1",
+    "file": "sw/qa/extras/ooxmlimport/data/tdf106606.docx",
+    "family": "word",
+    "source_extension": "docx",
+    "source_bytes": 73530,
+    "source_sha256": "4d739a86f7734abc42e53e1d660193e018190cca90b0e356bfdb69b254eb681a",
+    "configuration_id": "f65ec3db676922fc6ba5467f1f5b858e3e8eae1ce7ba2bacf35813692bc1b1e9",
+    "requested": {
+      "standards": [
+        "pdf14"
+      ],
+      "compress_content_streams": false,
+      "ui_language": "ko-KR",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": true,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": false,
+      "open_bookmark_levels": null,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 60,
+        "reduce_resolution": true,
+        "max_resolution_dpi": 96
+      },
+      "link_action": "uri",
+      "export_form_fields": true,
+      "viewer": {
+        "page_mode": "use_outlines",
+        "page_layout": "default",
+        "magnification": "fit_in_window",
+        "initial_page": 1,
+        "hide_toolbar": true,
+        "hide_menubar": true,
+        "hide_window_controls": true,
+        "fit_window": false,
+        "center_window": false,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": "OOXMLSDK configured golden: LibreOffice/sw/qa/extras/ooxmlimport/data/tdf106606.docx",
+        "author": "ooxmlsdk-test-suite",
+        "subject": "Configured Office PDF fidelity",
+        "keywords": "ooxmlsdk,office,golden",
+        "creator": null,
+        "producer": null,
+        "creation_date": null
+      },
+      "embed_campaign_attachment": false
+    },
+    "effective": {
+      "standards": [
+        "pdf14"
+      ],
+      "compress_content_streams": false,
+      "ui_language": "ko-KR",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": true,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": false,
+      "open_bookmark_levels": null,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 60,
+        "reduce_resolution": true,
+        "max_resolution_dpi": 96
+      },
+      "link_action": "uri",
+      "export_form_fields": true,
+      "viewer": {
+        "page_mode": "use_outlines",
+        "page_layout": "default",
+        "magnification": "fit_in_window",
+        "initial_page": 1,
+        "hide_toolbar": true,
+        "hide_menubar": true,
+        "hide_window_controls": true,
+        "fit_window": false,
+        "center_window": false,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": "OOXMLSDK configured golden: LibreOffice/sw/qa/extras/ooxmlimport/data/tdf106606.docx",
+        "author": "ooxmlsdk-test-suite",
+        "subject": "Configured Office PDF fidelity",
+        "keywords": "ooxmlsdk,office,golden",
+        "creator": null,
+        "producer": null,
+        "creation_date": null
+      },
+      "embed_campaign_attachment": false
+    },
+    "adjustments": [
+      {
+        "feature": "ui-language",
+        "reason": "application-generated UI strings currently fall back to English outside English and Chinese resource packs"
+      }
+    ],
+    "office_options": {
+      "quality": "screen",
+      "include_document_properties": false,
+      "page_from": null,
+      "page_to": null,
+      "tagged_pdf": true,
+      "bookmarks": "none",
+      "pdf_a_1": false,
+      "bitmap_missing_fonts": false,
+      "print_hidden_slides": false
+    },
+    "status": "converted",
+    "reference_engine": "Microsoft Office",
+    "environment_id": "11e66c0c9eadf75fe526c94ebdb71b4a5b69a2139695b0e913ff297876ec121a",
+    "application": "Word",
+    "application_version": "16.0",
+    "application_build": "16.0.20326",
+    "output": "sw/qa/extras/ooxmlimport/data/tdf106606.docx.pdf",
+    "output_bytes": 100195,
+    "output_sha256": "de697d8c10d001a74ff60af78310bfd750f25f68a2082ec117580ebe00ddbdc4",
+    "observed_pdf": {
+      "header_version": "1.7",
+      "page_count": 1,
+      "tagged_pdf": true,
+      "has_outlines": false,
+      "pdf_a_part": null,
+      "pdf_a_conformance": null
+    },
+    "render_environment": {
+      "ui_language": "ko-KR",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "time_zone": "Asia/Shanghai",
+      "windows_time_zone": "China Standard Time",
+      "clock": {
+        "opened_at_utc": "2026-09-11T12:37:23.9894349Z",
+        "refresh_started_at_utc": "2026-09-11T12:37:24.1272354Z",
+        "refresh_completed_at_utc": "2026-09-11T12:37:24.3213652Z",
+        "export_started_at_utc": "2026-09-11T12:37:24.3413476Z",
+        "export_completed_at_utc": "2026-09-11T12:37:24.6953819Z"
+      }
+    },
+    "converted_at_utc": "2026-09-11T12:37:27.787618491Z",
+    "elapsed_ms": 5206,
+    "attempts": 1,
+    "annotations": [],
+    "failure_class": "",
+    "error_code": "",
+    "error": ""
+  },
+  "revised_conversion": {
+    "schema_version": 4,
+    "campaign_id": "office-ooxml-pdf-options-v2",
+    "assignment_algorithm": "sha256-balanced-marginals-v1",
+    "file": "sw/qa/extras/ooxmlimport/data/tdf106606.docx",
+    "family": "word",
+    "source_extension": "docx",
+    "source_bytes": 73530,
+    "source_sha256": "4d739a86f7734abc42e53e1d660193e018190cca90b0e356bfdb69b254eb681a",
+    "configuration_id": "f65ec3db676922fc6ba5467f1f5b858e3e8eae1ce7ba2bacf35813692bc1b1e9",
+    "requested": {
+      "standards": [
+        "pdf14"
+      ],
+      "compress_content_streams": false,
+      "ui_language": "ko-KR",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": true,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": false,
+      "open_bookmark_levels": null,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 60,
+        "reduce_resolution": true,
+        "max_resolution_dpi": 96
+      },
+      "link_action": "uri",
+      "export_form_fields": true,
+      "viewer": {
+        "page_mode": "use_outlines",
+        "page_layout": "default",
+        "magnification": "fit_in_window",
+        "initial_page": 1,
+        "hide_toolbar": true,
+        "hide_menubar": true,
+        "hide_window_controls": true,
+        "fit_window": false,
+        "center_window": false,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": "OOXMLSDK configured golden: LibreOffice/sw/qa/extras/ooxmlimport/data/tdf106606.docx",
+        "author": "ooxmlsdk-test-suite",
+        "subject": "Configured Office PDF fidelity",
+        "keywords": "ooxmlsdk,office,golden",
+        "creator": null,
+        "producer": null,
+        "creation_date": null
+      },
+      "embed_campaign_attachment": false
+    },
+    "effective": {
+      "standards": [
+        "pdf14"
+      ],
+      "compress_content_streams": false,
+      "ui_language": "ko-KR",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": true,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": false,
+      "open_bookmark_levels": null,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 60,
+        "reduce_resolution": true,
+        "max_resolution_dpi": 96
+      },
+      "link_action": "uri",
+      "export_form_fields": true,
+      "viewer": {
+        "page_mode": "use_outlines",
+        "page_layout": "default",
+        "magnification": "fit_in_window",
+        "initial_page": 1,
+        "hide_toolbar": true,
+        "hide_menubar": true,
+        "hide_window_controls": true,
+        "fit_window": false,
+        "center_window": false,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": "OOXMLSDK configured golden: LibreOffice/sw/qa/extras/ooxmlimport/data/tdf106606.docx",
+        "author": "ooxmlsdk-test-suite",
+        "subject": "Configured Office PDF fidelity",
+        "keywords": "ooxmlsdk,office,golden",
+        "creator": null,
+        "producer": null,
+        "creation_date": null
+      },
+      "embed_campaign_attachment": false
+    },
+    "adjustments": [
+      {
+        "feature": "ui-language",
+        "reason": "application-generated UI strings currently fall back to English outside English and Chinese resource packs"
+      }
+    ],
+    "office_options": {
+      "quality": "screen",
+      "include_document_properties": false,
+      "page_from": null,
+      "page_to": null,
+      "tagged_pdf": true,
+      "bookmarks": "none",
+      "pdf_a_1": false,
+      "bitmap_missing_fonts": false,
+      "print_hidden_slides": false
+    },
+    "status": "converted",
+    "reference_engine": "Microsoft Office",
+    "environment_id": "e1b80fdaa9cce5a3de84b4cea7afe75a8e955b5b8548ff475b1ba19757f50074",
+    "application": "Word",
+    "application_version": "16.0",
+    "application_build": "16.0.20527",
+    "output": "sw/qa/extras/ooxmlimport/data/tdf106606.docx.pdf",
+    "output_bytes": 99770,
+    "output_sha256": "0477847ca47a74b7db7956e218565e6f26963b7295e8fdf0a54afa84ff24eda6",
+    "observed_pdf": {
+      "header_version": "1.7",
+      "page_count": 1,
+      "tagged_pdf": true,
+      "has_outlines": false,
+      "pdf_a_part": null,
+      "pdf_a_conformance": null
+    },
+    "render_environment": {
+      "ui_language": "ko-KR",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "time_zone": "Asia/Shanghai",
+      "windows_time_zone": "China Standard Time",
+      "clock": {
+        "opened_at_utc": "2026-11-06T07:09:14.2726766Z",
+        "refresh_started_at_utc": "2026-11-06T07:09:14.4919954Z",
+        "refresh_completed_at_utc": "2026-11-06T07:09:14.6283947Z",
+        "export_started_at_utc": "2026-11-06T07:09:14.6701760Z",
+        "export_completed_at_utc": "2026-11-06T07:09:15.0683746Z"
+      }
+    },
+    "converted_at_utc": "2026-11-06T07:09:15.0683746Z",
+    "elapsed_ms": 1307,
+    "attempts": 1,
+    "annotations": [
+      {
+        "kind": "reference-revision",
+        "configuration_id": "f65ec3db676922fc6ba5467f1f5b858e3e8eae1ce7ba2bacf35813692bc1b1e9",
+        "previous_environment_id": "11e66c0c9eadf75fe526c94ebdb71b4a5b69a2139695b0e913ff297876ec121a",
+        "environment_id": "e1b80fdaa9cce5a3de84b4cea7afe75a8e955b5b8548ff475b1ba19757f50074",
+        "source_sha256": "4d739a86f7734abc42e53e1d660193e018190cca90b0e356bfdb69b254eb681a",
+        "output_sha256": "0477847ca47a74b7db7956e218565e6f26963b7295e8fdf0a54afa84ff24eda6",
+        "previous_output_sha256": "de697d8c10d001a74ff60af78310bfd750f25f68a2082ec117580ebe00ddbdc4",
+        "reason": "Verified same-build Office PNG image-cache nondeterminism. Four fresh, unobserved Word exports of byte-identical original input with unchanged configured options produced two image-resource patterns: three exports retained two 10x12 surfaces and one reused a 51x61 surface at all seven occurrences. Separate hash-pinned observation-only C# captures and PE disassembly establish that the native cache comparator reads three uninitialized key-padding bytes. Select the actual all-shared 51x61 native output, consistent with semantic source identity and the native per-axis larger-surface reuse rule. SDK line metrics and image sharing are repaired and independently verified before this revision. This is not attributed to Office version drift and does not change any gate.",
+        "authorization": {
+          "kind": "standing-user-single-case-reference-revision-instruction",
+          "instruction": "这个你就按照之前的逻辑更新 golden pdf 即可 又不是第一次了",
+          "scope": "One verified reference conflict with historical PDF, versions and evidence retained.",
+          "case_specific_approval_requested": false
+        },
+        "previous_application_build": "16.0.20326",
+        "application_build": "16.0.20527",
+        "previous_page_count": 1,
+        "page_count": 1
+      }
+    ],
+    "failure_class": "",
+    "error_code": "",
+    "error": ""
+  },
+  "original_full_office_version": "16.0.20326.20144",
+  "current_full_office_version": "16.0.20527.20150",
+  "environment_capture": {
+    "schema_version": 1,
+    "environment_id": "e1b80fdaa9cce5a3de84b4cea7afe75a8e955b5b8548ff475b1ba19757f50074",
+    "observed_at_utc": "2026-11-06T07:26:16.5401459Z",
+    "environment": {
+      "schema_version": 1,
+      "campaign_id": "office-ooxml-pdf-options-v2",
+      "converter_version": 2,
+      "probe_script_sha256": "7ef90e02af0b4bf5e74be0d46a394b0a555f697f3dfa62147f170e07e71556e4",
+      "controller_script_sha256": "a33a2697c363d68c5dd8e76db16b99223839357f6469a1101004421cf8b7eb66",
+      "environment_helper_sha256": "16f0694a8b9c0c11223263f16c3158fa96d312eaf9affe6dc3d312671eb9dcc2",
+      "reference_engine": "Microsoft Office",
+      "windows": {
+        "product_name": "Windows 10 Pro",
+        "display_version": "25H2",
+        "full_build": "26200.9711"
+      },
+      "office": {
+        "ui_languages": [
+          "de-DE",
+          "en-US",
+          "es-MX",
+          "fr-CA",
+          "ja-JP",
+          "ko-KR",
+          "zh-CN",
+          "zh-TW"
+        ],
+        "applications": [
+          {
+            "name": "Word",
+            "ui_language": "de-DE",
+            "version": "16.0"
+          },
+          {
+            "name": "Excel",
+            "ui_language": "de-DE",
+            "version": "16.0"
+          },
+          {
+            "name": "PowerPoint",
+            "ui_language": "de-DE",
+            "version": "16.0"
+          }
+        ],
+        "platform": "x64",
+        "product_release_ids": "O365ProPlusRetail",
+        "version_to_report": "16.0.20527.20150"
+      },
+      "locale": {
+        "culture": "zh-CN",
+        "ui_culture": "de-DE",
+        "document_language": "zh-CN",
+        "iana_time_zone": "Asia/Shanghai",
+        "time_zone": "China Standard Time"
+      },
+      "default_paper": {
+        "name": "A4",
+        "width_hundredths_inch": 827,
+        "height_hundredths_inch": 1169,
+        "landscape": false
+      },
+      "fonts": {
+        "file_count": 932,
+        "fingerprint_kind": "name-size-mtime",
+        "sha256": "d798b1247882a615681b01bba74e58bad4940c5954b6aa3041a14c9b70d0a2d7"
+      },
+      "dependencies": [
+        "probe-script",
+        "environment-controller",
+        "office-build",
+        "windows-build",
+        "installed-font-files",
+        "locale-and-time-zone",
+        "default-paper",
+        "per-source-office-export-configuration"
+      ]
+    },
+    "approved_references": [
+      {
+        "configuration_id": "f65ec3db676922fc6ba5467f1f5b858e3e8eae1ce7ba2bacf35813692bc1b1e9",
+        "source_sha256": "4d739a86f7734abc42e53e1d660193e018190cca90b0e356bfdb69b254eb681a",
+        "output_sha256": "0477847ca47a74b7db7956e218565e6f26963b7295e8fdf0a54afa84ff24eda6"
+      }
+    ]
+  },
+  "evidence_owner": "/tmp/ooxmlsdk-tdf106606-20261106",
+  "selected_original_repeat": 2,
+  "selected_native_sha256": "0477847ca47a74b7db7956e218565e6f26963b7295e8fdf0a54afa84ff24eda6",
+  "reference_conflict": {
+    "status": "ACTUAL_ORIGINAL_SAME_OPTIONS_NONDETERMINISTIC_IMAGE_RESOURCES",
+    "case_count": 4,
+    "input_paths": [
+      "/tmp/ooxmlsdk-tdf106606-20261106/native-original-repeat-v6/inputs/control-00.docx"
+    ],
+    "source_sha256": "4d739a86f7734abc42e53e1d660193e018190cca90b0e356bfdb69b254eb681a",
+    "image_sizes_by_repeat": [
+      [
+        [
+          "10",
+          "12"
+        ],
+        [
+          "10",
+          "12"
+        ],
+        [
+          "51",
+          "61"
+        ],
+        [
+          "51",
+          "61"
+        ],
+        [
+          "51",
+          "61"
+        ],
+        [
+          "51",
+          "61"
+        ],
+        [
+          "51",
+          "61"
+        ]
+      ],
+      [
+        [
+          "10",
+          "12"
+        ],
+        [
+          "10",
+          "12"
+        ],
+        [
+          "51",
+          "61"
+        ],
+        [
+          "51",
+          "61"
+        ],
+        [
+          "51",
+          "61"
+        ],
+        [
+          "51",
+          "61"
+        ],
+        [
+          "51",
+          "61"
+        ]
+      ],
+      [
+        [
+          "51",
+          "61"
+        ],
+        [
+          "51",
+          "61"
+        ],
+        [
+          "51",
+          "61"
+        ],
+        [
+          "51",
+          "61"
+        ],
+        [
+          "51",
+          "61"
+        ],
+        [
+          "51",
+          "61"
+        ],
+        [
+          "51",
+          "61"
+        ]
+      ],
+      [
+        [
+          "10",
+          "12"
+        ],
+        [
+          "10",
+          "12"
+        ],
+        [
+          "51",
+          "61"
+        ],
+        [
+          "51",
+          "61"
+        ],
+        [
+          "51",
+          "61"
+        ],
+        [
+          "51",
+          "61"
+        ],
+        [
+          "51",
+          "61"
+        ]
+      ]
+    ],
+    "native_observer_used": false,
+    "same_module_version": true,
+    "office_version": "16.0.20527.20150",
+    "golden_unchanged": true,
+    "proposed_stable_native_reference_repeat": 2,
+    "implementation_status": "v1253source sealed, tests/build pending; no corpus baseline update"
+  },
+  "native_modules": [
+    {
+      "path": "C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE",
+      "version": "16.0.20527.20150",
+      "sha256": "7fd401c318f9ea9c9937379313bfc10485b97151980600530447a24e6c5d988e"
+    },
+    {
+      "path": "C:\\Program Files\\Microsoft Office\\root\\Office16\\WWLIB.DLL",
+      "version": "16.0.20527.20150",
+      "sha256": "dde71d3b4f38209f2eb06799fc43c3ef1c8474474805fe01c51906fc855c1d28"
+    },
+    {
+      "path": "C:\\Program Files\\Microsoft Office\\root\\Office16\\CHART.DLL",
+      "version": "16.0.20527.20088",
+      "sha256": "392e6a8164125c2deade89c295f799c5996ce869d8192203d5060021cedebbe0"
+    }
+  ],
+  "native_vs_sdk": {
+    "corpus": "LibreOffice",
+    "file": "/tmp/ooxmlsdk-tdf106606-20261106/native-original-repeat-v6-sdk-v1254/02/control.docx",
+    "family": "word",
+    "configuration_id": "7ff5648787a4978bc940097dd3375b954a3fbaa9e6ba7e47af946bee86ab0ac4",
+    "reference_status": "converted",
+    "verdict": "PASS",
+    "layer": null,
+    "diagnostic_kind": null,
+    "page_index": null,
+    "line_index": null,
+    "elapsed_ms": 153,
+    "message": ""
+  },
+  "protected_guard": {
+    "manifest": {
+      "started_utc": "2026-11-06T07:24:02.795860+00:00",
+      "baseline_sha256": "59dc2876280e8b7138e73c5362002edbc57b715e16e3c7ee2054c32f0e0537e2",
+      "binary_sha256": "d10cda95c3d49fdae730302375c08f07a5a2558c71e1f7409b8d437821f656b8",
+      "scope": "union",
+      "count": 238,
+      "jobs": 12,
+      "timeout_seconds": 180,
+      "comparison": "canonical batch audit; original configured golden tolerance",
+      "previous_results_sha256": null
+    },
+    "counts": {
+      "PASS": 238
+    },
+    "accepted": true,
+    "union_counts": {
+      "PASS": 238
+    },
+    "results_sha256": "8cfe20c031c9a7ed7bbff4689a37d5fd07727aa2f1bf4a13d6c7fcee932c0250",
+    "finished_utc": "2026-11-06T07:24:23.489551+00:00",
+    "elapsed_seconds": 20.694742601001053,
+    "campaign_seconds": 19.603337951997673,
+    "wrapper_seconds": 1.0914046490033797,
+    "build_seconds": 0.0,
+    "changes": null,
+    "unresolved_union": []
+  },
+  "gdb_receipt": "/tmp/ooxmlsdk-tdf106606-20261106/gdb-v1254/observations.json",
+  "evidence_files": [
+    {
+      "file": "evidence/MSO.DLL-683708.asm",
+      "sha256": "db260fd039872d404709f4b0889e5d0a03f8126f5783356bc2fb9cbe8b8dcf6d"
+    },
+    {
+      "file": "evidence/MSO.DLL-6de67c.asm",
+      "sha256": "63d4f8c115af2b12ae15e64796bc4f24c6ec529c78cb3056803d5648934de855"
+    },
+    {
+      "file": "evidence/MSO.DLL-b90d80.asm",
+      "sha256": "5ce1c453ce9560439ee7d58dc33dc1ae717f521a2e69351f62aae125a760daf0"
+    },
+    {
+      "file": "evidence/MSO.DLL.pin.json",
+      "sha256": "916e1594adeb9a0a74f3e2dfa237fa09c6e06559a5cd0ce32dba7ef26af5e639"
+    },
+    {
+      "file": "evidence/image-resource-observations.json",
+      "sha256": "f5b556588b7ab06d53010e2ad060ae046b3013fd213b157691ad4ee89136d9ef"
+    },
+    {
+      "file": "evidence/initialization-observations.json",
+      "sha256": "3d2c1e89295dfbd9575146c02a99235ac644d55e895a96811b42ec56ab103bc5"
+    },
+    {
+      "file": "evidence/native-modules.json",
+      "sha256": "8dd433e898a553b49c2dfba968e99afdacf895079c7c8c35b1fe92544dddfada"
+    },
+    {
+      "file": "evidence/original-repeat-0.json",
+      "sha256": "1c7f87ad14f9816ce2345b5ad42258e8e48b3824c6bb3fc340f9d67d10719616"
+    },
+    {
+      "file": "evidence/original-repeat-0.pdf",
+      "sha256": "aa75d3dbc13bba0f8250c26b36fd3b20c17963970e8bba24b7cce54cd2ab0423"
+    },
+    {
+      "file": "evidence/original-repeat-1.json",
+      "sha256": "0d006d46005d7234214bc5087df5205fed3d65c2d2b8705f2eaec66bb8686e54"
+    },
+    {
+      "file": "evidence/original-repeat-1.pdf",
+      "sha256": "fa3f778fb0bd1eff19cf8cb5115d9ceb3737aa453b255fa42428f7d29f04cfe8"
+    },
+    {
+      "file": "evidence/original-repeat-2.json",
+      "sha256": "30317b698191afc9bf9e810df877388bd2149df32673d1e267119fc3cc6616ce"
+    },
+    {
+      "file": "evidence/original-repeat-2.pdf",
+      "sha256": "0477847ca47a74b7db7956e218565e6f26963b7295e8fdf0a54afa84ff24eda6"
+    },
+    {
+      "file": "evidence/original-repeat-3.json",
+      "sha256": "2153b6bd56d2369c4bdd21e3d96d69deacf98d2074bdd342731f66d1ba177ba6"
+    },
+    {
+      "file": "evidence/original-repeat-3.pdf",
+      "sha256": "4cffa771f5f0c8d44087eaa1aea282e4a90fe4cb318602796256a5bb04013cd1"
+    },
+    {
+      "file": "evidence/reference-conflict-evidence.json",
+      "sha256": "696116b11ea5d1f470901d697cd3d56f25cb965ff1049f09a5b5b25fa65a0c48"
+    },
+    {
+      "file": "evidence/verified.json",
+      "sha256": "3168869bbd47c6d04d53cf3fe8963de88338b59af8330c68a6bd9909ed46ff28"
+    }
+  ]
+}

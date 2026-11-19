@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "configuration_id": "4efcc41d8d9c10a853bd44c03599fabc4f26ddd7bb756d76be3f37708d554d39",
+  "corpus": "LibreOffice",
+  "file": "sw/qa/extras/uiwriter/data/tdf164620.docx",
+  "source_sha256": "7422d451086ec75b003978517451de3d88dd4f66f9c8f8ffb1d8d07591a7e874",
+  "output_sha256": "242722d9f04701f691bc61510391076527182295fde8a77737c8faa08f23a922",
+  "user_name": "yang yue",
+  "user_initials": "yy",
+  "attached_template_path": "C:\\Users\\kazeno\\AppData\\Roaming\\Microsoft\\Templates\\Normal.dotm",
+  "evidence": {
+    "kind": "application-profile-and-attached-template-observation",
+    "receipt": {
+      "path": "reference-input-context/4efcc41d8d9c10a853bd44c03599fabc4f26ddd7bb756d76be3f37708d554d39-evidence/application-input-observation.json",
+      "sha256": "342f42d3ccc099e9ffe49323df3b85d8a7cb99954054d3d1c181cfc82a9805f3"
+    },
+    "native_modules_sha256": "8dd433e898a553b49c2dfba968e99afdacf895079c7c8c35b1fe92544dddfada",
+    "historical_qualification": "The 2026-09-11 exporter omitted user and attached-template inputs. Independently observed Word COM values on 2026-11-09 agree with the original field output. This is a backfilled rendering input, not a contemporaneous historical capture. Source, golden PDF, configuration identity and acceptance gates are unchanged.",
+    "sources": [
+      "https://learn.microsoft.com/en-us/office/vba/api/word.application.username",
+      "https://learn.microsoft.com/en-us/office/vba/api/word.application.userinitials",
+      "https://learn.microsoft.com/en-us/office/vba/api/word.document.attachedtemplate",
+      "ECMA-376 Part1 17.16.5 TEMPLATE/USERINITIALS/USERNAME"
+    ]
+  }
+}

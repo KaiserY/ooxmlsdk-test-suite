@@ -1,0 +1,330 @@
+[
+  {
+    "index": 0,
+    "images": [
+      {
+        "alpha": "1",
+        "colorspace": "DeviceRGB",
+        "ri": "1",
+        "bp": "1",
+        "op": "0",
+        "opm": "0",
+        "transform": "7.55 0 0 9 90 95.900028",
+        "width": "10",
+        "height": "12"
+      },
+      {
+        "alpha": "1",
+        "colorspace": "DeviceRGB",
+        "ri": "1",
+        "bp": "1",
+        "op": "0",
+        "opm": "0",
+        "transform": "7.55 0 0 9 90 110.400028",
+        "width": "10",
+        "height": "12"
+      },
+      {
+        "alpha": "1",
+        "colorspace": "DeviceRGB",
+        "ri": "1",
+        "bp": "1",
+        "op": "0",
+        "opm": "0",
+        "transform": "7.55 0 0 8.9999 90 124.90012",
+        "width": "51",
+        "height": "61"
+      },
+      {
+        "alpha": "1",
+        "colorspace": "DeviceRGB",
+        "ri": "1",
+        "bp": "1",
+        "op": "0",
+        "opm": "0",
+        "transform": "7.55 0 0 9 90 139.45001",
+        "width": "51",
+        "height": "61"
+      },
+      {
+        "alpha": "1",
+        "colorspace": "DeviceRGB",
+        "ri": "1",
+        "bp": "1",
+        "op": "0",
+        "opm": "0",
+        "transform": "38.4 0 0 45.95 90 227.89998",
+        "width": "51",
+        "height": "61"
+      },
+      {
+        "alpha": "1",
+        "colorspace": "DeviceRGB",
+        "ri": "1",
+        "bp": "1",
+        "op": "0",
+        "opm": "0",
+        "transform": "38.4 0 0 45.95 90 291.5",
+        "width": "51",
+        "height": "61"
+      },
+      {
+        "alpha": "1",
+        "colorspace": "DeviceRGB",
+        "ri": "1",
+        "bp": "1",
+        "op": "0",
+        "opm": "0",
+        "transform": "38.4 0 0 45.95 90 355.09999",
+        "width": "51",
+        "height": "61"
+      }
+    ]
+  },
+  {
+    "index": 1,
+    "images": [
+      {
+        "alpha": "1",
+        "colorspace": "DeviceRGB",
+        "ri": "1",
+        "bp": "1",
+        "op": "0",
+        "opm": "0",
+        "transform": "7.55 0 0 9 90 95.900028",
+        "width": "10",
+        "height": "12"
+      },
+      {
+        "alpha": "1",
+        "colorspace": "DeviceRGB",
+        "ri": "1",
+        "bp": "1",
+        "op": "0",
+        "opm": "0",
+        "transform": "7.55 0 0 9 90 110.400028",
+        "width": "10",
+        "height": "12"
+      },
+      {
+        "alpha": "1",
+        "colorspace": "DeviceRGB",
+        "ri": "1",
+        "bp": "1",
+        "op": "0",
+        "opm": "0",
+        "transform": "7.55 0 0 8.9999 90 124.90012",
+        "width": "51",
+        "height": "61"
+      },
+      {
+        "alpha": "1",
+        "colorspace": "DeviceRGB",
+        "ri": "1",
+        "bp": "1",
+        "op": "0",
+        "opm": "0",
+        "transform": "7.55 0 0 9 90 139.45001",
+        "width": "51",
+        "height": "61"
+      },
+      {
+        "alpha": "1",
+        "colorspace": "DeviceRGB",
+        "ri": "1",
+        "bp": "1",
+        "op": "0",
+        "opm": "0",
+        "transform": "38.4 0 0 45.95 90 227.89998",
+        "width": "51",
+        "height": "61"
+      },
+      {
+        "alpha": "1",
+        "colorspace": "DeviceRGB",
+        "ri": "1",
+        "bp": "1",
+        "op": "0",
+        "opm": "0",
+        "transform": "38.4 0 0 45.95 90 291.5",
+        "width": "51",
+        "height": "61"
+      },
+      {
+        "alpha": "1",
+        "colorspace": "DeviceRGB",
+        "ri": "1",
+        "bp": "1",
+        "op": "0",
+        "opm": "0",
+        "transform": "38.4 0 0 45.95 90 355.09999",
+        "width": "51",
+        "height": "61"
+      }
+    ]
+  },
+  {
+    "index": 2,
+    "images": [
+      {
+        "alpha": "1",
+        "colorspace": "DeviceRGB",
+        "ri": "1",
+        "bp": "1",
+        "op": "0",
+        "opm": "0",
+        "transform": "7.55 0 0 9 90 95.900028",
+        "width": "51",
+        "height": "61"
+      },
+      {
+        "alpha": "1",
+        "colorspace": "DeviceRGB",
+        "ri": "1",
+        "bp": "1",
+        "op": "0",
+        "opm": "0",
+        "transform": "7.55 0 0 9 90 110.400028",
+        "width": "51",
+        "height": "61"
+      },
+      {
+        "alpha": "1",
+        "colorspace": "DeviceRGB",
+        "ri": "1",
+        "bp": "1",
+        "op": "0",
+        "opm": "0",
+        "transform": "7.55 0 0 8.9999 90 124.90012",
+        "width": "51",
+        "height": "61"
+      },
+      {
+        "alpha": "1",
+        "colorspace": "DeviceRGB",
+        "ri": "1",
+        "bp": "1",
+        "op": "0",
+        "opm": "0",
+        "transform": "7.55 0 0 9 90 139.45001",
+        "width": "51",
+        "height": "61"
+      },
+      {
+        "alpha": "1",
+        "colorspace": "DeviceRGB",
+        "ri": "1",
+        "bp": "1",
+        "op": "0",
+        "opm": "0",
+        "transform": "38.4 0 0 45.95 90 227.89998",
+        "width": "51",
+        "height": "61"
+      },
+      {
+        "alpha": "1",
+        "colorspace": "DeviceRGB",
+        "ri": "1",
+        "bp": "1",
+        "op": "0",
+        "opm": "0",
+        "transform": "38.4 0 0 45.95 90 291.5",
+        "width": "51",
+        "height": "61"
+      },
+      {
+        "alpha": "1",
+        "colorspace": "DeviceRGB",
+        "ri": "1",
+        "bp": "1",
+        "op": "0",
+        "opm": "0",
+        "transform": "38.4 0 0 45.95 90 355.09999",
+        "width": "51",
+        "height": "61"
+      }
+    ]
+  },
+  {
+    "index": 3,
+    "images": [
+      {
+        "alpha": "1",
+        "colorspace": "DeviceRGB",
+        "ri": "1",
+        "bp": "1",
+        "op": "0",
+        "opm": "0",
+        "transform": "7.55 0 0 9 90 95.900028",
+        "width": "10",
+        "height": "12"
+      },
+      {
+        "alpha": "1",
+        "colorspace": "DeviceRGB",
+        "ri": "1",
+        "bp": "1",
+        "op": "0",
+        "opm": "0",
+        "transform": "7.55 0 0 9 90 110.400028",
+        "width": "10",
+        "height": "12"
+      },
+      {
+        "alpha": "1",
+        "colorspace": "DeviceRGB",
+        "ri": "1",
+        "bp": "1",
+        "op": "0",
+        "opm": "0",
+        "transform": "7.55 0 0 8.9999 90 124.90012",
+        "width": "51",
+        "height": "61"
+      },
+      {
+        "alpha": "1",
+        "colorspace": "DeviceRGB",
+        "ri": "1",
+        "bp": "1",
+        "op": "0",
+        "opm": "0",
+        "transform": "7.55 0 0 9 90 139.45001",
+        "width": "51",
+        "height": "61"
+      },
+      {
+        "alpha": "1",
+        "colorspace": "DeviceRGB",
+        "ri": "1",
+        "bp": "1",
+        "op": "0",
+        "opm": "0",
+        "transform": "38.4 0 0 45.95 90 227.89998",
+        "width": "51",
+        "height": "61"
+      },
+      {
+        "alpha": "1",
+        "colorspace": "DeviceRGB",
+        "ri": "1",
+        "bp": "1",
+        "op": "0",
+        "opm": "0",
+        "transform": "38.4 0 0 45.95 90 291.5",
+        "width": "51",
+        "height": "61"
+      },
+      {
+        "alpha": "1",
+        "colorspace": "DeviceRGB",
+        "ri": "1",
+        "bp": "1",
+        "op": "0",
+        "opm": "0",
+        "transform": "38.4 0 0 45.95 90 355.09999",
+        "width": "51",
+        "height": "61"
+      }
+    ]
+  }
+]

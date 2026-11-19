@@ -1,0 +1,20 @@
+{
+  "environment_id": "cccf83225353fa31816797c7c0eef7f4370783f88a2dcb0449978e6684b9f205",
+  "path": "reference-adapters/cccf83225353fa31816797c7c0eef7f4370783f88a2dcb0449978e6684b9f205",
+  "files": {
+    "ChartSnapshot.ps1": "5863b3c8b06141ff4b29e6e28302751b652ff4ff8dcc2d8de2bf9ca62b73c3f7",
+    "NativeChartSnapshot.cs": "9313fb65969be917a3c30d6529fa10833b8185f3c1bc2d674710e4d8f16b6246",
+    "CellTabSnapshot.cs": "ab86bfa9cb75c9d0eac7c25ee86b19dd4595caaba1dfdb5a3411d970f50fc9d6",
+    "WordVmlSnapshot.cs": "7a1f45cc33547675e1e626b1c294f4408ecb05cea551323ab52741bac93ae283",
+    "AddressFieldSnapshot.cs": "dcfed3cf892245b7ec0c14ba90333e8df7a097e087d9ad64d1052aed26d24293",
+    "BibliographySnapshot.cs": "8bd1a9c74ec72c14d43221b9e1846c81f8a87712a126ef49dcae956460e92805",
+    "office_pdf_environment.ps1": "16f0694a8b9c0c11223263f16c3158fa96d312eaf9affe6dc3d312671eb9dcc2",
+    "WordParagraphSnapshot.cs": "6bad31baaf805f668fda478a4dfb7b8474b1b3f055c3faab55ff3a4fdc505384",
+    "probe_office_pdf_campaign_environment.ps1": "7227cc9159e61a6b3e32cbb080f2c615cddd0ccbf7dd308c72e438ba2ee52895",
+    "ChartAxesSnapshot.cs": "124bbdfaad76f007ccb95288764d18ad904e73155155489be55d598b66f9893b",
+    "invoke_office_pdf_worker.ps1": "a33a2697c363d68c5dd8e76db16b99223839357f6469a1101004421cf8b7eb66",
+    "AutoFitSnapshot.cs": "0a6a9378ace08f9b87e7b4733b38246ca07df0cfaeb8b34070da50cc13ab0320",
+    "HanFontSnapshot.cs": "0b2e60608cbd7221f5f801f23a9d3f74332454f172c6f578357c95f57d329cf4",
+    "probe_office_pdf_options.ps1": "7ef90e02af0b4bf5e74be0d46a394b0a555f697f3dfa62147f170e07e71556e4"
+  }
+}

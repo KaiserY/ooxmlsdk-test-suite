@@ -1,253 +1,145 @@
-# Configured Office Golden PDF Fidelity
+# Configured Office golden PDF fidelity
 
-**`/tmp/` is the authoritative working/evidence root across all stages.** Search
-there for prior scripts, C# probes, GDB traces and images. A stage directory such
-as `/tmp/ooxmlsdk-repair-resume-20260912/` is one owner, not the archive root.
-This entry owns current progress, next steps and reusable routes; case history
-belongs under `/tmp/`.
+**Start in `/tmp/` for evidence across all tasks.** Search from that directory
+for past Office/C# probes, GDB captures, comparisons and source notes. Each
+dated task directory is one stage. Use the [working index](/tmp/ooxmlsdk-knowledge/README.md)
+to find a known issue quickly.
 
-## Current progress and next step
+## Progress and next step
 
-Accepted full **batch74/v1105: 5,370 = 4,150 PASS / 1,089 FAIL /
-131 REFERENCE_FAIL**, zero protected regressions/infra.
-Protected union **4,150**, pending **0**; 19 direct repairs plus
-3 additional gains accepted since batch73.
-Full 236.979s; serial retained/current ratios
-0.632–1.237, no sustained material performance regression.
-Full duration includes isolated slow-case scheduling; serial pairs measure
-renderer performance. The 180s per-case deadline is unchanged.
-Full/performance/Clippy: `/tmp/ooxmlsdk-batch74-audit-preparation-20261102/closure-current.json`.
-Acceptance: `/tmp/ooxmlsdk-repair-resume-20260912/checkpoint-batch-74-full-v1105/acceptance.json`.
+**Batch 82 / v1799** · 5,370 audited · **4,327 PASS (+21) · 912 FAIL · 131 REFERENCE_FAIL**.
+All 4,327 PASSes are protected. Zero regressions, infrastructure failures or pending promotions.
+Performance review and strict release Clippy passed. [Stage results](/tmp/ooxmlsdk-batch82-audit-preparation-20261118/closure-current.json)
 
-Latest: **`tdf61000.docx` original golden PASS**. Fixed tracked Latin shaping,
-absolute pitch/device realization and dotted table grids. Reused complete,
-explicitly qualified reconstructed template input from the same environment;
-original source/golden/options/gates unchanged, no original Office re-export.
-Final dev GDB: 47 observations; dev/release PDF bytes match; all 8 pages reviewed.
-Source/native/private receipts: `/tmp/ooxmlsdk-tdf61000-20261102/verification-current.json`.
-Reusable: `/tmp/ooxmlsdk-knowledge/word-tracked-latin-and-dotted-cell-grid.md`.
+**Next DOCX · Open-XML-SDK `equation.docx`**. Start with page 1, diagnostic line index 15
+(`↻⋩𝔢𝒯𝕖`). The SDK line ends at 367.10 pt and Office at 363.03 pt.
+The ink also sits about 15.3 pt higher. The document contains eight native
+OfficeMath expressions. Compare their baselines and advances before adjusting glyphs.
+The single-case command below selects this configuration.
 
-**Stage closed; next: `tdf66039.docx` (not started)**, then ordered DOCX failures.
-Keep about 20 repairs between routine full/performance audits. `/tmp/ab.json` pins
-the live image/runtime. Detailed history and qualified auxiliary residuals stay
-under `/tmp/`, indexed by `/tmp/ooxmlsdk-knowledge/README.md` and the ledger.
+## Repair and verification
 
-Single-agent; Cargo/GDB/Office/campaign lanes serial. Implementation 0.15.0.
-Clippy: implementation/suite clean at v1105; emfsdk last requested closure v831.
-Font assessment: `/tmp/ooxmlsdk-font-dependencies-20261015/assessment.md`.
-Original Astra84 is complete. Pending/scoped gains never replace an accepted full.
+1. Open the next configured failure, inspect the Office source XML and saved PDF,
+   and identify the largest missing content or layout error. Search the Source
+   Map and prior captures for the owner. Use GDB, the PDF operators and the
+   comparison image together. A new Office export of the original requires
+   specific evidence of a reference conflict. [Reference history](reference-revisions.md)
+2. Isolate uncertain behavior in small Office derivatives. Up to 1,100 controls
+   per experiment are authorized. Preserve the actual inputs, environments,
+   module versions, outputs and counterexamples in the task directory. Export
+   before diagnostics that can trigger Word to repaginate or update fields.
+3. Iterate with release and run private tests for the affected subsystem.
+   Protect a new canonical PASS, then inspect the actual ink and capture the
+   relevant owner with dev GDB. Compare dev and release output only for a
+   build-mode discrepancy or an intentional stage check. After about 20 repairs,
+   run the full campaign and paired performance checks. Investigate an observed
+   material slowdown earlier.
+4. Run Cargo, GDB, Office and campaigns serially. Independent reads and
+   artifact analysis can overlap. Rust builds are disk-I/O intensive. Run
+   ordinary Cargo commands in the owning workspace with `CARGO_TARGET_DIR` unset.
+   Reuse its default `target/` and binaries in place. Keep build directories in
+   place on retry and choose a fresh log path. Use `/tmp/` for probes, scripts
+   and comparison outputs.
+   Prefer pure Rust and keep upstream checkouts read-only. Pause for a failed
+   crate update or a major dependency issue.
 
-## 0.15.0 release verification (2026-11-03)
-
-Full recheck after the derive rollback and zip 9.2.2 upgrade: **5,370 =
-4,150 PASS / 1,089 FAIL / 131 REFERENCE_FAIL**; all 4,150 protected PASSes
-retained, no verdict or diagnostic changes from batch74/v1105. Campaign
-164.329s; the 180s per-case deadline, configured
-sources, references and acceptance gates are unchanged. This is a release
-recheck, with no new repair promotions; batch74 remains the accepted stage.
-The SDK keeps zero-offset-first ZIP recovery so the concatenated
-`two-zips.docx` selects the Office document containing text `1`.
-Evidence: `/tmp/ooxmlsdk-015-release-20261103/zip-recovery/golden-full/summary.json`;
-source freeze: `../golden-check.json` in that evidence owner.
-Implementation and suite strict Clippy passed. Core default/no-default/all-feature
-checks passed, as did the five-corpus MCE lane. Visio real-file import remains a
-separate publication blocker; its schema inputs were not changed in this recheck.
-
-## Repair workflow
-
-1. Inspect one configured failure and its XML. Separate missing content,
-   geometry, shaping and PDF paint. Fix clear feature gaps before tuning details.
-2. Search **from `/tmp/`** first. Combine the Source Map, primary web sources,
-   dev GDB, images and Office observations. A metric alone does not establish
-   correctness or justify reverting code. Trust saved golden by default;
-   re-export the original only with specific evidence of export/version drift.
-3. Office matrix probes up to1100controls are authorized. Pin task options,
-   locales, native module hashes and actual observed output. An API request,
-   prepared script or exit0 alone is not a verified observation.
-4. Use release checks and meaningful affected private tests. Protect every new
-   PASS immediately, then confirm with actual GDB and image review before closure.
-   Extractable text can survive while glyph paint is clipped or culled; inspect
-   visible ink and its clip/culling owners. Public layout/XLSX reruns are optional stage audits; run
-   Clippy when requested for closure. Never relax gates or drop protected cases.
-   Batch routine performance comparisons with about20 repairs; investigate
-   earlier when actual timings indicate a material slowdown. Keep one owned
-   comparison baseline when needed and remove obsolete compiled copies.
-5. Keep Cargo, GDB, Office and campaigns serial. Run from the owning workspace
-   with its default `target/`; never set `CARGO_TARGET_DIR`. Use workspace
-   formatting. Parallelize independent reading, probe preparation and artifact
-   work; combine checks by affected subsystem and reuse established evidence.
-   Preserve unrelated edits; the user commits.
-6. Prefer pure Rust; upstream references, especially `../fontations/`, are
-   read-only. Stop on a failed crate update or major dependency issue. Assess
-   `Arc`/locks against actual sharing; reuse local caches. Do not add `unsafe`
-   without reporting a major performance need to the user first.
-
-Knowledge index: `/tmp/ooxmlsdk-knowledge/README.md`. Record source/spec/web
-provenance, counterexamples and probe receipts in each owner. Detailed commands
-and uncommon traps: `/tmp/ooxmlsdk-knowledge/office-golden-command-details.md`.
-Ownership examples: `/tmp/ooxmlsdk-batch59-closure-20261019/concurrency-review.md`.
-Remove only positively identified obsolete compilation artifacts; retain scripts,
-source snapshots, native symbols and diagnostic evidence. `/tmp/` aliases can
-resolve to live workspace targets: check real paths before deleting.
-
-Ledger stage: `/tmp/ooxmlsdk-repair-resume-20260912/ledger/`:
-`current-pass-union.jsonl` protects accepted **and pending** PASSes;
-`pending-pass-obligations.jsonl` and `pending-golden-repairs.json` track promotions
-and the accepted checkpoint. The stage's `astra-deferred-index.tsv` and
-`baseline/historical-2783-source-bridge.jsonl` retain historical obligations.
-
-## Build and verification
-
-From the **test-suite root**, build once and reuse the binary:
+Run the single-case commands from the test-suite root. The ID below selects the next case.
 
 ```sh
 cargo build -p ooxmlsdk-pdf-test --bin office_pdf_campaign --release
+case_dir=$(mktemp -d /tmp/office-golden.XXXXXXXX)
 target/release/office_pdf_campaign prepare-audit-one \
-  --configuration-id '<id>' --task /tmp/case-task.json
+  --configuration-id 5cefe7406117e7de6b8fcd9f2ebb739a1f25b6653066ac78cdc5d2f2135e8d36 --task "$case_dir/task.json"
 target/release/office_pdf_campaign audit-one \
-  --task /tmp/case-task.json --result /tmp/fresh-case-result.json --write-artifacts true
-jq -e '.verdict == "PASS"' /tmp/fresh-case-result.json
+  --task "$case_dir/task.json" --result "$case_dir/result.json" --write-artifacts true
+jq '{verdict,page_index,line_index,message}' "$case_dir/result.json"
+input=$(jq -r '.assignment | "corpus/\(.corpus)/\(.file)"' "$case_dir/task.json")
 target/release/office_pdf_campaign render-one \
-  --task /tmp/case-task.json --input /absolute/source.docx --output /tmp/fresh-candidate.pdf
+  --task "$case_dir/task.json" --input "$PWD/$input" --output "$case_dir/candidate.pdf"
 ```
 
-Use fresh paths. `render-one` does not overwrite; a PASS may leave an old failure
-artifact in `target/office-golden/`. Campaign page indices are **zero-based**.
-For render-only derivatives, retain the configured task and pass the changed
-source with `--input`; rewriting task identities is unnecessary.
-Keep `/tmp/ab.json` with source/PDF/binary hashes, page and renderer settings.
-Reuse PDFium width1333/flags17, white-background raw x6 diff; inspect x1 too.
-Red glyph contours alone do not prove wrong outlines or configured failure.
-For exact byte comparisons, reuse the identical task/input path: the configured
-campaign attachment contains that path and affects PDF identifiers.
+A PASS can leave an old failure artifact under `target/office-golden/`.
+`render-one` requires a new output and accepts changed-source derivatives with
+the original configured task. Campaign page indices start at zero. Publish a
+fresh `/tmp/ab.png` with `/tmp/ab.json` identifying the source, PDFs, binary,
+page and settings. The comparison uses PDFium width 1333, flags 17, white
+background and a raw maximum-channel difference amplified 6×.
 
-Private libtest filters after `--` are ORed; assert a positive selected count.
-Use `xlsx::display::` for private XLSX filters. Run closure checks serially:
-
-| Workspace | Command |
-| --- | --- |
-| Implementation | `cargo fmt --all`; `cargo clippy --workspace --all-targets --release -- -D warnings` |
-| Test suite | `cargo fmt --all`; `cargo clippy --workspace --tests --release -- -D warnings` |
-| emfsdk, when changed | `cargo clippy --workspace --all-targets --all-features --release -- -D warnings` |
-
-If `clippy --fix` cannot bind its lock TCP listener, ordinary Clippy still works:
-use `--message-format=json` and apply reviewed suggestions. Fix warnings at their
-source/cfg boundary; do not suppress them.
-
-For a full audit, snapshot the complete protected union outside a **fresh,
-nonexistent** output root. Freeze source/binary/baseline during the run:
+The current stage ledger is `/tmp/ooxmlsdk-repair-resume-20260912/ledger/`.
+`current-pass-union.jsonl` covers accepted and pending PASSes. Freeze that
+whole file outside the new audit output directory.
 
 ```sh
 repair_stage=/tmp/ooxmlsdk-repair-resume-20260912
 cp "$repair_stage/ledger/current-pass-union.jsonl" /tmp/frozen-protected-union.jsonl
-python3 scripts/audit_office_pdf_pass_union.py --full --build \
+python3 scripts/audit_office_pdf_pass_union.py --full \
   --baseline /tmp/frozen-protected-union.jsonl \
-  --previous-results "$repair_stage/checkpoint-batch-74-full-v1105/results.jsonl" \
-  --output-root /tmp/fresh-golden-audit --jobs 12
+  --previous-results "$repair_stage/checkpoint-batch-82-full-v1799/results.jsonl" \
+  --output-root /tmp/fresh-golden-audit --jobs 12 --timeout-seconds 180
 ```
 
-Omit `--build` only for a current binary. Scoped audits omit `--full` and add
-`--require-all-pass`; reuse the archived baseline, checking row count/hash.
-If supplied, `--previous-results` must contain exactly the scoped identities.
-Native `--configuration-ids` requires compact JSONL identity objects. Campaign
-subcommands have no `--help`; inspect CLI source or the wrapper's help.
-`summary.json` must show exact identities, no infrastructure errors and every
-protected PASS. Compare timings in the same persistent-worker/cache mode; cold
-`audit-one` is not comparable to campaign timing. Performance method:
-`/tmp/ooxmlsdk-knowledge/performance-comparison.md`.
+Use the current release binary for the audit. Add `--build` when it needs rebuilding. Check exact
+identity coverage, every protected PASS, infrastructure errors and timings in
+`summary.json`. For a scoped audit omit `--full`, add `--require-all-pass` and
+supply a matching identity set. Compare performance with the retained executable
+in the same worker/cache mode. [Performance method](/tmp/ooxmlsdk-knowledge/performance-comparison.md)
+
+Run formatting and strict release Clippy from each owning root at closure.
+
+| Workspace | Commands |
+| --- | --- |
+| Implementation | `cargo fmt --all` · `cargo clippy --workspace --all-targets --release -- -D warnings` |
+| Suite | `cargo fmt --all` · `cargo clippy --workspace --tests --release -- -D warnings` |
+| emfsdk when changed | `cargo fmt --all` · `cargo clippy --workspace --all-targets --all-features --release -- -D warnings` |
 
 ## Office and GDB commands
 
-Check `~/.codex/rules/default.rules` and existing `/tmp/` scripts before blaming
-the environment. Resolve Windows paths with `wslpath -w`. Run authorized tools
-**standalone**, without `cd ... &&`, shell/Python prefixes or output redirection:
+Check `~/.codex/rules/default.rules` and the known working commands in `/tmp/`.
+Invoke authorized `pwsh.exe` and `gdb` directly with the owning workdir,
+without shell wrappers, pipes or redirection. Convert actual paths with
+`wslpath -w`. In Bash keep the PowerShell expression in single quotes.
 
 ```sh
 pwsh.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command '& "\\wsl.localhost\Ubuntu-26.04\tmp\case\probe.ps1"'
 ```
 
-Keep Bash single quotes around the PowerShell expression; `$variables` belong
-to PowerShell. The known working form is `-Command`; `-File` with UNC has failed
-before startup. Capture output through the tool, logging inside GDB. A genuine
-sandbox denial must be reported, not bypassed by wrappers.
+Keep the process-level execution policy and the quoted `-Command` invocation for
+WSL UNC scripts. Shortened `-File` commands have failed before Office started.
+The configured worker is `scripts/invoke_office_pdf_worker.ps1`. Use a new
+empty output directory, match export options and all four locale/time-zone
+fields, snapshot and restore Office options, and close the owned process.
+For Word TOCs and fields pin both print-time update switches. Verify the
+expected exports and observations. A preparation script alone supplies no
+evidence of Office behavior.
 
-Reuse `scripts/invoke_office_pdf_worker.ps1`; its schema2 plan contains
-`schema_version,file,options,environment`, with `options=assignment.office`.
-Use the suite corpus root and corpus-prefixed filename. Office OutputRoot must
-already exist and be empty. Match all locale/time-zone fields and the recorded
-recovery adapter. Export before intrusive COM/page-break diagnostics. Keep input
-read-only, macros disabled, snapshot/restore application options and terminate
-only the owned Office process. Actual PDF/XPS supersedes COM page coordinates.
-For Word fields/TOCs, pin `UpdateFieldsAtPrint` and `UpdateLinksAtPrint`:
-application defaults can preserve caches that the configured print route rebuilds.
-Use explicit on/off controls and restore the observed original values.
-
-Syntax-check PowerShell via `Parser.ParseFile` and C# observers via `Add-Type`
-before a queue; verify observed counts and normal process exit. If Office never
-started, preserve that attempt as NOT_RUN. Native RVA probes must match the
-actual module hash. Detailed C#/COM observer routes are in the knowledge index.
-
-From the test-suite root, build dev for GDB and invoke directly:
+From the suite root, build dev when a breakpoint needs symbols.
 
 ```sh
 cargo build -p ooxmlsdk-pdf-test --bin office_pdf_campaign
 gdb -q -batch -x /tmp/case.gdb --args target/debug/office_pdf_campaign
 ```
 
-If ptrace is denied, use the authorized `require_escalated` tool mode with the
-`gdb` prefix. Do not retry through wrappers or count startup failure as a trace.
+Use the authorized `gdb` prefix in `require_escalated` mode for ptrace.
+Disable debuginfod for local code and resolve the Rust printer path using
+`rustc --print sysroot`. Set the inferior's arguments in the GDB file.
 
 ```gdb
 set pagination off
 set confirm off
 set debuginfod enabled off
-source <rustc-sysroot>/lib/rustlib/etc/gdb_load_rust_pretty_printers.py
 set logging file /tmp/case-gdb.log
 set logging overwrite on
 set logging enabled on
-break path/to/source.rs:LINE
 set args render-one --task /tmp/case-task.json --input /absolute/source.docx --output /tmp/fresh-gdb.pdf
+break path/to/source.rs:LINE
 run
 p $_exitcode
 ```
 
-Resolve the literal sysroot with `rustc --print sysroot`; do not download symbols
-for a local breakpoint failure. Assert nonempty owner captures, no script errors,
-inferior normal exit and final dev/release PDF agreement. Break after assignments,
-check resolved locations and committed caller values. Bound hot callbacks and
-large-array reads; use actual Rust enum/slice/String layouts. Debugger elapsed
-time is not renderer performance. Use separate GDB processes for interventions
-and final observations: CLI `delete breakpoints` can retain Python internal
-breakpoints. More examples remain in the detailed guide.
-
-## Diagnostic essentials
-
-- Pin each geometry fact to its actual PDF owner/hash: a current Office probe
-  is distinct from the saved golden. Separate source layout, device grids and PDF paint. Inspect transforms,
-  clipping, operation grouping and paint order before adjusting coordinates.
-  Capture native rounding mode for device math.
-- For glyph differences, compare actual font versions/glyph sets as well as
-  family names. A stale local mirror can change GSUB with identical OS/2 metrics.
-  Isolate font selection first; proven one-font syncs retain backups/receipts.
-  Route: `/tmp/ooxmlsdk-knowledge/word-mixed-vertical-shape-columns.md`.
-- PDF extraction can omit clipped text or merge overlaps. Check raw PDF
-  operators, font maps, PDFium boxes and transformed MuPDF traces before
-  declaring glyph loss. Trace `metatext@txt` can contain raw `<`/`>`; escape
-  only that attribute before XML parsing. `hb-shape` isolates shaping.
-- Diagnostic derivatives must preserve XML namespaces/QNames, mandatory child
-  order and relationships. Verify exact labels, uniqueness and drawing counts;
-  a successful parse/export does not prove the intended mutation. Replace
-  existing wrap choices in place. Copy `ZipInfo` before rewriting ZIP entries.
-- Pin configured defaults/options as well as content. Source attributes can be
-  overridden by styles; a default trait getter can hide a lost property. Trace
-  new font fields through every adapter to the realized face.
-- Fix measured document bottlenecks using established algorithms. Effect bounds
-  must include off-page shadows/glows; profiler intervals may overlap.
-
-Search `/tmp/` excluding private OS directories:
-`rg ... /tmp/ -g '!systemd-private*' -g '!snap-private-tmp' -g '!codex-daemon-*'`.
-Functional coverage receipt check:
-`python3 scripts/verify_office_pdf_functional_coverage.py --verify-only`.
+Verify that the breakpoint resolved, the intended observations were captured,
+and the inferior exited normally. For C# observers, syntax checks, PDF
+extraction pitfalls, calibrated views and uncommon command errors see the
+[detailed command notes](/tmp/ooxmlsdk-knowledge/office-golden-command-details.md).
 
 ## Source Map
 
@@ -271,9 +163,10 @@ choose a route; do not scan every project for each bug.
 | Geometry performance and active-edge algorithms | `../wpf/src/Microsoft.DotNet.Wpf/src/WpfGfx/core/geometry/scanner.{cpp,h}` (`CActiveList`, candidate heap); [CGAL straight-skeleton event propagation](https://doc.cgal.org/latest/Straight_skeleton_2/classCGAL_1_1Straight__skeleton__builder__2.html). Preserve event ties and winding predicates when adding indexes. Measure Office export separately from process startup/open and SDK rendering separately from comparison/diagnostic rerenders. |
 | Windows rendering, printing, and XPS | `../Windows-classic-samples/`, `../Win2D/`; `../wpf/src/Microsoft.DotNet.Wpf/src/ReachFramework/Serialization/XpsImageSerializationService.cs`, `../wpf/src/Microsoft.DotNet.Wpf/src/System.Printing/CPP/src/GDIExporter/gdibitmap.cpp`, `../wpf/src/Microsoft.DotNet.Wpf/src/WpfGfx/core/common/Gamma.{cpp,h}`, `../wpf/src/Microsoft.DotNet.Wpf/src/WpfGfx/core/sw/swlib/swglyphpainter.cpp`, and `../wpf/src/Microsoft.DotNet.Wpf/src/WpfGfx/core/resources/{BlurEffect,DropShadowEffect}.cpp` |
 | Direct2D path coverage and device grids | `../win32/desktop-src/Direct2D/`, local `d2d1.h` in `../win32metadata/`; Microsoft [D3D11.3 functional specification](https://microsoft.github.io/DirectX-Specs/d3d/archive/D3D11_3_FunctionalSpec.htm), especially fixed-point rasterization and per-path resolve. The standard sample patterns do not by themselves establish which profile an Office render target uses. |
-| Package, schema, validators, fixtures | `../Open-XML-SDK/`; local ZIP implementation evidence in `../zip2/` |
+| Package, schema, validators, fixtures | `../Open-XML-SDK/`; local ZIP implementation evidence in `../zip2/`. Recovery/save/comparator route: `/tmp/ooxmlsdk-knowledge/word-zip-header-recovery.md`. |
 | WordprocessingML transforms and content controls | `../Open-Xml-PowerTools/` as supplemental implementation evidence |
 | DOCX import and visible layout | `../core/sw/`, `../core/oox/`, matching `qa/` |
+| Independent Rust Word implementation | `../wordcraft/crates/{docx,layout,fonts,pdf}/`: OOXML inheritance, paragraph/float/table flow, cache ownership and glyph adapters. Read its `docs/{layout-parity,testing}.md` for observation/font limits; Mac observations and Krilla export do not establish Windows Office policy. Focused routes: `/tmp/ooxmlsdk-knowledge/wordcraft-reference-assessment.md`. |
 | HTML altChunk parsing | `../html5ever/html5ever/src/{tokenizer,tree_builder}/` for HTML tokenization and tree construction; `../rust-cssparser/src/` for CSS syntax, stylesheet/declaration parsing and error recovery |
 | CSS selector matching and computed styles | `../stylo/selectors/{parser,matching}.rs` (standalone selector engine); `../stylo/style/dom.rs` and `../stylo/style/properties/cascade.rs` (full Stylo engine adapters and cascade). Keep Word-specific import and pagination policy in our layout model; browser CSS behavior alone does not establish Office behavior. |
 | XLSX import and print layout | `../core/sc/source/filter/oox/`, `../core/sc/source/ui/view/printfun.cxx`, `../core/sc/qa/` |

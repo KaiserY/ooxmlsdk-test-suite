@@ -12,7 +12,7 @@
 
 | Total files | Round-trip candidates | Open-only | Invalid | Known failures | Last run | Passed | Failed |
 | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| 3388 | 3355 | 7 | 26 | 0 | 2026-11-03 | 3388 | 0 |
+| 3388 | 3355 | 7 | 26 | 0 | 2026-11-10 | 3388 | 0 |
 
 The imported corpus preserves LibreOffice core-relative paths for supported
 Office package fixtures only.
@@ -40,11 +40,12 @@ cargo test -p ooxmlsdk-roundtrip-tests --test libreoffice_roundtrip -- --ignored
 ## Last Run
 
 ```text
-test result: ok. 3388 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 33.88s
+test result: ok. 3388 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.16s
 ```
 
-Rechecked for ooxmlsdk 0.15.0 on 2026-11-03 with zip 9.2.2 and the default
-thread stack. Original-package comparison and second-save stability both pass.
+Rechecked for ooxmlsdk 0.15.0 on 2026-11-10 with zip 9.2.2, release
+optimization, and the default thread stack. The complete five-corpus run used
+`cargo test -p ooxmlsdk-roundtrip-tests --release --no-fail-fast -- --ignored`. Original-package comparison and second-save stability both pass.
 The comparator now retains significant Unicode whitespace, leading text before
 entities, and inherited `xml:space` content. Existing schema-container formatting
 tolerance and manifest classifications are unchanged. Registered Unix extra
@@ -113,6 +114,56 @@ fixtures remain excluded. See
 Invalid expectations currently cover empty/non-OOXML files, encrypted CDFV2
 packages, corrupt ZIP packages, and LibreOffice fixtures that require repair
 mode rather than normal OOXML package loading.
+
+## Office ZIP repair comparison
+
+The first-save comparison for Word packages follows Office recovery when ZIP
+central and local header filenames conflict for `word/document.xml`. It walks
+the original central directory, recognizes that path in either header, and
+uses the first matching record's payload as the expected document. A conflict
+involving that path must actually exist; matching headers keep the ordinary
+lossless comparison. This is a structural rule for Word packages, independent
+of corpus paths, filenames, hashes, or document text.
+
+One observed fixture is
+`xmlsecurity/qa/unit/signing/data/signature-forgery-cdh-lfh.docx`, which remains
+a round-trip fixture. It deliberately exchanges two central-directory filenames with
+respect to their local headers. Original entry 3 has local name
+`word/document.xml`, central name `aaaaaaaaaaaaaaaaa`, and text
+`OOXML test file without any signature.` Entry 4 has the reverse names and a
+different document. Both payloads have valid checksums; the conflict concerns
+which payload is the document, rather than XML serialization loss.
+
+Eight controlled Word `OpenAndRepair` probes distinguish normal, reverse,
+both-swapped, and reordered directory cases, plus relationship/style name
+recovery and UTF-8 flags. Four subsequent `SaveAs2` controls retain the chosen
+document and produce consistent ZIP headers. Observed Word executable and
+WWLIB versions were **16.0.20527.20150**. This establishes repair support, not
+normal-package validity or signature validity. The configured Office golden
+also uses entry 3. Upstream
+[`testInvalidZIP`](https://github.com/LibreOffice/core/blob/master/xmlsecurity/qa/unit/signing/signing.cxx)
+explicitly approves a broken-package repair request and requires a broken
+signature. Microsoft's
+[`Documents.Open`](https://learn.microsoft.com/en-us/office/vba/api/word.documents.open)
+documents the separate `OpenAndRepair` option.
+
+The comparator reads the expected document from the untouched source archive,
+independently of the SDK reader. It compares the complete recovered XML with
+the first saved document; it does not skip
+document content comparison or use SDK output to construct the expectation.
+All other original ZIP entries, the public part graph, and the complete
+relationship graph retain their existing checks. Both saved generations must
+reopen, and the second save must retain the exact entry set, strictly canonical
+XML, binary payloads, and relationships. Conflicts in other part names receive
+no recovery allowance. Negative controls retain strict checks for the competing
+document, unrelated parts, ordinary matching headers, and second-save changes;
+synthetic normal/reverse/both-swapped/reordered controls verify the general rule.
+
+The independent public package test also checks the exact Office-selected text
+for file/memory and lazy/eager readers, successful save/reopen twice, and ZIP
+header consistency. This exception does not change manifest classifications,
+the generic XML tolerance rules, configured golden PDFs, or their acceptance
+gates. No new dependency is needed.
 
 ## CFB Round-Trip
 

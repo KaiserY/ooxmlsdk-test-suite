@@ -1,0 +1,37 @@
+{
+  "schema_version": 2,
+  "file": "control-00.docx",
+  "application": "Word",
+  "application_version": "16.0",
+  "application_build": "16.0.20527",
+  "options": {
+    "quality": "screen",
+    "include_document_properties": false,
+    "page_from": null,
+    "page_to": null,
+    "tagged_pdf": true,
+    "bookmarks": "none",
+    "pdf_a_1": false,
+    "bitmap_missing_fonts": false,
+    "print_hidden_slides": false
+  },
+  "source_sha256": "4d739a86f7734abc42e53e1d660193e018190cca90b0e356bfdb69b254eb681a",
+  "output": "case-000.pdf",
+  "output_bytes": 100195,
+  "output_sha256": "4cffa771f5f0c8d44087eaa1aea282e4a90fe4cb318602796256a5bb04013cd1",
+  "elapsed_ms": 1493,
+  "environment": {
+    "ui_language": "ko-KR",
+    "format_locale": "zh-CN",
+    "document_language": "zh-CN",
+    "time_zone": "Asia/Shanghai",
+    "windows_time_zone": "China Standard Time",
+    "clock": {
+      "opened_at_utc": "2026-11-06T07:09:20.3621615Z",
+      "refresh_started_at_utc": "2026-11-06T07:09:20.6072482Z",
+      "refresh_completed_at_utc": "2026-11-06T07:09:20.7486227Z",
+      "export_started_at_utc": "2026-11-06T07:09:20.7899070Z",
+      "export_completed_at_utc": "2026-11-06T07:09:21.2273542Z"
+    }
+  }
+}
