@@ -80,6 +80,10 @@ full comparison.11selected tests and2,681protected DOCX pass; no new full corpus
 baseline or bulk random-option regeneration is claimed.
 Evidence: `/tmp/ooxmlsdk-word-print-field-update-20261029/verification-current.json`.
 
+## Word hidden text printing, 2026-11-21
+
+The original Word 16.0.20326 receipt for Open-XML-SDK `AcademicReport_TP10067036.dotx` (`9a62dea3`) omits `Options.PrintHiddenText`. With the original source and exporter, Word 16.0.20527 reproduces both stored pages pixel-for-pixel with the option on. The SDK defaults to off for records without a value. The original configuration and reference PDF remain authoritative. New Word receipts capture the observed setting. [Controlled Word exports](/tmp/ooxmlsdk-academic-report-9a62dea3-20261121/native-proof.json) · [SDK option verification](/tmp/ooxmlsdk-academic-report-9a62dea3-20261121/print-option-summary.json).
+
 ## Terminal floating anchors, 2026-10-30
 
 `LibreOffice/sw/qa/extras/ooxmlexport/data/tdf153613_textboxAfterPgBreak3.docx`
@@ -280,3 +284,18 @@ Environment `e51d6edbaae30ec6bb4f72a6fb2bea54462c891a0a6e45a450e670d95e017c33` a
 exact source, configuration and revised output. All nine export-adapter files
 match the existing archived snapshot. Detailed evidence is in
 `/tmp/ooxmlsdk-coverpage2-3bcddb15-20261118/verification-current.json`.
+
+## Private-use text in a two-column Word document, 2026-11-19
+
+Open-XML-SDK `column2.docx` contains five missing private-use glyphs. The
+saved PDF maps all five to U+E50C. Word 16.0.20527.20196 exports the authored
+sequence U+E50C, U+E089, U+E089, U+E089, U+E21C. Two exports of the exact
+source, with print-field updates on and off, agree on the sequence. At a page
+width of 1,333 px, PDFium produced identical pixels for all 12 pages of both
+exports and the previous reference. Both exports passed full SDK comparison
+after the line-breaking repair.
+
+The single-case revision records the prior PDF, both new PDFs, print settings,
+the source and output hashes, and the previous environment registration.
+[Revision record](../../corpus_pdf_conv/reference-revisions/2be808a03aef087d240714779aaaf703c5aaef93d5443ea907d0a4a0c93ab9fa/review.json) ·
+[Page comparison](/tmp/ooxmlsdk-column2-2be808a0-20261119/exact-native-pixels.json)

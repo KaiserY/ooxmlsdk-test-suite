@@ -81,6 +81,11 @@
       "configuration_id": "3bcddb15d89e6a3facea6b26dbadfeb078507db48bdeaa1aba888e7b2fa1970e",
       "source_sha256": "c39493103d4e8e0ec71e651b1fcda86b287cdaa46c6e2e9e372bcbdb4e3da93b",
       "output_sha256": "26c0f911a7c90cbeff3d8541fef3ecb2e3443e4262af94eba72b82b56809d3ca"
+    },
+    {
+      "configuration_id": "2be808a03aef087d240714779aaaf703c5aaef93d5443ea907d0a4a0c93ab9fa",
+      "source_sha256": "724feef71534d947c7374fcb742f577e3edf293716ae3d166086eac358ba42c9",
+      "output_sha256": "85cd75a71d76dfab280dd0d0c705b1d9709bc693b0b75a58c03a0da2b72e3a5c"
     }
   ]
 }

@@ -18,8 +18,9 @@ use unicode_bidi::{BidiClass, bidi_class};
 use unicode_bidi_mirroring::get_mirrored;
 
 use crate::pdf_extract::{
-    ImageSummary, RenderedPagePairError, first_pdf_page_text_mismatch, pdf_font_structure,
-    pdf_page_dimensions, pdftotext_page, pdftotext_page_raw, visit_rendered_page_pairs,
+    ImageSummary, PopplerLayoutPages, RenderedPagePairError, first_pdf_page_text_mismatch,
+    pdf_font_structure, pdf_page_dimensions, pdftotext_page, pdftotext_page_raw,
+    visit_rendered_page_pairs,
 };
 use crate::pdf_painted_glyphs::{
     PaintedGlyphComparison, compare_painted_glyphs, glyph_backed_text_fidelity,
@@ -327,6 +328,7 @@ pub(crate) fn compare_office_golden_detailed_with_artifacts(
         false,
         None,
         true,
+        &mut None,
     )
 }
 
@@ -334,16 +336,17 @@ pub(crate) fn compare_office_golden_detailed_with_prevalidated_options(
     case: OfficeGoldenCase<'_>,
     options: ooxmlsdk_pdf::PdfOptions,
     tolerance: VisualTolerance,
-    write_failure_artifacts: bool,
-    write_page_artifacts: bool,
+    write_artifacts: bool,
+    retained_candidate: &mut Option<Vec<u8>>,
 ) -> DetailedResult<OfficeGoldenReport> {
     compare_office_golden_detailed_inner(
         case,
         tolerance,
-        write_failure_artifacts,
-        write_page_artifacts,
+        write_artifacts,
+        write_artifacts,
         Some(options),
         false,
+        retained_candidate,
     )
 }
 
@@ -354,6 +357,7 @@ fn compare_office_golden_detailed_inner(
     write_page_artifacts: bool,
     configured_options: Option<ooxmlsdk_pdf::PdfOptions>,
     verify_conversion_manifest: bool,
+    retained_candidate: &mut Option<Vec<u8>>,
 ) -> DetailedResult<OfficeGoldenReport> {
     let mut stage_trace = OfficeGoldenStageTrace::new(case);
     let root = workspace_root();
@@ -455,12 +459,14 @@ fn compare_office_golden_detailed_inner(
         .map_err(|error| {
             OfficeGoldenFailure::new(OfficeGoldenComparisonLayer::Conversion, error)
         })?;
-    let candidate_pdf = candidate_output.pdf;
+    // Single-case visual review can retain the exact bytes compared below.
+    // Campaign workers drop their local buffer as soon as the audit ends.
+    let candidate_pdf = retained_candidate.insert(candidate_output.pdf).as_slice();
     let candidate_font_audit = candidate_output.audit;
     let mut candidate_diagnostics = CandidateDiagnosticsState::Uncollected;
     stage_trace.mark("candidate-render");
 
-    if let Err(error) = validate_candidate_font_contract(&candidate_pdf, &candidate_font_audit) {
+    if let Err(error) = validate_candidate_font_contract(candidate_pdf, &candidate_font_audit) {
         let error = OfficeGoldenFailure::new(OfficeGoldenComparisonLayer::Font, error);
         if !write_failure_artifacts {
             return Err(error);
@@ -472,7 +478,7 @@ fn compare_office_golden_detailed_inner(
         );
         let artifact_dir = write_candidate_artifact(
             case.id,
-            &candidate_pdf,
+            candidate_pdf,
             &golden_pdf,
             &candidate_font_audit,
             &candidate_diagnostics,
@@ -491,7 +497,7 @@ fn compare_office_golden_detailed_inner(
     // Page-count mismatches are common while growing XLSX coverage. Detect
     // them with lopdf's page tree before PDFium walks every text character and
     // page object in multi-megabyte, thousand-row reference PDFs.
-    let candidate_page_dimensions = pdf_page_dimensions(&candidate_pdf).map_err(|error| {
+    let candidate_page_dimensions = pdf_page_dimensions(candidate_pdf).map_err(|error| {
         OfficeGoldenFailure::new(OfficeGoldenComparisonLayer::PdfExtraction, error)
     })?;
     let golden_page_dimensions = pdf_page_dimensions(&golden_pdf).map_err(|error| {
@@ -522,7 +528,7 @@ fn compare_office_golden_detailed_inner(
             .min(golden_page_count);
         let artifact_dir = write_candidate_artifact(
             case.id,
-            &candidate_pdf,
+            candidate_pdf,
             &golden_pdf,
             &candidate_font_audit,
             &candidate_diagnostics,
@@ -566,7 +572,7 @@ fn compare_office_golden_detailed_inner(
         );
         let artifact_dir = write_candidate_artifact(
             case.id,
-            &candidate_pdf,
+            candidate_pdf,
             &golden_pdf,
             &candidate_font_audit,
             &candidate_diagnostics,
@@ -589,12 +595,8 @@ fn compare_office_golden_detailed_inner(
         || candidate_page_count >= EARLY_TEXT_PREFLIGHT_MIN_PAGES
         || candidate_pdf.len().max(golden_pdf.len()) >= EARLY_TEXT_PREFLIGHT_MIN_PDF_BYTES;
     let early_text_mismatch = if run_early_text_preflight {
-        first_pdf_page_text_mismatch(
-            &candidate_pdf,
-            &golden_pdf,
-            unordered_extracted_text_content,
-        )
-        .map_err(|error| {
+        first_pdf_page_text_mismatch(candidate_pdf, &golden_pdf, unordered_extracted_text_content)
+            .map_err(|error| {
             OfficeGoldenFailure::new(OfficeGoldenComparisonLayer::PdfExtraction, error)
         })?
     } else {
@@ -607,7 +609,7 @@ fn compare_office_golden_detailed_inner(
             || contains_legacy_symbol_transport(&mismatch.golden)
         {
             let candidate_fallback =
-                pdftotext_page(&candidate_pdf, mismatch.page_index).map_err(|error| {
+                pdftotext_page(candidate_pdf, mismatch.page_index).map_err(|error| {
                     OfficeGoldenFailure::new(OfficeGoldenComparisonLayer::PdfExtraction, error)
                         .at(mismatch.page_index, None)
                 })?;
@@ -624,7 +626,7 @@ fn compare_office_golden_detailed_inner(
             && !legacy_symbol_transport_match
             && is_word_source(&source_path)
         {
-            painted_preflight = compare_painted_glyphs(&candidate_pdf, &golden_pdf)
+            painted_preflight = compare_painted_glyphs(candidate_pdf, &golden_pdf)
                 .ok()
                 .filter(|report| glyph_backed_text_fidelity(report).is_ok());
         }
@@ -645,7 +647,7 @@ fn compare_office_golden_detailed_inner(
     }
     stage_trace.mark("page-text");
 
-    let candidate = PdfSummary::from_bytes_for_golden(&candidate_pdf).map_err(|error| {
+    let candidate = PdfSummary::from_bytes_for_golden(candidate_pdf).map_err(|error| {
         OfficeGoldenFailure::new(OfficeGoldenComparisonLayer::PdfExtraction, error)
     })?;
     let golden = PdfSummary::from_bytes_for_golden(&golden_pdf).map_err(|error| {
@@ -655,7 +657,7 @@ fn compare_office_golden_detailed_inner(
 
     let text_contract =
         match assert_page_geometry_contract(case.id, &candidate, &golden).and_then(|()| {
-            assert_text_contract(case.id, &candidate, &golden, &candidate_pdf, &golden_pdf)
+            assert_text_contract(case.id, &candidate, &golden, candidate_pdf, &golden_pdf)
         }) {
             Ok(text_contract) => text_contract,
             Err(error) => {
@@ -669,7 +671,7 @@ fn compare_office_golden_detailed_inner(
                         &source_path,
                         &candidate,
                         &golden,
-                        (&candidate_pdf, &golden_pdf),
+                        (candidate_pdf, &golden_pdf),
                         &diagnostic_options,
                         &mut candidate_diagnostics,
                         painted_preflight.take(),
@@ -693,7 +695,7 @@ fn compare_office_golden_detailed_inner(
                         );
                         let artifact_dir = write_candidate_artifact(
                             case.id,
-                            &candidate_pdf,
+                            candidate_pdf,
                             &golden_pdf,
                             &candidate_font_audit,
                             &candidate_diagnostics,
@@ -707,7 +709,7 @@ fn compare_office_golden_detailed_inner(
                         })?;
                         let _ = write_painted_glyph_diagnostic_artifact(
                             &artifact_dir,
-                            &candidate_pdf,
+                            candidate_pdf,
                             &golden_pdf,
                         );
                         return Err(error.with_artifacts(&artifact_dir));
@@ -723,7 +725,7 @@ fn compare_office_golden_detailed_inner(
                     );
                     let artifact_dir = write_candidate_artifact(
                         case.id,
-                        &candidate_pdf,
+                        candidate_pdf,
                         &golden_pdf,
                         &candidate_font_audit,
                         &candidate_diagnostics,
@@ -740,7 +742,7 @@ fn compare_office_golden_detailed_inner(
                         // unavailable MuPDF must never replace the original verdict.
                         let _ = write_painted_glyph_diagnostic_artifact(
                             &artifact_dir,
-                            &candidate_pdf,
+                            candidate_pdf,
                             &golden_pdf,
                         );
                     }
@@ -769,7 +771,7 @@ fn compare_office_golden_detailed_inner(
         );
         let artifact_dir = write_candidate_artifact(
             case.id,
-            &candidate_pdf,
+            candidate_pdf,
             &golden_pdf,
             &candidate_font_audit,
             &candidate_diagnostics,
@@ -795,7 +797,7 @@ fn compare_office_golden_detailed_inner(
         Some(
             write_candidate_artifact(
                 case.id,
-                &candidate_pdf,
+                candidate_pdf,
                 &golden_pdf,
                 &candidate_font_audit,
                 &candidate_diagnostics,
@@ -810,7 +812,7 @@ fn compare_office_golden_detailed_inner(
     };
     let mut failure_artifact_metadata_written = false;
     visit_rendered_page_pairs(
-        &candidate_pdf,
+        candidate_pdf,
         &golden_pdf,
         RASTER_WIDTH,
         |page_index, candidate_page, golden_page| -> DetailedResult<()> {
@@ -872,7 +874,7 @@ fn compare_office_golden_detailed_inner(
                         artifact_dir = Some(
                             write_candidate_artifact(
                                 case.id,
-                                &candidate_pdf,
+                                candidate_pdf,
                                 &golden_pdf,
                                 &candidate_font_audit,
                                 &candidate_diagnostics,
@@ -1423,13 +1425,14 @@ fn assert_text_contract(
         pdftotext_checked_ordered_text = true;
         content_matches = true;
         let mut ordered_text_matches = true;
+        let mut candidate_pages = PopplerLayoutPages::new(candidate_pdf, candidate_content.len());
+        let mut golden_pages = PopplerLayoutPages::new(golden_pdf, golden_content.len());
         for page_index in 0..candidate_content.len() {
-            let candidate_fallback =
-                pdftotext_page(candidate_pdf, page_index).map_err(|error| {
-                    OfficeGoldenFailure::new(OfficeGoldenComparisonLayer::PdfExtraction, error)
-                        .at(page_index, None)
-                })?;
-            let golden_fallback = pdftotext_page(golden_pdf, page_index).map_err(|error| {
+            let candidate_fallback = candidate_pages.page(page_index).map_err(|error| {
+                OfficeGoldenFailure::new(OfficeGoldenComparisonLayer::PdfExtraction, error)
+                    .at(page_index, None)
+            })?;
+            let golden_fallback = golden_pages.page(page_index).map_err(|error| {
                 OfficeGoldenFailure::new(OfficeGoldenComparisonLayer::PdfExtraction, error)
                     .at(page_index, None)
             })?;
@@ -2929,12 +2932,14 @@ fn pdftotext_ordered_text_matches_with(
     page_count: usize,
     equivalent: impl Fn(&str, &str) -> bool,
 ) -> DetailedResult<bool> {
+    let mut candidate_pages = PopplerLayoutPages::new(candidate_pdf, page_count);
+    let mut golden_pages = PopplerLayoutPages::new(golden_pdf, page_count);
     for page_index in 0..page_count {
-        let candidate = pdftotext_page(candidate_pdf, page_index).map_err(|error| {
+        let candidate = candidate_pages.page(page_index).map_err(|error| {
             OfficeGoldenFailure::new(OfficeGoldenComparisonLayer::PdfExtraction, error)
                 .at(page_index, None)
         })?;
-        let golden = pdftotext_page(golden_pdf, page_index).map_err(|error| {
+        let golden = golden_pages.page(page_index).map_err(|error| {
             OfficeGoldenFailure::new(OfficeGoldenComparisonLayer::PdfExtraction, error)
                 .at(page_index, None)
         })?;

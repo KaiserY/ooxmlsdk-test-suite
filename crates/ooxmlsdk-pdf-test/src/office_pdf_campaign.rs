@@ -226,6 +226,8 @@ pub struct CampaignPdfOptions {
     pub field_update: Option<CampaignFieldUpdate>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub update_fields_at_print: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub print_hidden_text: Option<bool>,
     pub tagged_pdf: bool,
     pub pdf_ua_compliance: bool,
     pub export_bookmarks: bool,
@@ -249,6 +251,7 @@ impl CampaignPdfOptions {
             document_language: "zh-CN".to_string(),
             field_update: None,
             update_fields_at_print: None,
+            print_hidden_text: None,
             tagged_pdf: false,
             pdf_ua_compliance: false,
             export_bookmarks: true,
@@ -298,6 +301,7 @@ impl CampaignPdfOptions {
             format_locale: Some(self.format_locale.clone()),
             default_document_language: Some(self.document_language.clone()),
             update_fields_at_print: self.update_fields_at_print,
+            print_hidden_text: self.print_hidden_text,
             field_update_datetime: self.field_update.as_ref().map(|value| FieldUpdateDateTime {
                 year: value.year,
                 month: value.month,
@@ -411,6 +415,7 @@ impl CampaignPdfOptions {
                 }
             },
             update_fields_at_print: options.update_fields_at_print,
+            print_hidden_text: options.print_hidden_text,
             tagged_pdf: options.general.tagged_pdf,
             pdf_ua_compliance: options.general.pdf_ua_compliance,
             export_bookmarks: options.general.export_bookmarks,
@@ -528,6 +533,8 @@ pub struct CampaignAdjustment {
 pub struct OfficeExportOptions {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub update_fields_at_print: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub print_hidden_text: Option<bool>,
     pub quality: String,
     pub include_document_properties: bool,
     pub page_from: Option<u32>,
@@ -639,6 +646,15 @@ impl CampaignAssignment {
         options.update_fields_at_print = observed
             .update_fields_at_print
             .or(options.update_fields_at_print);
+        if self.office.print_hidden_text.is_some()
+            && observed.print_hidden_text != self.office.print_hidden_text
+        {
+            return Err("Office did not apply the requested hidden text print option".into());
+        }
+        if observed.print_hidden_text.is_some() && self.family != OfficeFamily::Word {
+            return Err("the hidden text print option applies only to Word".into());
+        }
+        options.print_hidden_text = observed.print_hidden_text.or(options.print_hidden_text);
         options.field_update_datetime = Some(
             crate::office_golden::parse_utc_datetime_in_reference_time_zone(
                 &observed.clock.refresh_started_at_utc,
@@ -1029,6 +1045,8 @@ pub struct OfficeReferenceClock {
 pub struct OfficeRenderEnvironment {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     update_fields_at_print: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    print_hidden_text: Option<bool>,
     ui_language: String,
     format_locale: String,
     document_language: String,
@@ -1252,6 +1270,7 @@ pub fn generate_campaign_assignments(root: &Path) -> Result<Vec<CampaignAssignme
                 requested: CampaignPdfOptions::baseline(&source_key),
                 office: OfficeExportOptions {
                     update_fields_at_print: None,
+                    print_hidden_text: None,
                     quality: "print".to_string(),
                     include_document_properties: false,
                     page_from: None,
@@ -1981,6 +2000,14 @@ fn validate_office_options(assignment: &CampaignAssignment) -> Result<(), String
     {
         return Err(format!(
             "Office/candidate print field update mismatch for {}",
+            assignment.source_key()
+        ));
+    }
+    if options.print_hidden_text != assignment.effective.print_hidden_text
+        || (assignment.family != OfficeFamily::Word && options.print_hidden_text.is_some())
+    {
+        return Err(format!(
+            "Office/candidate hidden text print option mismatch for {}",
             assignment.source_key()
         ));
     }
@@ -3875,6 +3902,25 @@ pub fn audit_one_with_artifacts(
     result_path: &Path,
     write_artifacts: bool,
 ) -> Result<(), String> {
+    audit_one_with_candidate(task_path, result_path, write_artifacts, None)
+}
+
+pub fn audit_one_with_candidate(
+    task_path: &Path,
+    result_path: &Path,
+    write_artifacts: bool,
+    candidate_path: Option<&Path>,
+) -> Result<(), String> {
+    if let Some(path) = candidate_path
+        && path
+            .try_exists()
+            .map_err(|error| format!("could not inspect {}: {error}", path.display()))?
+    {
+        return Err(format!(
+            "candidate output already exists: {}",
+            path.display()
+        ));
+    }
     let task_bytes = fs::read(task_path)
         .map_err(|error| format!("could not read audit task {}: {error}", task_path.display()))?;
     let task: AuditTask = serde_json::from_slice(&task_bytes)
@@ -3900,13 +3946,14 @@ pub fn audit_one_with_artifacts(
         format_locale: &assignment.effective.format_locale,
     };
     let candidate_options = assignment.reference_pdf_options(conversion)?;
+    let mut retained_candidate = None;
     let comparison = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
         compare_office_golden_detailed_with_prevalidated_options(
             case,
             candidate_options,
             VisualTolerance::OFFICE_FIXED_OUTPUT,
             write_artifacts,
-            write_artifacts,
+            &mut retained_candidate,
         )
     }));
     let result = match comparison {
@@ -3940,7 +3987,11 @@ pub fn audit_one_with_artifacts(
             message: panic_message(payload),
         },
     };
-    write_json(result_path, &result)
+    write_json(result_path, &result)?;
+    if let (Some(path), Some(pdf)) = (candidate_path, retained_candidate) {
+        write_new_candidate_pdf(path, &pdf)?;
+    }
+    Ok(())
 }
 
 pub fn render_one_with_task(
@@ -3948,6 +3999,11 @@ pub fn render_one_with_task(
     input_path: &Path,
     output_path: &Path,
 ) -> Result<(), String> {
+    let (family, options) = read_render_options(task_path)?;
+    render_probe_pdf(family, options, input_path, output_path)
+}
+
+fn read_render_options(task_path: &Path) -> Result<(OfficeFamily, PdfOptions), String> {
     let task_bytes = fs::read(task_path)
         .map_err(|error| format!("could not read audit task {}: {error}", task_path.display()))?;
     let task: AuditTask = serde_json::from_slice(&task_bytes).map_err(|error| {
@@ -3963,6 +4019,16 @@ pub fn render_one_with_task(
             task.assignment.source_key()
         ));
     }
+    let options = task.assignment.reference_pdf_options(&task.conversion)?;
+    Ok((task.assignment.family, options))
+}
+
+fn render_probe_pdf(
+    expected_family: OfficeFamily,
+    options: PdfOptions,
+    input_path: &Path,
+    output_path: &Path,
+) -> Result<(), String> {
     let extension = input_path
         .extension()
         .and_then(|extension| extension.to_str())
@@ -3970,13 +4036,11 @@ pub fn render_one_with_task(
         .ok_or_else(|| format!("minimum input has no extension: {}", input_path.display()))?;
     let family = OfficeFamily::from_extension(&extension)
         .ok_or_else(|| format!("unsupported minimum input extension: {extension}"))?;
-    if family != task.assignment.family {
+    if family != expected_family {
         return Err(format!(
-            "minimum input family {family:?} differs from golden family {:?}",
-            task.assignment.family
+            "minimum input family {family:?} differs from golden family {expected_family:?}"
         ));
     }
-    let options = task.assignment.reference_pdf_options(&task.conversion)?;
     let pdf =
         crate::render::render_fixture_pdf_with_options(input_path, options).map_err(|error| {
             format!(
@@ -3984,14 +4048,47 @@ pub fn render_one_with_task(
                 input_path.display()
             )
         })?;
+    write_new_candidate_pdf(output_path, &pdf)
+}
+
+/// Render probe inputs in one process so they share the same font cache.
+/// Input and output paths are relative to the JSON file unless absolute.
+pub fn render_batch_with_task(task_path: &Path, jobs_path: &Path) -> Result<(), String> {
+    #[derive(Deserialize)]
+    struct Job {
+        input: PathBuf,
+        output: PathBuf,
+    }
+
+    let file = File::open(jobs_path)
+        .map_err(|error| format!("could not open {}: {error}", jobs_path.display()))?;
+    let jobs: Vec<Job> = serde_json::from_reader(BufReader::new(file))
+        .map_err(|error| format!("invalid render jobs {}: {error}", jobs_path.display()))?;
+    let root = jobs_path.parent().unwrap_or(Path::new("."));
+    let (family, options) = read_render_options(task_path)?;
+    for (index, job) in jobs.into_iter().enumerate() {
+        render_probe_pdf(
+            family,
+            options.clone(),
+            &root.join(job.input),
+            &root.join(job.output),
+        )
+        .map_err(|error| format!("render job {}: {error}", index + 1))?;
+    }
+    Ok(())
+}
+
+fn write_new_candidate_pdf(path: &Path, pdf: &[u8]) -> Result<(), String> {
     let mut output = File::options()
         .write(true)
         .create_new(true)
-        .open(output_path)
-        .map_err(|error| format!("could not create {}: {error}", output_path.display()))?;
-    output
-        .write_all(&pdf)
-        .map_err(|error| format!("could not write {}: {error}", output_path.display()))?;
+        .open(path)
+        .map_err(|error| format!("could not create {}: {error}", path.display()))?;
+    if let Err(error) = output.write_all(pdf) {
+        drop(output);
+        let _ = fs::remove_file(path);
+        return Err(format!("could not write {}: {error}", path.display()));
+    }
     Ok(())
 }
 
@@ -4273,7 +4370,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn print_field_update_round_trips_without_changing_legacy_assignments() {
+    fn word_print_options_round_trip_without_changing_legacy_assignments() {
         let root = crate::workspace_root();
         let mut assignment = read_plan(&root.join("corpus_pdf_conv/plan.jsonl"))
             .unwrap()
@@ -4283,11 +4380,15 @@ mod tests {
         let legacy = serde_json::to_value(&assignment).unwrap();
         for section in ["requested", "effective", "office"] {
             assert!(legacy[section].get("update_fields_at_print").is_none());
+            assert!(legacy[section].get("print_hidden_text").is_none());
         }
         for enabled in [false, true] {
             assignment.requested.update_fields_at_print = Some(enabled);
             assignment.effective.update_fields_at_print = Some(enabled);
             assignment.office.update_fields_at_print = Some(enabled);
+            assignment.requested.print_hidden_text = Some(!enabled);
+            assignment.effective.print_hidden_text = Some(!enabled);
+            assignment.office.print_hidden_text = Some(!enabled);
             validate_office_options(&assignment).unwrap();
             assert_eq!(
                 assignment
@@ -4296,9 +4397,19 @@ mod tests {
                     .update_fields_at_print,
                 Some(enabled)
             );
+            assert_eq!(
+                assignment
+                    .requested_pdf_options()
+                    .unwrap()
+                    .print_hidden_text,
+                Some(!enabled)
+            );
             let round_trip: CampaignAssignment =
                 serde_json::from_value(serde_json::to_value(&assignment).unwrap()).unwrap();
             assert_eq!(round_trip, assignment);
+            assignment.office.print_hidden_text = Some(enabled);
+            assert!(validate_office_options(&assignment).is_err());
+            assignment.office.print_hidden_text = Some(!enabled);
             assignment.office.update_fields_at_print = Some(!enabled);
             assert!(validate_office_options(&assignment).is_err());
         }
@@ -4476,6 +4587,7 @@ mod tests {
         };
         let observed = OfficeRenderEnvironment {
             update_fields_at_print: None,
+            print_hidden_text: None,
             ui_language: request.ui_language.clone(),
             format_locale: request.format_locale.clone(),
             document_language: request.document_language.clone(),

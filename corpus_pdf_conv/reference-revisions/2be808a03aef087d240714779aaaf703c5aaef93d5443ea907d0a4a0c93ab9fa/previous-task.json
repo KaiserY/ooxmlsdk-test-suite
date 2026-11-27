@@ -1,0 +1,289 @@
+{
+  "assignment": {
+    "schema_version": 2,
+    "campaign_id": "office-ooxml-pdf-options-v2",
+    "assignment_algorithm": "sha256-balanced-marginals-v1",
+    "seed": "ooxmlsdk-office-pdf-environments-2026-09-11-v2",
+    "corpus": "Open-XML-SDK",
+    "file": "test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/wordprocessing/page layout/page layout(big file)/column2.docx",
+    "family": "word",
+    "source_extension": "docx",
+    "source_bytes": 80512,
+    "source_sha256": "724feef71534d947c7374fcb742f577e3edf293716ae3d166086eac358ba42c9",
+    "configuration_id": "2be808a03aef087d240714779aaaf703c5aaef93d5443ea907d0a4a0c93ab9fa",
+    "reference_environment_id": "11e66c0c9eadf75fe526c94ebdb71b4a5b69a2139695b0e913ff297876ec121a",
+    "reference_time_zone": "Asia/Shanghai",
+    "pilot_300": false,
+    "requested": {
+      "standards": [
+        "pdf16"
+      ],
+      "compress_content_streams": true,
+      "ui_language": "es-MX",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": false,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": true,
+      "open_bookmark_levels": null,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 75,
+        "reduce_resolution": true,
+        "max_resolution_dpi": 150
+      },
+      "link_action": "uri",
+      "export_form_fields": false,
+      "viewer": {
+        "page_mode": "use_thumbs",
+        "page_layout": "single_page",
+        "magnification": "fit_in_window",
+        "initial_page": 1,
+        "hide_toolbar": true,
+        "hide_menubar": true,
+        "hide_window_controls": true,
+        "fit_window": false,
+        "center_window": false,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": "OOXMLSDK configured golden: Open-XML-SDK/test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/wordprocessing/page layout/page layout(big file)/column2.docx",
+        "author": "ooxmlsdk-test-suite",
+        "subject": "Configured Office PDF fidelity",
+        "keywords": "ooxmlsdk,office,golden",
+        "creator": null,
+        "producer": null,
+        "creation_date": null
+      },
+      "embed_campaign_attachment": true
+    },
+    "effective": {
+      "standards": [
+        "pdf16"
+      ],
+      "compress_content_streams": true,
+      "ui_language": "es-MX",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": false,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": true,
+      "open_bookmark_levels": null,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 75,
+        "reduce_resolution": true,
+        "max_resolution_dpi": 150
+      },
+      "link_action": "uri",
+      "export_form_fields": false,
+      "viewer": {
+        "page_mode": "use_thumbs",
+        "page_layout": "single_page",
+        "magnification": "fit_in_window",
+        "initial_page": 1,
+        "hide_toolbar": true,
+        "hide_menubar": true,
+        "hide_window_controls": true,
+        "fit_window": false,
+        "center_window": false,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": "OOXMLSDK configured golden: Open-XML-SDK/test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/wordprocessing/page layout/page layout(big file)/column2.docx",
+        "author": "ooxmlsdk-test-suite",
+        "subject": "Configured Office PDF fidelity",
+        "keywords": "ooxmlsdk,office,golden",
+        "creator": null,
+        "producer": null,
+        "creation_date": null
+      },
+      "embed_campaign_attachment": true
+    },
+    "adjustments": [
+      {
+        "feature": "ui-language",
+        "reason": "application-generated UI strings currently fall back to English outside English and Chinese resource packs"
+      }
+    ],
+    "office": {
+      "quality": "screen",
+      "include_document_properties": false,
+      "page_from": null,
+      "page_to": null,
+      "tagged_pdf": false,
+      "bookmarks": "headings",
+      "pdf_a_1": false,
+      "bitmap_missing_fonts": true,
+      "print_hidden_slides": false
+    }
+  },
+  "conversion": {
+    "schema_version": 4,
+    "campaign_id": "office-ooxml-pdf-options-v2",
+    "assignment_algorithm": "sha256-balanced-marginals-v1",
+    "file": "test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/wordprocessing/page layout/page layout(big file)/column2.docx",
+    "family": "word",
+    "source_extension": "docx",
+    "source_bytes": 80512,
+    "source_sha256": "724feef71534d947c7374fcb742f577e3edf293716ae3d166086eac358ba42c9",
+    "configuration_id": "2be808a03aef087d240714779aaaf703c5aaef93d5443ea907d0a4a0c93ab9fa",
+    "requested": {
+      "standards": [
+        "pdf16"
+      ],
+      "compress_content_streams": true,
+      "ui_language": "es-MX",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": false,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": true,
+      "open_bookmark_levels": null,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 75,
+        "reduce_resolution": true,
+        "max_resolution_dpi": 150
+      },
+      "link_action": "uri",
+      "export_form_fields": false,
+      "viewer": {
+        "page_mode": "use_thumbs",
+        "page_layout": "single_page",
+        "magnification": "fit_in_window",
+        "initial_page": 1,
+        "hide_toolbar": true,
+        "hide_menubar": true,
+        "hide_window_controls": true,
+        "fit_window": false,
+        "center_window": false,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": "OOXMLSDK configured golden: Open-XML-SDK/test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/wordprocessing/page layout/page layout(big file)/column2.docx",
+        "author": "ooxmlsdk-test-suite",
+        "subject": "Configured Office PDF fidelity",
+        "keywords": "ooxmlsdk,office,golden",
+        "creator": null,
+        "producer": null,
+        "creation_date": null
+      },
+      "embed_campaign_attachment": true
+    },
+    "effective": {
+      "standards": [
+        "pdf16"
+      ],
+      "compress_content_streams": true,
+      "ui_language": "es-MX",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": false,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": true,
+      "open_bookmark_levels": null,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 75,
+        "reduce_resolution": true,
+        "max_resolution_dpi": 150
+      },
+      "link_action": "uri",
+      "export_form_fields": false,
+      "viewer": {
+        "page_mode": "use_thumbs",
+        "page_layout": "single_page",
+        "magnification": "fit_in_window",
+        "initial_page": 1,
+        "hide_toolbar": true,
+        "hide_menubar": true,
+        "hide_window_controls": true,
+        "fit_window": false,
+        "center_window": false,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": "OOXMLSDK configured golden: Open-XML-SDK/test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/wordprocessing/page layout/page layout(big file)/column2.docx",
+        "author": "ooxmlsdk-test-suite",
+        "subject": "Configured Office PDF fidelity",
+        "keywords": "ooxmlsdk,office,golden",
+        "creator": null,
+        "producer": null,
+        "creation_date": null
+      },
+      "embed_campaign_attachment": true
+    },
+    "adjustments": [
+      {
+        "feature": "ui-language",
+        "reason": "application-generated UI strings currently fall back to English outside English and Chinese resource packs"
+      }
+    ],
+    "office_options": {
+      "quality": "screen",
+      "include_document_properties": false,
+      "page_from": null,
+      "page_to": null,
+      "tagged_pdf": false,
+      "bookmarks": "headings",
+      "pdf_a_1": false,
+      "bitmap_missing_fonts": true,
+      "print_hidden_slides": false
+    },
+    "status": "converted",
+    "reference_engine": "Microsoft Office",
+    "environment_id": "11e66c0c9eadf75fe526c94ebdb71b4a5b69a2139695b0e913ff297876ec121a",
+    "application": "Word",
+    "application_version": "16.0",
+    "application_build": "16.0.20326",
+    "output": "test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/wordprocessing/page layout/page layout(big file)/column2.docx.pdf",
+    "output_bytes": 529762,
+    "output_sha256": "2b33ad7ca4e6bdfeb7a2b136d6bcc1e759a27e27be54e9fa524bab5be8c8e964",
+    "observed_pdf": {
+      "header_version": "1.7",
+      "page_count": 12,
+      "tagged_pdf": false,
+      "has_outlines": false,
+      "pdf_a_part": null,
+      "pdf_a_conformance": null
+    },
+    "render_environment": {
+      "ui_language": "es-MX",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "time_zone": "Asia/Shanghai",
+      "windows_time_zone": "China Standard Time",
+      "clock": {
+        "opened_at_utc": "2026-09-11T13:47:50.9190066Z",
+        "refresh_started_at_utc": "2026-09-11T13:47:51.2187634Z",
+        "refresh_completed_at_utc": "2026-09-11T13:47:51.4865220Z",
+        "export_started_at_utc": "2026-09-11T13:47:51.7098878Z",
+        "export_completed_at_utc": "2026-09-11T13:47:54.5183922Z"
+      }
+    },
+    "converted_at_utc": "2026-09-11T13:47:57.174154307Z",
+    "elapsed_ms": 10114,
+    "attempts": 1,
+    "annotations": [],
+    "failure_class": "",
+    "error_code": "",
+    "error": ""
+  }
+}

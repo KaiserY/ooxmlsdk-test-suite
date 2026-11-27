@@ -1,0 +1,777 @@
+{
+  "configuration_id": "2be808a03aef087d240714779aaaf703c5aaef93d5443ea907d0a4a0c93ab9fa",
+  "approval_scope": "Standing single-case reference revision for a confirmed source and Office conflict",
+  "reason": "The saved Word export maps five transparent private-use glyphs to U+E50C. Two exact-source exports with the configured Office options and print-field updates on and off retain all three authored scalars. All 12 pages match the saved PDF pixel for pixel at 1333 px with PDFium flags 17. Both current exports pass full SDK comparison after the separate layout repair.",
+  "previous_conversion": {
+    "schema_version": 4,
+    "campaign_id": "office-ooxml-pdf-options-v2",
+    "assignment_algorithm": "sha256-balanced-marginals-v1",
+    "file": "test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/wordprocessing/page layout/page layout(big file)/column2.docx",
+    "family": "word",
+    "source_extension": "docx",
+    "source_bytes": 80512,
+    "source_sha256": "724feef71534d947c7374fcb742f577e3edf293716ae3d166086eac358ba42c9",
+    "configuration_id": "2be808a03aef087d240714779aaaf703c5aaef93d5443ea907d0a4a0c93ab9fa",
+    "requested": {
+      "standards": [
+        "pdf16"
+      ],
+      "compress_content_streams": true,
+      "ui_language": "es-MX",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": false,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": true,
+      "open_bookmark_levels": null,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 75,
+        "reduce_resolution": true,
+        "max_resolution_dpi": 150
+      },
+      "link_action": "uri",
+      "export_form_fields": false,
+      "viewer": {
+        "page_mode": "use_thumbs",
+        "page_layout": "single_page",
+        "magnification": "fit_in_window",
+        "initial_page": 1,
+        "hide_toolbar": true,
+        "hide_menubar": true,
+        "hide_window_controls": true,
+        "fit_window": false,
+        "center_window": false,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": "OOXMLSDK configured golden: Open-XML-SDK/test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/wordprocessing/page layout/page layout(big file)/column2.docx",
+        "author": "ooxmlsdk-test-suite",
+        "subject": "Configured Office PDF fidelity",
+        "keywords": "ooxmlsdk,office,golden",
+        "creator": null,
+        "producer": null,
+        "creation_date": null
+      },
+      "embed_campaign_attachment": true
+    },
+    "effective": {
+      "standards": [
+        "pdf16"
+      ],
+      "compress_content_streams": true,
+      "ui_language": "es-MX",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": false,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": true,
+      "open_bookmark_levels": null,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 75,
+        "reduce_resolution": true,
+        "max_resolution_dpi": 150
+      },
+      "link_action": "uri",
+      "export_form_fields": false,
+      "viewer": {
+        "page_mode": "use_thumbs",
+        "page_layout": "single_page",
+        "magnification": "fit_in_window",
+        "initial_page": 1,
+        "hide_toolbar": true,
+        "hide_menubar": true,
+        "hide_window_controls": true,
+        "fit_window": false,
+        "center_window": false,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": "OOXMLSDK configured golden: Open-XML-SDK/test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/wordprocessing/page layout/page layout(big file)/column2.docx",
+        "author": "ooxmlsdk-test-suite",
+        "subject": "Configured Office PDF fidelity",
+        "keywords": "ooxmlsdk,office,golden",
+        "creator": null,
+        "producer": null,
+        "creation_date": null
+      },
+      "embed_campaign_attachment": true
+    },
+    "adjustments": [
+      {
+        "feature": "ui-language",
+        "reason": "application-generated UI strings currently fall back to English outside English and Chinese resource packs"
+      }
+    ],
+    "office_options": {
+      "quality": "screen",
+      "include_document_properties": false,
+      "page_from": null,
+      "page_to": null,
+      "tagged_pdf": false,
+      "bookmarks": "headings",
+      "pdf_a_1": false,
+      "bitmap_missing_fonts": true,
+      "print_hidden_slides": false
+    },
+    "status": "converted",
+    "reference_engine": "Microsoft Office",
+    "environment_id": "11e66c0c9eadf75fe526c94ebdb71b4a5b69a2139695b0e913ff297876ec121a",
+    "application": "Word",
+    "application_version": "16.0",
+    "application_build": "16.0.20326",
+    "output": "test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/wordprocessing/page layout/page layout(big file)/column2.docx.pdf",
+    "output_bytes": 529762,
+    "output_sha256": "2b33ad7ca4e6bdfeb7a2b136d6bcc1e759a27e27be54e9fa524bab5be8c8e964",
+    "observed_pdf": {
+      "header_version": "1.7",
+      "page_count": 12,
+      "tagged_pdf": false,
+      "has_outlines": false,
+      "pdf_a_part": null,
+      "pdf_a_conformance": null
+    },
+    "render_environment": {
+      "ui_language": "es-MX",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "time_zone": "Asia/Shanghai",
+      "windows_time_zone": "China Standard Time",
+      "clock": {
+        "opened_at_utc": "2026-09-11T13:47:50.9190066Z",
+        "refresh_started_at_utc": "2026-09-11T13:47:51.2187634Z",
+        "refresh_completed_at_utc": "2026-09-11T13:47:51.4865220Z",
+        "export_started_at_utc": "2026-09-11T13:47:51.7098878Z",
+        "export_completed_at_utc": "2026-09-11T13:47:54.5183922Z"
+      }
+    },
+    "converted_at_utc": "2026-09-11T13:47:57.174154307Z",
+    "elapsed_ms": 10114,
+    "attempts": 1,
+    "annotations": [],
+    "failure_class": "",
+    "error_code": "",
+    "error": ""
+  },
+  "revised_conversion": {
+    "schema_version": 4,
+    "campaign_id": "office-ooxml-pdf-options-v2",
+    "assignment_algorithm": "sha256-balanced-marginals-v1",
+    "file": "test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/wordprocessing/page layout/page layout(big file)/column2.docx",
+    "family": "word",
+    "source_extension": "docx",
+    "source_bytes": 80512,
+    "source_sha256": "724feef71534d947c7374fcb742f577e3edf293716ae3d166086eac358ba42c9",
+    "configuration_id": "2be808a03aef087d240714779aaaf703c5aaef93d5443ea907d0a4a0c93ab9fa",
+    "requested": {
+      "standards": [
+        "pdf16"
+      ],
+      "compress_content_streams": true,
+      "ui_language": "es-MX",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": false,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": true,
+      "open_bookmark_levels": null,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 75,
+        "reduce_resolution": true,
+        "max_resolution_dpi": 150
+      },
+      "link_action": "uri",
+      "export_form_fields": false,
+      "viewer": {
+        "page_mode": "use_thumbs",
+        "page_layout": "single_page",
+        "magnification": "fit_in_window",
+        "initial_page": 1,
+        "hide_toolbar": true,
+        "hide_menubar": true,
+        "hide_window_controls": true,
+        "fit_window": false,
+        "center_window": false,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": "OOXMLSDK configured golden: Open-XML-SDK/test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/wordprocessing/page layout/page layout(big file)/column2.docx",
+        "author": "ooxmlsdk-test-suite",
+        "subject": "Configured Office PDF fidelity",
+        "keywords": "ooxmlsdk,office,golden",
+        "creator": null,
+        "producer": null,
+        "creation_date": null
+      },
+      "embed_campaign_attachment": true
+    },
+    "effective": {
+      "standards": [
+        "pdf16"
+      ],
+      "compress_content_streams": true,
+      "ui_language": "es-MX",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": false,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": true,
+      "open_bookmark_levels": null,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 75,
+        "reduce_resolution": true,
+        "max_resolution_dpi": 150
+      },
+      "link_action": "uri",
+      "export_form_fields": false,
+      "viewer": {
+        "page_mode": "use_thumbs",
+        "page_layout": "single_page",
+        "magnification": "fit_in_window",
+        "initial_page": 1,
+        "hide_toolbar": true,
+        "hide_menubar": true,
+        "hide_window_controls": true,
+        "fit_window": false,
+        "center_window": false,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": "OOXMLSDK configured golden: Open-XML-SDK/test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/wordprocessing/page layout/page layout(big file)/column2.docx",
+        "author": "ooxmlsdk-test-suite",
+        "subject": "Configured Office PDF fidelity",
+        "keywords": "ooxmlsdk,office,golden",
+        "creator": null,
+        "producer": null,
+        "creation_date": null
+      },
+      "embed_campaign_attachment": true
+    },
+    "adjustments": [
+      {
+        "feature": "ui-language",
+        "reason": "application-generated UI strings currently fall back to English outside English and Chinese resource packs"
+      }
+    ],
+    "office_options": {
+      "quality": "screen",
+      "include_document_properties": false,
+      "page_from": null,
+      "page_to": null,
+      "tagged_pdf": false,
+      "bookmarks": "headings",
+      "pdf_a_1": false,
+      "bitmap_missing_fonts": true,
+      "print_hidden_slides": false
+    },
+    "status": "converted",
+    "reference_engine": "Microsoft Office",
+    "environment_id": "e51d6edbaae30ec6bb4f72a6fb2bea54462c891a0a6e45a450e670d95e017c33",
+    "application": "Word",
+    "application_version": "16.0",
+    "application_build": "16.0.20527",
+    "output": "test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/wordprocessing/page layout/page layout(big file)/column2.docx.pdf",
+    "output_bytes": 524790,
+    "output_sha256": "85cd75a71d76dfab280dd0d0c705b1d9709bc693b0b75a58c03a0da2b72e3a5c",
+    "observed_pdf": {
+      "header_version": "1.7",
+      "page_count": 12,
+      "tagged_pdf": false,
+      "has_outlines": false,
+      "pdf_a_part": null,
+      "pdf_a_conformance": null
+    },
+    "render_environment": {
+      "ui_language": "es-MX",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "time_zone": "Asia/Shanghai",
+      "windows_time_zone": "China Standard Time",
+      "clock": {
+        "opened_at_utc": "2026-11-19T09:15:29.8109255Z",
+        "refresh_started_at_utc": "2026-11-19T09:15:30.1216771Z",
+        "refresh_completed_at_utc": "2026-11-19T09:15:30.2625667Z",
+        "export_started_at_utc": "2026-11-19T09:15:30.5455213Z",
+        "export_completed_at_utc": "2026-11-19T09:15:33.9264145Z"
+      },
+      "update_fields_at_print": true
+    },
+    "converted_at_utc": "2026-11-19T09:15:33.9264145Z",
+    "elapsed_ms": 4597,
+    "attempts": 1,
+    "annotations": [
+      {
+        "kind": "reference-revision",
+        "configuration_id": "2be808a03aef087d240714779aaaf703c5aaef93d5443ea907d0a4a0c93ab9fa",
+        "previous_environment_id": "11e66c0c9eadf75fe526c94ebdb71b4a5b69a2139695b0e913ff297876ec121a",
+        "environment_id": "e51d6edbaae30ec6bb4f72a6fb2bea54462c891a0a6e45a450e670d95e017c33",
+        "source_sha256": "724feef71534d947c7374fcb742f577e3edf293716ae3d166086eac358ba42c9",
+        "output_sha256": "85cd75a71d76dfab280dd0d0c705b1d9709bc693b0b75a58c03a0da2b72e3a5c",
+        "reason": "The saved Word export maps five transparent private-use glyphs to U+E50C. Two exact-source exports with the configured Office options and print-field updates on and off retain all three authored scalars. All 12 pages match the saved PDF pixel for pixel at 1333 px with PDFium flags 17. Both current exports pass full SDK comparison after the separate layout repair.",
+        "approved_by": "user",
+        "previous_output_sha256": "2b33ad7ca4e6bdfeb7a2b136d6bcc1e759a27e27be54e9fa524bab5be8c8e964",
+        "previous_application_build": "16.0.20326",
+        "application_build": "16.0.20527",
+        "previous_page_count": 12,
+        "page_count": 12
+      }
+    ],
+    "failure_class": "",
+    "error_code": "",
+    "error": ""
+  },
+  "native_modules": [
+    {
+      "path": "C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE",
+      "version": "16.0.20527.20196",
+      "sha256": "c93a476ebae673f571414fd4e230a1920c1456807ff813105ac5e0ff34a24619"
+    },
+    {
+      "path": "C:\\Program Files\\Microsoft Office\\root\\Office16\\WWLIB.DLL",
+      "version": "16.0.20527.20196",
+      "sha256": "e250efe673c7bfb6bdfe62a128669e77486609aa2e8cbd15780853ae685b859f"
+    },
+    {
+      "path": "C:\\Program Files\\Microsoft Office\\root\\Office16\\CHART.DLL",
+      "version": "16.0.20527.20196",
+      "sha256": "2d492f38fc04ca7f382858b1687cac1c296606aea8810b2a0f2e28283b80de7c"
+    }
+  ],
+  "reference_revision_is_separate_implementation_gain": false,
+  "source_and_configuration_unchanged": true,
+  "pixels": [
+    {
+      "page": 1,
+      "old_new_pixels": 0,
+      "old_new_pixels_over16": 0,
+      "old_new_max": 0,
+      "print_option_pixels": 0
+    },
+    {
+      "page": 2,
+      "old_new_pixels": 0,
+      "old_new_pixels_over16": 0,
+      "old_new_max": 0,
+      "print_option_pixels": 0
+    },
+    {
+      "page": 3,
+      "old_new_pixels": 0,
+      "old_new_pixels_over16": 0,
+      "old_new_max": 0,
+      "print_option_pixels": 0
+    },
+    {
+      "page": 4,
+      "old_new_pixels": 0,
+      "old_new_pixels_over16": 0,
+      "old_new_max": 0,
+      "print_option_pixels": 0
+    },
+    {
+      "page": 5,
+      "old_new_pixels": 0,
+      "old_new_pixels_over16": 0,
+      "old_new_max": 0,
+      "print_option_pixels": 0
+    },
+    {
+      "page": 6,
+      "old_new_pixels": 0,
+      "old_new_pixels_over16": 0,
+      "old_new_max": 0,
+      "print_option_pixels": 0
+    },
+    {
+      "page": 7,
+      "old_new_pixels": 0,
+      "old_new_pixels_over16": 0,
+      "old_new_max": 0,
+      "print_option_pixels": 0
+    },
+    {
+      "page": 8,
+      "old_new_pixels": 0,
+      "old_new_pixels_over16": 0,
+      "old_new_max": 0,
+      "print_option_pixels": 0
+    },
+    {
+      "page": 9,
+      "old_new_pixels": 0,
+      "old_new_pixels_over16": 0,
+      "old_new_max": 0,
+      "print_option_pixels": 0
+    },
+    {
+      "page": 10,
+      "old_new_pixels": 0,
+      "old_new_pixels_over16": 0,
+      "old_new_max": 0,
+      "print_option_pixels": 0
+    },
+    {
+      "page": 11,
+      "old_new_pixels": 0,
+      "old_new_pixels_over16": 0,
+      "old_new_max": 0,
+      "print_option_pixels": 0
+    },
+    {
+      "page": 12,
+      "old_new_pixels": 0,
+      "old_new_pixels_over16": 0,
+      "old_new_max": 0,
+      "print_option_pixels": 0
+    }
+  ],
+  "extraction": {
+    "golden": {
+      "pdf": "/tmp/ooxmlsdk-column2-2be808a0-20261119/office.pdf",
+      "sha256": "2b33ad7ca4e6bdfeb7a2b136d6bcc1e759a27e27be54e9fa524bab5be8c8e964",
+      "pages": 12,
+      "puas": [
+        [
+          8,
+          "",
+          "Calibri"
+        ],
+        [
+          9,
+          "",
+          "Calibri"
+        ],
+        [
+          9,
+          "",
+          "Calibri"
+        ],
+        [
+          10,
+          "",
+          "Calibri"
+        ],
+        [
+          11,
+          "",
+          "Calibri"
+        ]
+      ],
+      "faces": [
+        [
+          "BCDEEE+SimSun",
+          "SimSun",
+          256
+        ],
+        [
+          "BCDFEE+TimesNewRomanPS-BoldMT",
+          "TimesNewRomanPS-BoldMT",
+          2048
+        ],
+        [
+          "BCDGEE+TimesNewRomanPSMT",
+          "TimesNewRomanPSMT",
+          2048
+        ],
+        [
+          "BCDHEE+SimSun",
+          "SimSun",
+          256
+        ],
+        [
+          "BCDIEE+TimesNewRomanPS-ItalicMT",
+          "TimesNewRomanPS-ItalicMT",
+          2048
+        ],
+        [
+          "BCDJEE+TimesNewRomanPSMT",
+          "TimesNewRomanPSMT",
+          2048
+        ],
+        [
+          "BCDKEE+Calibri",
+          "MS-Gothic",
+          256
+        ],
+        [
+          "BCDLEE+TimesNewRomanPS-BoldMT",
+          "TimesNewRomanPS-BoldMT",
+          2048
+        ]
+      ],
+      "rows": 1185,
+      "identical_text_rows": 1185,
+      "build": null
+    },
+    "candidate": {
+      "pdf": "/tmp/ooxmlsdk-column2-2be808a0-20261119/checked.pdf",
+      "sha256": "87c93c6aceee749b95c1bcfbb47c7987a94963d7ddc4513dc87ce17a6bbc37ef",
+      "pages": 12,
+      "puas": [
+        [
+          8,
+          "",
+          "Calibri"
+        ],
+        [
+          9,
+          "",
+          "Calibri"
+        ],
+        [
+          9,
+          "",
+          "Calibri"
+        ],
+        [
+          10,
+          "",
+          "Calibri"
+        ],
+        [
+          11,
+          "",
+          "Calibri"
+        ]
+      ],
+      "faces": [
+        [
+          "IVKEIQ+SimSun",
+          "SimSun",
+          256
+        ],
+        [
+          "FIBBSO+TimesNewRomanPSMT",
+          "TimesNewRomanPSMT",
+          2048
+        ],
+        [
+          "QBYBKV+SimSun",
+          "SimSun",
+          256
+        ],
+        [
+          "IAVKDB+TimesNewRomanPS-ItalicMT",
+          "TimesNewRomanPS-ItalicMT",
+          2048
+        ],
+        [
+          "WFHZDL+TimesNewRomanPS-BoldMT",
+          "TimesNewRomanPS-BoldMT",
+          2048
+        ],
+        [
+          "RNRBTQ+Calibri",
+          "Calibri",
+          2048
+        ]
+      ],
+      "rows": 1185,
+      "identical_text_rows": 1180,
+      "build": null
+    },
+    "print-on": {
+      "pdf": "/tmp/ooxmlsdk-column2-2be808a0-20261119/exact/jobs/00/output/case-000.pdf",
+      "sha256": "85cd75a71d76dfab280dd0d0c705b1d9709bc693b0b75a58c03a0da2b72e3a5c",
+      "pages": 12,
+      "puas": [
+        [
+          8,
+          "",
+          "Calibri"
+        ],
+        [
+          9,
+          "",
+          "Calibri"
+        ],
+        [
+          9,
+          "",
+          "Calibri"
+        ],
+        [
+          10,
+          "",
+          "Calibri"
+        ],
+        [
+          11,
+          "",
+          "Calibri"
+        ]
+      ],
+      "faces": [
+        [
+          "BCDEEE+SimSun",
+          "SimSun",
+          256
+        ],
+        [
+          "BCDFEE+TimesNewRomanPS-BoldMT",
+          "TimesNewRomanPS-BoldMT",
+          2048
+        ],
+        [
+          "BCDGEE+TimesNewRomanPSMT",
+          "TimesNewRomanPSMT",
+          2048
+        ],
+        [
+          "BCDHEE+SimSun",
+          "SimSun",
+          256
+        ],
+        [
+          "BCDIEE+TimesNewRomanPS-ItalicMT",
+          "TimesNewRomanPS-ItalicMT",
+          2048
+        ],
+        [
+          "BCDJEE+TimesNewRomanPSMT",
+          "TimesNewRomanPSMT",
+          2048
+        ],
+        [
+          "BCDKEE+Calibri",
+          "MS-Gothic",
+          256
+        ],
+        [
+          "BCDLEE+TimesNewRomanPS-BoldMT",
+          "TimesNewRomanPS-BoldMT",
+          2048
+        ]
+      ],
+      "rows": 1185,
+      "identical_text_rows": 1181,
+      "build": "16.0.20527"
+    },
+    "print-off": {
+      "pdf": "/tmp/ooxmlsdk-column2-2be808a0-20261119/exact/jobs/01/output/case-000.pdf",
+      "sha256": "d01de76f00b904ee79539ec4a8eb2b83642829676a4ab1de40b1f20dbf388670",
+      "pages": 12,
+      "puas": [
+        [
+          8,
+          "",
+          "Calibri"
+        ],
+        [
+          9,
+          "",
+          "Calibri"
+        ],
+        [
+          9,
+          "",
+          "Calibri"
+        ],
+        [
+          10,
+          "",
+          "Calibri"
+        ],
+        [
+          11,
+          "",
+          "Calibri"
+        ]
+      ],
+      "faces": [
+        [
+          "BCDEEE+SimSun",
+          "SimSun",
+          256
+        ],
+        [
+          "BCDFEE+TimesNewRomanPS-BoldMT",
+          "TimesNewRomanPS-BoldMT",
+          2048
+        ],
+        [
+          "BCDGEE+TimesNewRomanPSMT",
+          "TimesNewRomanPSMT",
+          2048
+        ],
+        [
+          "BCDHEE+SimSun",
+          "SimSun",
+          256
+        ],
+        [
+          "BCDIEE+TimesNewRomanPS-ItalicMT",
+          "TimesNewRomanPS-ItalicMT",
+          2048
+        ],
+        [
+          "BCDJEE+TimesNewRomanPSMT",
+          "TimesNewRomanPSMT",
+          2048
+        ],
+        [
+          "BCDKEE+Calibri",
+          "MS-Gothic",
+          256
+        ],
+        [
+          "BCDLEE+TimesNewRomanPS-BoldMT",
+          "TimesNewRomanPS-BoldMT",
+          2048
+        ]
+      ],
+      "rows": 1185,
+      "identical_text_rows": 1181,
+      "build": "16.0.20527"
+    }
+  },
+  "verification": [
+    {
+      "corpus": "Open-XML-SDK",
+      "file": "/tmp/ooxmlsdk-column2-2be808a0-20261119/replay/00/column2.docx",
+      "family": "word",
+      "configuration_id": "04e2ad6dcee3579d85fcfdba72584b3fae94f15ec90d2d92eebd8fcd8c99b0f4",
+      "reference_status": "converted",
+      "verdict": "PASS",
+      "layer": null,
+      "diagnostic_kind": null,
+      "page_index": null,
+      "line_index": null,
+      "elapsed_ms": 3960,
+      "message": ""
+    },
+    {
+      "corpus": "Open-XML-SDK",
+      "file": "/tmp/ooxmlsdk-column2-2be808a0-20261119/replay/01/column2.docx",
+      "family": "word",
+      "configuration_id": "8bc82aedef08d465185bfd0b9720a426b0761dfc8a42eafbb3363be6b385954b",
+      "reference_status": "converted",
+      "verdict": "PASS",
+      "layer": null,
+      "diagnostic_kind": null,
+      "page_index": null,
+      "line_index": null,
+      "elapsed_ms": 3568,
+      "message": ""
+    }
+  ]
+}

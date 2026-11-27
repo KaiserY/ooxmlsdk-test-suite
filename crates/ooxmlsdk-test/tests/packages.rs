@@ -1798,6 +1798,26 @@ fn duplicate_target_relationships_preserve_each_id_and_require_explicit_mutation
         })
     ));
 
+    let parent = PartRef::MainDocumentPart(main.clone());
+    let source = ooxmlsdk::parts::graph::RelationshipSource::Part(&parent);
+    let child = PartRef::WordprocessingCommentsPart(comments.clone());
+    assert_eq!(
+        source.get_id_of_part(&package, &child).unwrap(),
+        "rIdCommentsFirst"
+    );
+    assert_eq!(
+        source
+            .related_parts(&package, Some(child.part_type()), None)
+            .count(),
+        2
+    );
+    assert!(matches!(
+        source.change_id_of_part(&mut package, &child, "rIdReplacement"),
+        Err(SdkError::AmbiguousPartRelationship {
+            relationship_count: 2
+        })
+    ));
+
     assert!(main.delete_part(&mut package, comments.clone()).unwrap());
     assert!(main.get_part_by_id(&package, "rIdCommentsFirst").is_none());
     assert_eq!(

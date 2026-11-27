@@ -788,6 +788,9 @@ pub(crate) fn first_pdf_page_text_mismatch(
         ));
     }
 
+    let page_count = candidate.pages().len() as usize;
+    let mut candidate_pages = PopplerLayoutPages::new(candidate_pdf, page_count);
+    let mut golden_pages = PopplerLayoutPages::new(golden_pdf, page_count);
     for (page_index, (candidate_page, golden_page)) in candidate
         .pages()
         .iter()
@@ -805,8 +808,8 @@ pub(crate) fn first_pdf_page_text_mismatch(
             // codepoint. Confirm a content mismatch with Poppler before the
             // lightweight preflight is allowed to reject the document. This
             // fallback is cold: matching PDFium pages never start a process.
-            let candidate_fallback = normalize(&pdftotext_page(candidate_pdf, page_index)?);
-            let golden_fallback = normalize(&pdftotext_page(golden_pdf, page_index)?);
+            let candidate_fallback = normalize(&candidate_pages.page(page_index)?);
+            let golden_fallback = normalize(&golden_pages.page(page_index)?);
             if candidate_fallback == golden_fallback {
                 continue;
             }
@@ -2603,6 +2606,62 @@ fn operator_count(content: &str, operators: &[&str]) -> usize {
         .count()
 }
 
+/// Read nearby fallback pages in one Poppler invocation. The first request,
+/// sparse requests, and ambiguous page separators keep single-page extraction.
+pub(crate) struct PopplerLayoutPages<'a> {
+    pdf: &'a [u8],
+    page_count: usize,
+    previous: Option<usize>,
+    first_cached: usize,
+    pages: Vec<String>,
+}
+
+impl<'a> PopplerLayoutPages<'a> {
+    pub(crate) fn new(pdf: &'a [u8], page_count: usize) -> Self {
+        Self {
+            pdf,
+            page_count,
+            previous: None,
+            first_cached: 0,
+            pages: Vec::new(),
+        }
+    }
+
+    pub(crate) fn page(&mut self, index: usize) -> Result<String, String> {
+        let adjacent = self.previous.replace(index).and_then(|p| p.checked_add(1)) == Some(index);
+        if let Some(page) = index
+            .checked_sub(self.first_cached)
+            .and_then(|offset| self.pages.get(offset))
+        {
+            return Ok(page.clone());
+        }
+        // Bound speculative work when an authoritative mismatch stops the audit early.
+        let end = index.saturating_add(32).min(self.page_count);
+        if adjacent && end.saturating_sub(index) > 1 {
+            let first = (index + 1).to_string();
+            let last = end.to_string();
+            if let Ok(text) = raw_pdftotext(self.pdf, ["-f", &first, "-l", &last, "-layout"])
+                && let Some(pages) = poppler_layout_pages(&text, end - index)
+            {
+                self.first_cached = index;
+                self.pages = pages;
+                return Ok(self.pages[0].clone());
+            }
+        }
+        pdftotext_page(self.pdf, index)
+    }
+}
+
+fn poppler_layout_pages(text: &str, expected: usize) -> Option<Vec<String>> {
+    // Split before trimming whitespace: consecutive form feeds denote blank pages.
+    let pages: Vec<_> = text
+        .strip_suffix('\x0c')?
+        .split('\x0c')
+        .map(normalize_extracted_text)
+        .collect();
+    (pages.len() == expected).then_some(pages)
+}
+
 pub(crate) fn pdftotext_page(pdf: &[u8], page_index: usize) -> std::result::Result<String, String> {
     let page_number = page_index
         .checked_add(1)
@@ -2659,6 +2718,13 @@ fn run_pdftotext<'a>(
     pdf: &[u8],
     args: impl IntoIterator<Item = &'a str>,
 ) -> std::result::Result<String, String> {
+    raw_pdftotext(pdf, args).map(|output| normalize_extracted_text(&output))
+}
+
+fn raw_pdftotext<'a>(
+    pdf: &[u8],
+    args: impl IntoIterator<Item = &'a str>,
+) -> std::result::Result<String, String> {
     let path = temp_pdf_path();
     std::fs::write(&path, pdf).map_err(|error| error.to_string())?;
     let output = Command::new("pdftotext")
@@ -2675,9 +2741,7 @@ fn run_pdftotext<'a>(
             String::from_utf8_lossy(&output.stderr)
         ));
     }
-    Ok(normalize_extracted_text(&String::from_utf8_lossy(
-        &output.stdout,
-    )))
+    Ok(String::from_utf8_lossy(&output.stdout).into_owned())
 }
 
 fn temp_pdf_path() -> std::path::PathBuf {
@@ -2729,6 +2793,17 @@ impl PdfBytesExt for [u8] {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn poppler_layout_batches_preserve_blank_pages_and_reject_ambiguous_boundaries() {
+        let text = "\x0cA\tB  \n\x0c\x0c";
+        assert_eq!(
+            super::poppler_layout_pages(text, 3).unwrap(),
+            ["", "A B", ""]
+        );
+        assert!(super::poppler_layout_pages(text, 2).is_none());
+        assert!(super::poppler_layout_pages("missing separator", 1).is_none());
+    }
 
     #[test]
     fn reused_text_page_preserves_each_objects_text() {

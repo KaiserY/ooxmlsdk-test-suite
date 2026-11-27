@@ -12,7 +12,7 @@
 
 | Total files | Round-trip candidates | Open-only | Invalid | Known failures | Last run | Passed | Failed |
 | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| 682 | 612 | 6 | 64 | 0 | 2026-11-10 | 682 | 0 |
+| 682 | 612 | 6 | 64 | 0 | 2026-11-19 | 682 | 0 |
 
 The current scaffold generates one ignored test per supported Office package
 fixture.
@@ -26,10 +26,10 @@ cargo test -p ooxmlsdk-roundtrip-tests --test apache_poi_roundtrip -- --ignored
 Result:
 
 ```text
-test result: ok. 682 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.78s
+test result: ok. 682 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.32s
 ```
 
-Rechecked for ooxmlsdk 0.15.0 on 2026-11-10 with zip 9.2.2, release
+Rechecked for ooxmlsdk 0.15.0 on 2026-11-19 with zip 9.2.2, release
 optimization, and the default thread stack. The complete five-corpus run used
 `cargo test -p ooxmlsdk-roundtrip-tests --release --no-fail-fast -- --ignored`. Original-package comparison and second-save stability both pass.
 The comparator now retains significant Unicode whitespace, leading text before

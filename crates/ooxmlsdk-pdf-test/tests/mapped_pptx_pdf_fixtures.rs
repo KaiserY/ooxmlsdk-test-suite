@@ -88,6 +88,24 @@ fn page_text(summary: &PdfSummary, page_index: usize) -> String {
     text
 }
 
+#[test]
+fn pptx_page_range_uses_visible_slide_order_before_repeating_pages() {
+    let fixture = ooxmlsdk_pdf_test::workspace_root()
+        .join("corpus/Apache-POI/test-data/slideshow/2411-Performance_Up.pptx");
+    for (include_hidden_slides, title) in [(false, "Ganglia"), (true, "Solaris")] {
+        let mut options = ooxmlsdk_pdf::PdfOptions {
+            include_hidden_slides,
+            ..Default::default()
+        };
+        options.general.page_range = Some("13,12,13".into());
+        let summary = pdf_summary_for_fixture_with_options(&fixture, options).unwrap();
+        assert_eq!(summary.page_count, 3);
+        assert_page_contains_in_order(&summary, 0, &[title]);
+        assert_page_contains_in_order(&summary, 1, &["Monitoring Apache"]);
+        assert_eq!(page_text(&summary, 0), page_text(&summary, 2));
+    }
+}
+
 fn assert_page_contains_in_order(summary: &PdfSummary, page_index: usize, expected: &[&str]) {
     let text = page_text(summary, page_index);
     let normalized_text = normalize_space(&text);

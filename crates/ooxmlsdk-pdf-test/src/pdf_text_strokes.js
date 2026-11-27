@@ -31,5 +31,7 @@ for (var i = 0; i < doc.countPages(); ++i) {
             });
         }
     });
-    doc.loadPage(i).run(device, [1, 0, 0, 1, 0, 0]);
+    // mutool draw replays a display list for its XML trace. Direct page
+    // execution also visits stroke events culled from that list.
+    doc.loadPage(i).toDisplayList().run(device, [1, 0, 0, 1, 0, 0]);
 }

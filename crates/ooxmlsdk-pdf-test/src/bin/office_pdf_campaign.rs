@@ -4,9 +4,11 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::time::Duration;
 
-use ooxmlsdk_pdf_test::office_pdf_campaign::import_reference_recoveries;
+use ooxmlsdk_pdf_test::office_pdf_campaign::{
+    audit_one_with_candidate, import_reference_recoveries, render_batch_with_task,
+};
 use ooxmlsdk_pdf_test::{
-    CampaignAuditSelection, audit_campaign_selection, audit_one_with_artifacts, audit_worker_loop,
+    CampaignAuditSelection, audit_campaign_selection, audit_worker_loop,
     capture_campaign_environment, convert_campaign, generate_campaign_assignments,
     prepare_audit_one, read_audit_configuration_ids, read_plan, render_native_one_with_task,
     render_one_with_task, scan_campaign_font_references, scan_local_font_candidates,
@@ -218,8 +220,12 @@ fn run() -> Result<(), String> {
             let task = required_path(&arguments, "--task")?;
             let result = required_path(&arguments, "--result")?;
             let write_artifacts = optional_bool(&arguments, "--write-artifacts")?.unwrap_or(false);
-            reject_unknown_options(&arguments, &["--task", "--result", "--write-artifacts"])?;
-            audit_one_with_artifacts(&task, &result, write_artifacts)?;
+            let candidate = optional_path(&root, &arguments, "--candidate")?;
+            reject_unknown_options(
+                &arguments,
+                &["--task", "--result", "--write-artifacts", "--candidate"],
+            )?;
+            audit_one_with_candidate(&task, &result, write_artifacts, candidate.as_deref())?;
         }
         "render-one" => {
             let task = required_path(&arguments, "--task")?;
@@ -227,6 +233,12 @@ fn run() -> Result<(), String> {
             let output = required_path(&arguments, "--output")?;
             reject_unknown_options(&arguments, &["--task", "--input", "--output"])?;
             render_one_with_task(&task, &input, &output)?;
+        }
+        "render-batch" => {
+            let task = required_path(&arguments, "--task")?;
+            let jobs = required_path(&arguments, "--jobs-file")?;
+            reject_unknown_options(&arguments, &["--task", "--jobs-file"])?;
+            render_batch_with_task(&task, &jobs)?;
         }
         "render-native-one" => {
             let task = required_path(&arguments, "--task")?;
@@ -354,7 +366,7 @@ fn reject_unknown_options(arguments: &[String], known: &[&str]) -> Result<(), St
 }
 
 fn usage() -> String {
-    "usage:\n  office_pdf_campaign capture-environment [--pwsh PATH]\n  office_pdf_campaign generate-plan [--plan PATH]\n  office_pdf_campaign validate-plan [--plan PATH]\n  office_pdf_campaign font-scan [--plan PATH] [--output PATH]\n  office_pdf_campaign local-font-candidates [--references PATH] [--output PATH]\n  office_pdf_campaign convert [--plan PATH] [--selection pilot-300|full] [--configuration-ids PATH] [--pwsh PATH] [--jobs N] [--timeout-seconds N] [--max-attempts N]\n  office_pdf_campaign import-recoveries --requests PATH\n  office_pdf_campaign audit [--plan PATH] [--selection pilot-300|full] [--configuration-ids PATH] [--jobs N] [--timeout-seconds N]\n  office_pdf_campaign prepare-audit-one --configuration-id ID --task PATH [--plan PATH]\n  office_pdf_campaign audit-one --task PATH --result PATH [--write-artifacts true|false]\n  office_pdf_campaign render-one --task PATH --input PATH --output PATH\n  office_pdf_campaign audit-worker"
+    "usage:\n  office_pdf_campaign capture-environment [--pwsh PATH]\n  office_pdf_campaign generate-plan [--plan PATH]\n  office_pdf_campaign validate-plan [--plan PATH]\n  office_pdf_campaign font-scan [--plan PATH] [--output PATH]\n  office_pdf_campaign local-font-candidates [--references PATH] [--output PATH]\n  office_pdf_campaign convert [--plan PATH] [--selection pilot-300|full] [--configuration-ids PATH] [--pwsh PATH] [--jobs N] [--timeout-seconds N] [--max-attempts N]\n  office_pdf_campaign import-recoveries --requests PATH\n  office_pdf_campaign audit [--plan PATH] [--selection pilot-300|full] [--configuration-ids PATH] [--jobs N] [--timeout-seconds N]\n  office_pdf_campaign prepare-audit-one --configuration-id ID --task PATH [--plan PATH]\n  office_pdf_campaign audit-one --task PATH --result PATH [--write-artifacts true|false] [--candidate NEW.pdf]\n  office_pdf_campaign render-one --task PATH --input PATH --output PATH\n  office_pdf_campaign render-batch --task PATH --jobs-file PATH\n  office_pdf_campaign audit-worker"
         .to_string()
 }
 

@@ -101,10 +101,12 @@ function Assert-ProbeOptions {
         "quality",
         "tagged_pdf"
     )
-    if ($null -ne $Options.PSObject.Properties['update_fields_at_print']) {
-        $optionNames += 'update_fields_at_print'
-        Assert-Boolean $Options.update_fields_at_print 'options.update_fields_at_print'
-        if ($Family -ne 'Word') { throw 'update_fields_at_print applies only to Word.' }
+    foreach ($name in @('update_fields_at_print', 'print_hidden_text')) {
+        if ($null -ne $Options.PSObject.Properties[$name]) {
+            $optionNames += $name
+            Assert-Boolean $Options.$name "options.$name"
+            if ($Family -ne 'Word') { throw "$name applies only to Word." }
+        }
     }
     Assert-ExactProperties $Options $optionNames 'options'
     foreach ($name in @(
@@ -197,7 +199,17 @@ function Export-WithWord {
     $document = $null
     $wordOptions = $Application.Options
     $previousUpdateFields = [bool]$wordOptions.UpdateFieldsAtPrint
+    $previousHidden = [bool]$wordOptions.PrintHiddenText
+    $setHidden = $null -ne $Options.PSObject.Properties['print_hidden_text']
+    if ($setHidden) { $previousComments = [bool]$wordOptions.PrintComments }
     try {
+        if ($setHidden) {
+            Assert-Boolean $Options.print_hidden_text 'options.print_hidden_text'
+            $wordOptions.PrintHiddenText = $Options.print_hidden_text
+            if ([bool]$wordOptions.PrintHiddenText -ne $Options.print_hidden_text) {
+                throw 'Word did not apply print_hidden_text.'
+            }
+        }
         if ($null -ne $Options.PSObject.Properties['update_fields_at_print']) {
             Assert-Boolean $Options.update_fields_at_print 'options.update_fields_at_print'
             $wordOptions.UpdateFieldsAtPrint = $Options.update_fields_at_print
@@ -207,6 +219,7 @@ function Export-WithWord {
         }
         if ($null -ne $RenderEnvironment) {
             $RenderEnvironment['update_fields_at_print'] = [bool]$wordOptions.UpdateFieldsAtPrint
+            $RenderEnvironment['print_hidden_text'] = [bool]$wordOptions.PrintHiddenText
             $RenderEnvironment['user_name'] = [string]$Application.UserName
             $RenderEnvironment['user_initials'] = [string]$Application.UserInitials
         }
@@ -268,15 +281,44 @@ function Export-WithWord {
     finally {
         try {
             if ($null -ne $document) {
-                try { $document.Close(0) }
+                try {
+                    $document.Close(0)
+                }
+                catch {
+                    # Fixed-format export can disconnect the Document proxy while
+                    # Word still holds the staged input open. Recover only that file.
+                    if ($_.Exception.GetBaseException().HResult -ne -2147417848 -or
+                        $Application.Documents.Count -ne 1) { throw }
+                    $openDocument = $Application.Documents.Item(1)
+                    try {
+                        if ($openDocument.FullName -ne $InputPath) { throw }
+                        $openDocument.Close(0)
+                    }
+                    finally { Release-ComObject $openDocument }
+                }
                 finally { Release-ComObject $document }
             }
         }
         finally {
             try {
-                $wordOptions.UpdateFieldsAtPrint = $previousUpdateFields
-                if ([bool]$wordOptions.UpdateFieldsAtPrint -ne $previousUpdateFields) {
-                    throw 'Word print field update option was not restored.'
+                try {
+                    if ($setHidden) {
+                        # Switching hidden text off can also disable comment printing.
+                        $wordOptions.PrintHiddenText = $previousHidden
+                        if ([bool]$wordOptions.PrintComments -ne $previousComments) {
+                            $wordOptions.PrintComments = $previousComments
+                        }
+                        if ([bool]$wordOptions.PrintHiddenText -ne $previousHidden -or
+                            [bool]$wordOptions.PrintComments -ne $previousComments) {
+                            throw 'Word hidden text and comment print options were not restored.'
+                        }
+                    }
+                }
+                finally {
+                    $wordOptions.UpdateFieldsAtPrint = $previousUpdateFields
+                    if ([bool]$wordOptions.UpdateFieldsAtPrint -ne $previousUpdateFields) {
+                        throw 'Word print field update option was not restored.'
+                    }
                 }
             }
             finally { Release-ComObject $wordOptions }

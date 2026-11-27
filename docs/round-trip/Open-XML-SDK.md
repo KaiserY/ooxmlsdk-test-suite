@@ -12,7 +12,7 @@
 
 | Total files | Round-trip candidates | Open-only | Invalid | Known failures | Last run | Passed | Failed |
 | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| 886 | 880 | 3 | 3 | 0 | 2026-11-10 | 886 | 0 |
+| 886 | 880 | 3 | 3 | 0 | 2026-11-19 | 886 | 0 |
 
 The current scaffold generates one ignored test per supported Office package
 fixture. Encrypted and intentionally invalid fixtures are classified as
@@ -27,10 +27,10 @@ cargo test -p ooxmlsdk-roundtrip-tests --test open_xml_sdk_roundtrip -- --ignore
 Result:
 
 ```text
-test result: ok. 886 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.27s
+test result: ok. 886 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.88s
 ```
 
-Rechecked for ooxmlsdk 0.15.0 on 2026-11-10 with zip 9.2.2, release
+Rechecked for ooxmlsdk 0.15.0 on 2026-11-19 with zip 9.2.2, release
 optimization, and the default thread stack. The complete five-corpus run used
 `cargo test -p ooxmlsdk-roundtrip-tests --release --no-fail-fast -- --ignored`. Original-package comparison and second-save stability both pass.
 The comparator now retains significant Unicode whitespace, leading text before

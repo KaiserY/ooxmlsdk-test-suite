@@ -777,30 +777,37 @@ fn predefined_medium_table_style_bolds_enabled_edges_and_preserves_direct_format
                 ooxmlsdk_layout::pptx::layout_document(&package, &LayoutOptions::default())
                     .unwrap();
             let items = page_display_items(&document, 0);
-            let border_widths = items
-                .iter()
-                .filter_map(|item| match item {
-                    DisplayItem::Line(line) => Some(line.stroke.width.0),
-                    _ => None,
-                })
-                .collect::<Vec<_>>();
-            assert!(!border_widths.is_empty());
-            // Office's built-in XML and this fixture's native PDF use 1pt
-            // grid lines and 3pt separators on the selected edge rows.
-            assert!(
-                border_widths
-                    .iter()
-                    .all(|width| (*width - 1.0).abs() < 0.001 || (*width - 3.0).abs() < 0.001),
-                "{border_widths:?}"
-            );
+            let mut separators = Vec::new();
+            let mut thin_grid_lines = 0;
+            for item in &items {
+                if let DisplayItem::Line(line) = item {
+                    let width = line.stroke.width.0;
+                    if (width - 3.0).abs() < 0.001 {
+                        separators.push(line);
+                    } else {
+                        assert!((width - 1.0).abs() < 0.001, "unexpected grid width {width}");
+                        thin_grid_lines += 1;
+                    }
+                }
+            }
+            assert!(thin_grid_lines > 0);
+            // PowerPoint exports one full-width horizontal stroke for each
+            // selected row separator in all three accent variants.
             assert_eq!(
-                border_widths
-                    .iter()
-                    .filter(|width| (**width - 3.0).abs() < 0.001)
-                    .count(),
-                4 * (usize::from(first_row) + usize::from(last_row)),
-                "only first/last row separators use the thick pen"
+                separators.len(),
+                usize::from(first_row) + usize::from(last_row)
             );
+            for (enabled, y) in [(first_row, 117.4), (last_row, 164.2)] {
+                if enabled {
+                    let line = separators
+                        .iter()
+                        .find(|line| (line.start.y.0 - y).abs() < 0.5)
+                        .expect("native row separator");
+                    assert!((line.end.y.0 - y).abs() < 0.5);
+                    assert!((line.start.x.0 - 35.5).abs() < 0.6);
+                    assert!((line.end.x.0 - 684.5).abs() < 0.6);
+                }
+            }
             for (label, bold, edge) in expected {
                 let text = items
                     .iter()
@@ -1194,6 +1201,7 @@ fn hyperlink_bullets_keep_character_color_and_honor_explicit_overrides() {
         (true, false, false),
         (false, true, false),
         (false, false, true),
+        (true, false, true),
     ] {
         let mut package = PresentationDocument::new_from_file(&fixture).unwrap();
         let presentation = package.presentation_part().unwrap();
@@ -1277,7 +1285,9 @@ fn hyperlink_bullets_keep_character_color_and_honor_explicit_overrides() {
                 black
             }
         );
-        assert_eq!(text.color, if run_red { red } else { blue });
+        // PowerPoint keeps the authored red on the bullet and uses the
+        // theme hyperlink color for both click and hover text.
+        assert_eq!(text.color, blue);
         assert!(!bullet.style.underline);
         assert!(text.style.underline);
         assert!((bullet.style.font_size.0 - 24.0).abs() < 0.06);

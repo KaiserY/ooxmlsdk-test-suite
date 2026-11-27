@@ -7,6 +7,32 @@ use ooxmlsdk_layout_test::{
 };
 
 #[test]
+fn tdf118668_prints_the_tractor_report_on_the_third_page() {
+    use ooxmlsdk::parts::spreadsheet_document::SpreadsheetDocument;
+    use ooxmlsdk_layout::LayoutOptions;
+
+    let package = SpreadsheetDocument::new_from_file(ooxmlsdk_layout_test::corpus_file(
+        "sc/qa/unit/data/xlsx/tdf118668.xlsx",
+    ))
+    .unwrap();
+    // The configured Excel exporter realizes the Normal style through the
+    // Chinese minor-theme font. Its manual rows advance by 18.96 pt.
+    let document = ooxmlsdk_layout::xlsx::layout_document(
+        &package,
+        &LayoutOptions {
+            ui_language: Some("ja-JP".into()),
+            format_locale: Some("zh-CN".into()),
+            default_document_language: Some("zh-CN".into()),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(document.pages.len(), 3);
+    assert_page_contains(&document, 0, "ПУТЕВОЙ ЛИСТ ТРАКТОРА");
+    assert_page_contains(&document, 2, "Результат работы автомобиля за смену");
+}
+
+#[test]
 fn serial_zero_formula_dates_fit_the_original_excel_cells() {
     use ooxmlsdk::parts::spreadsheet_document::SpreadsheetDocument;
     use ooxmlsdk_layout::LayoutOptions;
@@ -2812,13 +2838,6 @@ const CASES: &[XlsxCase] = &[
         file: "sc/qa/unit/data/xlsx/tdf85617.xlsx",
         pages: 1,
         contains: [pt!(0, "Code name Quantity Price"), pt!(0, "Товар 1 1 4.5")],
-    ),
-    case!(
-        tdf118668,
-        source: "../core/sc/qa/unit/subsequent_filters_test5.cxx:testTdf118668",
-        file: "sc/qa/unit/data/xlsx/tdf118668.xlsx",
-        pages: 3,
-        contains: [pt!(0, "ПУТЕВОЙ ЛИСТ ТРАКТОРА"), pt!(1, "Результат работы автомобиля за смену")],
     ),
     case!(
         pivottable_outline_mode,

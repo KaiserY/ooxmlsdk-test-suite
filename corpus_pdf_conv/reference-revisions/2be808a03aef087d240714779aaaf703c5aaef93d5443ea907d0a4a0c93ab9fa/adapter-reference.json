@@ -1,0 +1,16 @@
+{
+  "environment_id": "e51d6edbaae30ec6bb4f72a6fb2bea54462c891a0a6e45a450e670d95e017c33",
+  "path": "reference-adapters/576e09aa8ea64928710960477676ad7911523b492612b3ed4688b9412965aa03",
+  "files": {
+    "ChartSnapshot.ps1": "42b16428039c7cfe8996333b4880a9bc1e19146e018bfd9fdd77bbc3978841e3",
+    "NativeChartSnapshot.cs": "14bc559f90c5f0bf490f1108ec218f4ddf68e50835eff56a5bfed8a57eba0a05",
+    "BibliographySnapshot.cs": "aafa9b9331e7f1fb944905908430ca05ae4eb80f9a8a84f894d61c1f7216e80f",
+    "office_pdf_environment.ps1": "16f0694a8b9c0c11223263f16c3158fa96d312eaf9affe6dc3d312671eb9dcc2",
+    "probe_office_pdf_campaign_environment.ps1": "7227cc9159e61a6b3e32cbb080f2c615cddd0ccbf7dd308c72e438ba2ee52895",
+    "DirectWritePlacementObserver.cs": "b7a1e3fde2cce6e6ca8be7f9bba6558f5028350c981e1e2284b7fdec4272efe9",
+    "PageBorderSnapshot.cs": "1689c7a25c13f02c08eda0fbaacf587c2b1c9221fecd105a753f9969d8c498ea",
+    "invoke_office_pdf_worker.ps1": "8d2642642ae2c08b91fcdce4b508e245c73ec1f4364c3139ef4a11d6bab9221d",
+    "probe_office_pdf_options.ps1": "a689ef22c239cc34507684639d75bdaf5612ed468ae11a6aa4e920a7f4d8a9f4"
+  },
+  "reproduction": "Use the shared byte-identical adapter and the archived controls, queue, options and environment. Copy the original source bytes to inputs/control-00.docx and control-01.docx."
+}

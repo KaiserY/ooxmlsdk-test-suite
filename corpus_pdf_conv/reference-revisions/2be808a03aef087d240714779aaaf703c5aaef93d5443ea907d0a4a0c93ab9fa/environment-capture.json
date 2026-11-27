@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "environment_id": "e51d6edbaae30ec6bb4f72a6fb2bea54462c891a0a6e45a450e670d95e017c33",
+  "observed_at_utc": "2026-11-19T09:18:41.0271465Z",
+  "environment": {
+    "schema_version": 1,
+    "campaign_id": "office-ooxml-pdf-options-v2",
+    "converter_version": 2,
+    "probe_script_sha256": "a689ef22c239cc34507684639d75bdaf5612ed468ae11a6aa4e920a7f4d8a9f4",
+    "controller_script_sha256": "8d2642642ae2c08b91fcdce4b508e245c73ec1f4364c3139ef4a11d6bab9221d",
+    "environment_helper_sha256": "16f0694a8b9c0c11223263f16c3158fa96d312eaf9affe6dc3d312671eb9dcc2",
+    "reference_engine": "Microsoft Office",
+    "windows": {
+      "product_name": "Windows 10 Pro",
+      "display_version": "25H2",
+      "full_build": "26200.9974"
+    },
+    "office": {
+      "ui_languages": [
+        "de-DE",
+        "en-US",
+        "es-MX",
+        "fr-CA",
+        "ja-JP",
+        "ko-KR",
+        "zh-CN",
+        "zh-TW"
+      ],
+      "applications": [
+        {
+          "name": "Word",
+          "ui_language": "de-DE",
+          "version": "16.0"
+        },
+        {
+          "name": "Excel",
+          "ui_language": "de-DE",
+          "version": "16.0"
+        },
+        {
+          "name": "PowerPoint",
+          "ui_language": "de-DE",
+          "version": "16.0"
+        }
+      ],
+      "platform": "x64",
+      "product_release_ids": "O365ProPlusRetail",
+      "version_to_report": "16.0.20527.20196"
+    },
+    "locale": {
+      "culture": "zh-CN",
+      "ui_culture": "de-DE",
+      "document_language": "zh-CN",
+      "iana_time_zone": "Asia/Shanghai",
+      "time_zone": "China Standard Time"
+    },
+    "default_paper": {
+      "name": "A4",
+      "width_hundredths_inch": 827,
+      "height_hundredths_inch": 1169,
+      "landscape": false
+    },
+    "fonts": {
+      "file_count": 932,
+      "fingerprint_kind": "name-size-mtime",
+      "sha256": "661dfbc1d8318252200cf5af9d95aecb739cd2ed0300437163de88308572c012"
+    },
+    "dependencies": [
+      "probe-script",
+      "environment-controller",
+      "office-build",
+      "windows-build",
+      "installed-font-files",
+      "locale-and-time-zone",
+      "default-paper",
+      "per-source-office-export-configuration"
+    ]
+  }
+}

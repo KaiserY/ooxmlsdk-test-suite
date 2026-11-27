@@ -640,18 +640,20 @@ fn spanish_waterfall_uses_office_axis_and_legend_resources() {
 fn empty_toc_messages_use_the_japanese_and_french_office_ui_resources() {
     // Existing configured Office PDFs: b9c7b075... (Japanese complex TOC),
     // 13fe0e8d... (French simple TOC). The stored results use different text.
-    for (file, language, expected, authored) in [
+    for (file, language, expected, authored, english_expected) in [
         (
             "sw/qa/core/docnode/data/redline-ends-before-toc.docx",
             "ja-JP",
             "目次項目が見つかりません。",
             "start",
+            "NO TABLE OF CONTENTS ENTRIES FOUND.",
         ),
         (
             "sw/qa/core/exportdata/ooxml/pass/sdt-before-table.docx",
             "fr-CA",
             "Aucune entrée de table des matières n'a été trouvée.",
             "Contents",
+            "No table of contents entries found.",
         ),
     ] {
         let localized = docx_layout_with_options(
@@ -677,7 +679,7 @@ fn empty_toc_messages_use_the_japanese_and_french_office_ui_resources() {
             },
         )
         .unwrap();
-        assert_page_run_text_occurrences(&english, 0, "NO TABLE OF CONTENTS ENTRIES FOUND.", 1);
+        assert_page_run_text_occurrences(&english, 0, english_expected, 1);
         assert_page_run_text_occurrences(&english, 0, expected, 0);
     }
 }
@@ -729,9 +731,11 @@ fn korean_style_ref_diagnostic_replaces_stale_english_heading_results() {
     // One complex and three simple STYLEREF fields. Current Korean Office
     // rejects the named English built-ins while retaining the style names in
     // the diagnostic; the original numbered paragraphs remain visible.
+    // The second diagnostic on each line wraps immediately after its prefix.
+    assert_page_run_text_occurrences(&document, 0, "오류!", 4);
     for heading in ["Heading 1", "Heading 2"] {
         let message =
-            format!("오류! 여기에 표시할 텍스트에 {heading} 을(를) 적용하려면 홈 탭을 사용하세요.");
+            format!("여기에 표시할 텍스트에 {heading} 을(를) 적용하려면 홈 탭을 사용하세요.");
         assert_page_run_text_occurrences(&document, 0, &message, 2);
     }
     assert_page_contains(&document, 0, "List items");
@@ -1051,28 +1055,21 @@ fn docx_pie_label_paragraphs_have_separate_baselines() {
 
     // The Office circle is 198.5pt across inside a 432x252pt chart frame.
     // Adding paragraph layout must retain the Word host's plot geometry.
+    let series_color = Color {
+        r: 0x44,
+        g: 0x72,
+        b: 0xc4,
+        a: 255,
+    };
     let pie = items
         .iter()
         .find_map(|item| match item {
-            DisplayItem::Path(path) if !path.points.is_empty() => Some(path),
+            DisplayItem::Path(path) if path.fill == Fill::Solid(series_color) => Some(path),
             _ => None,
         })
-        .expect("pie outline");
-    let left = pie
-        .points
-        .iter()
-        .map(|point| point.x.0)
-        .fold(f32::INFINITY, f32::min);
-    let right = pie
-        .points
-        .iter()
-        .map(|point| point.x.0)
-        .fold(f32::NEG_INFINITY, f32::max);
-    assert!(
-        (right - left - 198.5).abs() < 0.5,
-        "unexpected pie diameter: {}",
-        right - left
-    );
+        .expect("blue pie slice");
+    assert_close(pie.bounds.size.width.0, 198.5, 0.5, "pie width");
+    assert_close(pie.bounds.size.height.0, 198.5, 0.5, "pie height");
 }
 
 #[test]
@@ -1323,9 +1320,8 @@ fn docx_tdf108714_recovers_out_of_place_breaks_and_minimal_table() {
 // immutable Microsoft Office fixed-format output for testBarChart.docx.
 fn docx_clustered_column_chart_uses_semantic_axes_categories_and_legend() {
     let document = docx_layout("chart2/qa/extras/data/docx/testBarChart.docx").unwrap();
-    let texts = document.pages[0]
-        .items
-        .iter()
+    let texts = page_display_items(&document, 0)
+        .into_iter()
         .filter_map(|item| match item {
             DisplayItem::Text(text) => Some(text.text.as_ref()),
             _ => None,
@@ -1507,7 +1503,7 @@ fn docx_nested_runs_keeps_paragraph_relative_textbox_offset() {
         "page top margin",
     );
     assert_close(origin.x.0, 88.85, 0.05, "textbox horizontal origin");
-    assert_close(origin.y.0, 72.8, 0.05, "textbox vertical origin");
+    assert_close(origin.y.0, 84.02, 0.05, "Office textbox baseline");
 }
 
 #[test]
@@ -1817,13 +1813,16 @@ fn docx_tdf81100_keeps_explicit_no_repeat_header_flow_across_three_pages() {
 }
 
 #[test]
-// Source: ../core/sw/qa/extras/ooxmlexport/ooxmlexport26.cxx::testTdf58944RepeatingTableHeader
-fn docx_tdf58944_repeating_header_keeps_second_page_table_content() {
+// Office exports the repeated header and then the two data groups on separate pages.
+fn docx_tdf58944_repeating_header_keeps_each_data_group_on_its_office_page() {
     let document =
         docx_layout("sw/qa/extras/ooxmlexport/data/tdf58944-repeating-table-header.docx").unwrap();
-    assert_eq!(document.pages.len(), 2);
-    assert_page_contains(&document, 1, "Test1");
-    assert_page_contains(&document, 1, "Test2");
+    assert_eq!(document.pages.len(), 3);
+    assert_page_contains(&document, 0, "Test");
+    for (page, first, second) in [(1, 11, 0), (2, 0, 5)] {
+        assert_page_run_text_occurrences(&document, page, "Test1", first);
+        assert_page_run_text_occurrences(&document, page, "Test2", second);
+    }
 }
 
 #[test]
@@ -1855,8 +1854,8 @@ fn docx_content_control_rtl_retains_paragraph_direction_on_widget_text() {
         "widget text runs={widgets:?}"
     );
     assert!(
-        widgets[0].2 < widgets[1].2 && widgets[2].2 < widgets[3].2 && widgets[2].2 > widgets[1].2,
-        "LTR controls advance from the left while RTL controls occupy the right side in physical page order; widget text runs={widgets:?}"
+        widgets[0].2 < widgets[1].2 && widgets[2].2 > widgets[3].2 && widgets[3].2 > widgets[1].2,
+        "controls in logical order advance right on the LTR line and left on the RTL line; widget text runs={widgets:?}"
     );
 }
 

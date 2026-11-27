@@ -12,7 +12,7 @@
 
 | Total files | Round-trip candidates | Open-only | Invalid | Known failures | Last run | Passed | Failed |
 | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| 286 | 284 | 0 | 2 | 0 | 2026-11-10 | 286 | 0 |
+| 286 | 284 | 0 | 2 | 0 | 2026-11-19 | 286 | 0 |
 
 The imported corpus contains 287 OOXML package paths. The generated lane
 excludes the transient `~$LoadPivotTables.xlsx` lock file, leaving these 286
@@ -38,10 +38,10 @@ cargo test -p ooxmlsdk-roundtrip-tests --test closedxml_roundtrip -- --ignored
 ## Last Run
 
 ```text
-test result: ok. 286 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.66s
+test result: ok. 286 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.82s
 ```
 
-Rechecked for ooxmlsdk 0.15.0 on 2026-11-10 with zip 9.2.2, release
+Rechecked for ooxmlsdk 0.15.0 on 2026-11-19 with zip 9.2.2, release
 optimization, and the default thread stack. The complete five-corpus run used
 `cargo test -p ooxmlsdk-roundtrip-tests --release --no-fail-fast -- --ignored`. Original-package comparison and second-save stability both pass.
 The comparator now retains significant Unicode whitespace, leading text before
