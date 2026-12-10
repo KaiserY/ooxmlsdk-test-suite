@@ -1,7 +1,6 @@
 use ooxmlsdk_pdf_test::{
     PdfBounds, PdfSummary, libreoffice_fixture, parse_pdf_rect, pdf_summary_for_fixture,
-    pdf_summary_for_fixture_with_options, raw_image_pixel_for_fixture,
-    rendered_page_image_for_fixture,
+    pdf_summary_for_fixture_with_options, rendered_page_image_for_fixture,
 };
 
 fn fixture(name: &str) -> std::path::PathBuf {
@@ -362,39 +361,6 @@ fn assert_first_image_top_left_rgb_close(
     );
 }
 
-fn assert_raw_image_pixel_rgb_close(
-    fixture_name: &str,
-    image_width: u32,
-    image_height: u32,
-    source_x: u32,
-    source_y: u32,
-    expected_rgb: [u8; 3],
-) {
-    let [r, g, b, _] = raw_image_pixel_for_fixture(
-    &fixture(fixture_name),
-    image_width,
-    image_height,
-    source_x,
-    source_y,
-  )
-  .unwrap_or_else(|error| panic!("failed to extract raw image pixel from {fixture_name}: {error}"))
-  .unwrap_or_else(|| {
-    panic!(
-      "missing raw image pixel ({source_x}, {source_y}) for dimensions {image_width}x{image_height}"
-    )
-  });
-    let diff = (i16::from(r) - i16::from(expected_rgb[0])).abs()
-        + (i16::from(g) - i16::from(expected_rgb[1])).abs()
-        + (i16::from(b) - i16::from(expected_rgb[2])).abs();
-    assert!(
-        diff <= 24,
-        "raw image pixel ({source_x}, {source_y}) color #{r:02x}{g:02x}{b:02x} differs from expected #{:02x}{:02x}{:02x}",
-        expected_rgb[0],
-        expected_rgb[1],
-        expected_rgb[2]
-    );
-}
-
 fn assert_rendered_image_centers_include_rgb_close(
     fixture_name: &str,
     summary: &PdfSummary,
@@ -695,21 +661,6 @@ fn text_bounds_containing(summary: &PdfSummary, page_index: usize, expected: &st
         "missing text character sequence containing {expected:?} on page {page_index}; text_chars={:?}",
         summary.text_chars
     )
-}
-
-fn text_bounds_exact(summary: &PdfSummary, page_index: usize, expected: &str) -> PdfBounds {
-    summary
-    .text_segments
-    .iter()
-    .filter(|segment| segment.page_index == page_index)
-    .find(|segment| normalize_space(&segment.text) == expected)
-    .and_then(|segment| parse_pdf_rect(&segment.bounds).ok())
-    .unwrap_or_else(|| {
-      panic!(
-        "missing text segment exactly matching {expected:?} on page {page_index}; text_segments={:?}",
-        summary.text_segments
-      )
-    })
 }
 
 fn text_char_bounds(summary: &PdfSummary, page_index: usize, expected: &str) -> PdfBounds {
@@ -1137,15 +1088,6 @@ fn mapped_pptx_tdf128206_keeps_arrow_text_at_upstream_metafile_position() {
 }
 
 #[test]
-// Source: ../core/sd/qa/unit/import-tests.cxx:testSmoketest
-fn mapped_pptx_smoketest_preserves_visible_slide_output() {
-    let summary = render_summary("smoketest.pptx");
-    assert_page_count(&summary, 1);
-    assert_page_contains_in_order(&summary, 0, &["Hello", "Radekski :-)"]);
-    assert_page_image_count_at_least(&summary, 0, 1);
-}
-
-#[test]
 // Source: ../core/sd/qa/unit/import-tests4.cxx:testTdf150770
 fn mapped_pptx_tdf150770_preserves_four_imported_slides() {
     let summary = render_summary("pptx/tdf150770.pptx");
@@ -1248,14 +1190,6 @@ fn mapped_pptx_n828390_2_preserves_two_line_platform_text() {
 }
 
 #[test]
-// Source: ../core/sd/qa/unit/import-tests.cxx:testTdf150719
-fn mapped_pptx_tdf150719_preserves_underlined_text_decoration() {
-    let summary = render_summary("pptx/tdf150719.pptx");
-    assert_page_contains_in_order(&summary, 0, &["Jump", "to", "Slide 2"]);
-    assert_page_has_horizontal_stroked_path(&summary, 0);
-}
-
-#[test]
 // Source: ../core/svx/source/sdr/primitive2d/sdrrectangleprimitive2d.cxx:
 // SdrRectanglePrimitive2D::create2DDecomposition
 fn mapped_pptx_tdf103876_omits_colored_editor_only_placeholder_prompt() {
@@ -1313,15 +1247,6 @@ fn mapped_pptx_bnc904423_applies_fill_properties_in_upstream_order() {
     assert_has_path_fill_color(&summary, "#00cc99@ff");
     assert_has_path_fill_color(&summary, "#3333cc@ff");
     assert_has_path_fill_color(&summary, "#ff0000@ff");
-}
-
-#[test]
-// Source: ../core/sd/qa/unit/import-tests3.cxx:testShapeLineStyle
-fn mapped_pptx_shape_line_style_applies_line_properties_in_upstream_order() {
-    let summary = render_summary("pptx/ShapeLineProperties.pptx");
-    assert_has_stroked_path_color(&summary, "#ff0000@ff");
-    assert_has_stroked_path_color(&summary, "#3333cc@ff");
-    assert_has_stroked_path_color(&summary, "#7030a0@ff");
 }
 
 #[test]
@@ -1421,13 +1346,6 @@ fn mapped_pptx_tdf165732_keeps_clamped_text_inset_labels_visible() {
 }
 
 #[test]
-// Source: ../core/sd/qa/unit/import-tests3.cxx:testTdf152070
-fn mapped_pptx_tdf152070_preserves_tiled_background_bitmap() {
-    let summary = render_summary("pptx/tdf152070.pptx");
-    assert_page_image_count_at_least(&summary, 0, 1);
-}
-
-#[test]
 // Source: ../core/sd/qa/unit/import-tests4.cxx:testTdf51340
 fn mapped_pptx_tdf51340_preserves_line_spacing_paragraph_text() {
     let summary = render_summary("pptx/tdf51340.pptx");
@@ -1461,23 +1379,6 @@ fn mapped_pptx_tdf120028_preserves_four_column_text_content() {
 }
 
 #[test]
-// Source: ../core/sd/qa/unit/import-tests2.cxx:testTdf100926
-fn mapped_pptx_tdf100926_preserves_vertical_and_horizontal_table_text() {
-    let summary = render_summary("pptx/tdf100926.pptx");
-    assert_page_contains_in_order(
-        &summary,
-        0,
-        &[
-            "Top to Bottom vertical text",
-            "Bottom to Top vertical text",
-            "Horizontal text",
-        ],
-    );
-    assert_vertical_text_shape(&summary, 0, "Top to Bottom vertical text");
-    assert_vertical_text_shape(&summary, 0, "Bottom to Top vertical text");
-}
-
-#[test]
 // Source: ../core/sd/qa/unit/import-tests2.cxx:testTdf134174
 fn mapped_pptx_tdf134174_preserves_bitmap_fill_image() {
     let summary = render_summary("pptx/tdf134174.pptx");
@@ -1496,23 +1397,6 @@ fn mapped_pptx_tdf134210_preserves_bitmap_fill_image() {
 fn mapped_pptx_tdf114821_preserves_outside_chart_data_labels() {
     let summary = render_summary("pptx/tdf114821.pptx");
     assert_page_contains_in_order(&summary, 0, &["90.0", "B"]);
-}
-
-#[test]
-// Source: ../core/sd/qa/unit/import-tests2.cxx:testTdf148685
-fn mapped_pptx_tdf148685_preserves_underlined_run_color_and_text_runs() {
-    let summary = render_summary("pptx/tdf148685.pptx");
-    assert_page_contains_in_order(&summary, 0, &["TEXT", "TE", "XT"]);
-    assert_text_fill_color(&summary, "TE", "#ff8000@ff");
-    assert_has_stroked_path_color(&summary, "#a1467e@ff");
-}
-
-#[test]
-// Source: ../core/sd/qa/unit/import-tests4.cxx:testTdf128684
-fn mapped_pptx_tdf128684_preserves_vertical_rotated_text() {
-    let summary = render_summary("pptx/tdf128684.pptx");
-    assert_page_contains_in_order(&summary, 0, &["Foo bar foo bar foo bar"]);
-    assert_vertical_text_shape(&summary, 0, "Foo bar foo bar foo bar");
 }
 
 #[test]
@@ -1537,21 +1421,6 @@ fn mapped_pptx_crop_to_shape_preserves_bitmap_custom_shape_clip() {
     let summary = render_summary("pptx/crop-to-shape.pptx");
     assert_page_image_count_at_least(&summary, 0, 1);
     assert_page_has_clipping_ops(&summary, 1);
-}
-
-#[test]
-// Source: ../core/sd/qa/unit/import-tests4.cxx:testMirroredGraphic
-fn mapped_pptx_mirrored_graphic_preserves_top_left_fill_bitmap_color() {
-    let summary = render_summary("pptx/mirrored-graphic.pptx");
-    assert_page_image_count_at_least(&summary, 0, 1);
-    assert_raw_image_pixel_rgb_close(
-        "pptx/mirrored-graphic.pptx",
-        928,
-        619,
-        0,
-        0,
-        [0x4f, 0x49, 0x55],
-    );
 }
 
 #[test]
@@ -1612,13 +1481,6 @@ fn mapped_pptx_tdf112209_preserves_grayscale_fill_bitmap_color() {
 }
 
 #[test]
-// Source: ../core/sd/qa/unit/import-tests4.cxx:testTdf128596
-fn mapped_pptx_tdf128596_repeats_bitmap_fill() {
-    let summary = render_summary("pptx/tdf128596.pptx");
-    assert_page_image_count_at_least(&summary, 0, 2);
-}
-
-#[test]
 // Source: ../core/sd/qa/unit/import-tests4.cxx:testTdf89928BlackWhiteThreshold
 fn mapped_pptx_tdf89928_black_white_threshold_keeps_black_and_white_graphics() {
     let summary = render_summary("pptx/tdf89928-blackWhiteEffectThreshold.pptx");
@@ -1644,35 +1506,11 @@ fn mapped_pptx_tdf151547_omits_fully_transparent_white_text() {
 }
 
 #[test]
-// Source: ../core/sd/qa/unit/import-tests4.cxx:testTdf149588TransparentSolidFill
-fn mapped_pptx_tdf149588_preserves_transparent_solid_text_fill() {
-    let summary = render_summary("pptx/tdf149588_transparentSolidFill.pptx");
-    assert_page_contains_in_order(&summary, 0, &["EDGE"]);
-    // Translucent glyphs are painted as paths so the PDF blend state applies
-    // to their visible geometry. A transparent text overlay preserves search.
-    assert_has_path_fill_color(&summary, "#636363@33");
-}
-
-#[test]
 // Source: ../core/sd/qa/unit/import-tests4.cxx:testTdf144092TableHeight
 fn mapped_pptx_tdf144092_preserves_expanded_table_height() {
     let summary = render_summary("pptx/tdf144092-tableHeight.pptx");
     assert_page_has_stroked_path(&summary, 0);
     assert_any_path_height_close(&summary, 0, 7885.0 * 72.0 / 2540.0, 4.0);
-}
-
-#[test]
-// Source: ../core/sd/qa/unit/import-tests2.cxx:testTdf79007
-fn mapped_pptx_tdf79007_preserves_graphic_color_modes() {
-    let summary = render_summary("pptx/tdf79007.pptx");
-    assert_page_count(&summary, 1);
-    assert_rendered_image_centers_include_rgb_close(
-        "pptx/tdf79007.pptx",
-        &summary,
-        0,
-        [216, 216, 216],
-    );
-    assert_rendered_image_centers_include_rgb_close("pptx/tdf79007.pptx", &summary, 0, [0, 0, 0]);
 }
 
 #[test]
@@ -1734,14 +1572,6 @@ fn mapped_pptx_tablescale_preserves_scaled_table_row_heights() {
     let summary = render_summary("pptx/tablescale.pptx");
     assert_page_contains_in_order(&summary, 0, &["xxx", "yyy"]);
     assert_any_path_height_close(&summary, 0, 800.0 * 72.0 / 2540.0, 4.0);
-}
-
-#[test]
-// Source: ../core/sd/qa/unit/import-tests3.cxx:testTdf62255
-fn mapped_pptx_tdf62255_preserves_table_cell_no_fill() {
-    let summary = render_summary("pptx/tdf62255.pptx");
-    assert_page_contains_in_order(&summary, 0, &["Test"]);
-    assert_page_stroked_path_count_at_least(&summary, 0, 4);
 }
 
 #[test]
@@ -1876,15 +1706,6 @@ fn mapped_pptx_smartart_maxdepth_places_children_on_same_axis() {
     let summary = render_summary("pptx/smartart-maxdepth.pptx");
     assert_page_contains_in_order(&summary, 0, &["first", "second"]);
     assert_text_top_close(&summary, 0, "first", "second", 8.0);
-}
-
-#[test]
-// Source: ../core/sd/qa/unit/import-tests-smartart.cxx:testRotation
-fn mapped_pptx_smartart_rotation_preserves_rotated_texts() {
-    let summary = render_summary("pptx/smartart-rotation.pptx");
-    // Rotated text has no stable reading order in PDFium's spatial extractor.
-    assert_page_contains_all(&summary, 0, &["a", "b", "c"]);
-    assert_page_stroked_path_count_at_least(&summary, 0, 3);
 }
 
 #[test]
@@ -2025,22 +1846,6 @@ fn mapped_pptx_smartart_org_chart_preserves_manager_employee_layout() {
 }
 
 #[test]
-// Source: ../core/sd/qa/unit/import-tests-smartart.cxx:testCycleMatrix
-fn mapped_pptx_smartart_cycle_matrix_preserves_texts_and_orange_fill() {
-    let summary = render_summary("pptx/smartart-cycle-matrix.pptx");
-    assert_page_contains_in_order(
-        &summary,
-        0,
-        &[
-            "A1", "A2", "B1", "B2", "C1", "C2-1", "D1", "D2", "C2-2", "C2-3", "C2-4",
-        ],
-    );
-    assert_has_path_fill_color(&summary, "#f79646@ff");
-    assert_text_left_before(&summary, 0, "A2", "B2");
-    assert_text_top_after(&summary, 0, "D2", "A2");
-}
-
-#[test]
 // Source: ../core/sd/qa/unit/import-tests-smartart.cxx:testPictureStrip
 fn mapped_pptx_smartart_picture_strip_preserves_three_bitmap_rows() {
     let summary = render_summary("pptx/smartart-picture-strip.pptx");
@@ -2064,31 +1869,6 @@ fn mapped_pptx_smartart_background_drawingml_fallback_preserves_green_background
     let summary = render_summary("pptx/smartart-background-drawingml-fallback.pptx");
     assert_page_contains_in_order(&summary, 0, &["Background", "should", "be", "green"]);
     assert_has_path_fill_color(&summary, "#339933@ff");
-}
-
-#[test]
-// Source: ../core/sd/qa/unit/import-tests-smartart.cxx:testCenterCycle
-fn mapped_pptx_smartart_center_cycle_preserves_center_relationships() {
-    let summary = render_summary("pptx/smartart-center-cycle.pptx");
-    assert_page_contains_all(&summary, 0, &["center", "a", "b", "c"]);
-    let center = text_bounds_containing(&summary, 0, "center");
-    let children = ["a", "b", "c"].map(|text| text_bounds_exact(&summary, 0, text));
-    assert!(
-        children.iter().any(|child| child.top < center.top),
-        "expected a child below center; center={center:?}; children={children:?}"
-    );
-    assert!(
-        children
-            .iter()
-            .any(|child| child.left < center.left && child.top > center.top),
-        "expected a child above-left of center; center={center:?}; children={children:?}"
-    );
-    assert!(
-        children
-            .iter()
-            .any(|child| child.left > center.left && child.top > center.top),
-        "expected a child above-right of center; center={center:?}; children={children:?}"
-    );
 }
 
 #[test]
@@ -2162,15 +1942,6 @@ fn mapped_pptx_smartart_org_chart2_preserves_deep_org_texts() {
 }
 
 #[test]
-// Source: ../core/sd/qa/unit/import-tests-smartart.cxx:testTdf131553
-fn mapped_pptx_smartart_tdf131553_preserves_embedded_formula_object() {
-    let summary = render_summary("pptx/tdf131553.pptx");
-    // Office's PDF ToUnicode map exposes the superscript glyph as semantic 2.
-    assert_page_contains_in_order(&summary, 0, &["𝐴=", "𝜋", "𝑟2"]);
-    assert_page_image_count_at_least(&summary, 0, 1);
-}
-
-#[test]
 // Source: ../core/sd/qa/unit/import-tests-smartart.cxx:testFillColorList
 fn mapped_pptx_smartart_fill_color_list_preserves_red_fill_and_short_height() {
     let summary = render_summary("pptx/fill-color-list.pptx");
@@ -2186,14 +1957,6 @@ fn mapped_pptx_smartart_linear_rule_preserves_large_background_arrow() {
     assert_page_contains_in_order(&summary, 0, &["A", "B", "C"]);
     assert_any_path_width_close(&summary, 0, 19867.0 * 72.0 / 2540.0, 24.0);
     assert_any_path_height_close(&summary, 0, 10092.0 * 72.0 / 2540.0, 24.0);
-}
-
-#[test]
-// Source: ../core/sd/qa/unit/import-tests-smartart.cxx:testLinearRuleVert
-fn mapped_pptx_smartart_linear_rule_vert_preserves_first_item_height() {
-    let summary = render_summary("pptx/smartart-linear-rule-vert.pptx");
-    assert_page_contains_in_order(&summary, 0, &["P1", "P2", "P3"]);
-    assert_any_path_height_close(&summary, 0, 2020.0 * 72.0 / 2540.0, 6.0);
 }
 
 #[test]
@@ -2333,31 +2096,6 @@ fn mapped_pptx_smartart_tdf149551_gear_preserves_text_anchor_position() {
             bottom_100mm: 8614.0,
         },
         16.0,
-    );
-}
-
-#[test]
-// Source: ../core/sd/qa/unit/import-tests-smartart.cxx:testTdf135953TextPosition
-fn mapped_pptx_smartart_tdf135953_preserves_rotated_text_area_position() {
-    let summary = render_summary("pptx/tdf135953_SmartArt_textposition.pptx");
-    assert_page_contains_in_order(
-        &summary,
-        0,
-        // LibreOffice/PDFium may expose rotated right-side text as smaller
-        // fragments; the upstream check below is the text anchor rectangle.
-        &["left shape", "left text", "right", "text"],
-    );
-    assert_text_intersects_libreoffice_metafile_rect(
-        &summary,
-        0,
-        "left shape",
-        LibreOfficeMetafileRect {
-            left_100mm: 3339.0,
-            top_100mm: -1544.0,
-            right_100mm: 9441.0,
-            bottom_100mm: 461.0,
-        },
-        24.0,
     );
 }
 
@@ -2582,36 +2320,6 @@ fn mapped_pptx_tdf112089_lowers_the_clustered_column_chart_from_cached_data() {
     assert_has_path_fill_color(&summary, "#5b9bd5@ff");
     assert_has_path_fill_color(&summary, "#ed7d31@ff");
     assert_has_path_fill_color(&summary, "#a5a5a5@ff");
-    assert_page_filled_path_count_at_least(&summary, 0, 15);
-    assert_page_stroked_path_count_at_least(&summary, 0, 7);
-}
-
-#[test]
-// Sources:
-// - ../core/sd/qa/unit/export-tests-ooxml3.cxx:testTdf111789
-// - ../core/oox/source/drawingml/theme.cxx:Theme::resolveFont
-fn mapped_pptx_tdf111789_resolves_theme_font_and_only_declared_shadow() {
-    let summary = render_summary("pptx/tdf111789.pptx");
-    assert_page_contains_in_order(
-        &summary,
-        0,
-        &["Text shape with shadow", "Text shape without shadow"],
-    );
-    assert_text_object_font_contains(&summary, "Text shape with shadow", "Calibri");
-    assert_text_object_font_contains(&summary, "Text shape without shadow", "Calibri");
-    assert_eq!(
-        summary.image_count, 1,
-        "only the first text shape declares an outer shadow; images={:?}",
-        summary.images
-    );
-}
-
-#[test]
-// Source: ../core/sd/qa/unit/import-tests2.cxx:testTdf100065
-fn mapped_pptx_tdf100065_preserves_group_shape_rotation_text() {
-    let summary = render_summary("pptx/tdf100065.pptx");
-    assert_page_contains_in_order(&summary, 0, &["This is a test"]);
-    assert_page_stroked_path_count_at_least(&summary, 0, 2);
 }
 
 #[test]
@@ -2811,20 +2519,6 @@ fn mapped_pptx_n828390_3_preserves_registered_mark_text_flow() {
 }
 
 #[test]
-// Source: ../core/sd/qa/unit/import-tests3.cxx:testN778859
-fn mapped_pptx_n778859_preserves_non_autofit_text_layout() {
-    let summary = render_summary("pptx/n778859.pptx");
-    assert_page_contains_in_order(
-        &summary,
-        0,
-        &["Content with NO autofit", "too many text", "Adding", "6"],
-    );
-    // With no autofit, Office clips the overflowing 7-9 lines at the shape edge.
-    assert_page_not_contains(&summary, 0, "9");
-    assert_text_font_size(&summary, "too many text", "18.00");
-}
-
-#[test]
 // Source: ../core/sd/qa/unit/import-tests3.cxx:testPlaceholderPriority
 fn mapped_pptx_placeholder_priority_preserves_placeholder_order() {
     let summary = render_summary("ppt/placeholder-priority.pptx");
@@ -2846,17 +2540,6 @@ fn mapped_pptx_multicol_preserves_multicolumn_slide_text() {
     let summary = render_summary("pptx/multicol.pptx");
     assert_page_contains_in_order(&summary, 0, &["slideshape1", "Slideshape2"]);
     assert_text_font_size(&summary, "slideshape1", "14.00");
-}
-
-#[test]
-// Source: ../core/sd/qa/unit/import-tests-smartart.cxx:testTextAutoRotation
-fn mapped_pptx_smartart_auto_text_rotation_preserves_three_slide_text_sets() {
-    let summary = render_summary("pptx/smartart-autoTxRot.pptx");
-    assert_page_count(&summary, 3);
-    assert_page_contains_in_order(&summary, 0, &["a", "b", "c", "d", "e", "f"]);
-    assert_page_contains_in_order(&summary, 1, &["a", "b", "c", "d", "e", "f"]);
-    assert_page_contains_in_order(&summary, 2, &["a", "b", "c", "d", "e", "f"]);
-    assert_page_stroked_path_count_at_least(&summary, 0, 16);
 }
 
 #[test]

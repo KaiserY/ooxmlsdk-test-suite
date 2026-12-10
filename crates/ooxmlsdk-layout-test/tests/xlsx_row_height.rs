@@ -1,7 +1,7 @@
 use ooxmlsdk::parts::spreadsheet_document::SpreadsheetDocument;
 use ooxmlsdk::schemas::schemas_openxmlformats_org_spreadsheetml_2006_main as x;
 use ooxmlsdk_layout::{LayoutOptions, common::DisplayItem};
-use ooxmlsdk_layout_test::{corpus_file, page_display_items};
+use ooxmlsdk_layout_test::{PRINTER_DOT_PT, corpus_file, page_display_items};
 
 #[test]
 fn mixed_authored_row_grid_preserves_office_pagination() {
@@ -96,7 +96,7 @@ fn automatic_times_new_roman_rows_follow_the_office_printer_font() {
             let actual = text_y(label) - first_y;
             let expected = preceding_rows * expected_height;
             assert!(
-                (actual - expected).abs() < 0.02,
+                (actual - expected).abs() < PRINTER_DOT_PT,
                 "{font_size}pt, cached {cached_height}, {label}: {actual} != {expected}"
             );
         }

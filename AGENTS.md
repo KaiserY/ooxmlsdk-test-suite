@@ -105,6 +105,13 @@ normal build or test paths read `../ooxmlsdk/data`; use the ignored
 If this workspace intentionally differs from the upstream `doc_samples`
 comparison, document the difference in `docs/round-trip/`.
 
+## Fixed Output
+
+Office PDFs and their recorded export settings are the reference for fixed
+output. Keep focused tests for SDK APIs and layout rules with an independent
+contract. Use the configured Office audit for document fidelity already
+covered there.
+
 ## Clippy
 
 - Run Clippy before finalizing Rust changes:

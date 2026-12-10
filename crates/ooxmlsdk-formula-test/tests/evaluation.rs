@@ -1992,7 +1992,7 @@ fn evaluates_apache_poi_formula_bug_regression_cases() {
     assert_text(&lookup, "LOOKUP(\"X\",A1:A2,C1:C2)", "Z");
 
     let duration = evaluation_book(&[("B1", number_value(0.0104166666666666))]);
-    assert_text(&duration, r#"TEXT(B1,"h""""h"""" m""""m""""")"#, "0h 15m");
+    assert_text(&duration, r#"TEXT(B1,"h""h"" m""m""")"#, "0h 15m");
 
     let sumproduct_example1 = evaluation_book(&[
         ("C2", number_value(3.25)),

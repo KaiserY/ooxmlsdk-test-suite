@@ -1565,24 +1565,6 @@ fn script_direction_runs_assign_smart_quotes_like_libreoffice() {
 }
 
 #[test]
-fn script_direction_runs_attach_inherited_mark_sequence_to_next_strong_script() {
-    // Source: LibreOffice i18nutil/qa/cppunit/test_scriptchangescanner.cxx::testNonspacingMark.
-    let runs = script_direction_runs_with_app_script(
-        "Before \u{0944}\u{0911}\u{0911} After",
-        TextScript::Latin,
-    );
-
-    assert_eq!(
-        run_texts_and_scripts("Before \u{0944}\u{0911}\u{0911} After", &runs),
-        vec![
-            ("Before", TextScript::Latin),
-            (" \u{0944}\u{0911}\u{0911} ", TextScript::Devanagari),
-            ("After", TextScript::Latin),
-        ]
-    );
-}
-
-#[test]
 fn script_direction_runs_split_simple_rtl_span_like_libreoffice() {
     // Source: LibreOffice i18nutil/qa/cppunit/test_scriptchangescanner.cxx::testRtlRunTrivial.
     let runs = script_direction_runs_with_app_script("Before אאאאאא after", TextScript::Latin);

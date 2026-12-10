@@ -6,6 +6,6 @@ rust-version.workspace = true
 publish.workspace = true
 license.workspace = true
 
-[dependencies]
+[dev-dependencies]
 ooxmlsdk-fonts = { workspace = true }
 ooxmlsdk-layout = { workspace = true }

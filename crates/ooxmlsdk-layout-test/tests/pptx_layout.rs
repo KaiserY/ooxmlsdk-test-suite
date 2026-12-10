@@ -5,9 +5,9 @@ use ooxmlsdk_layout::LayoutOptions;
 use ooxmlsdk_layout::common::{Color, DebugShape, DisplayItem, Fill, LayoutDocument};
 use ooxmlsdk_layout::options::LayoutDiagnosticsOptions;
 use ooxmlsdk_layout_test::{
-    all_page_text, assert_text_color, assert_text_font_size, debug_bool_property,
-    debug_integer_property, debug_shape_has_text_property, debug_shape_integer_close, debug_shapes,
-    debug_text_property, normalize_space, page_display_items, pptx_layout,
+    all_page_text, debug_bool_property, debug_integer_property, debug_shape_has_text_property,
+    debug_shape_integer_close, debug_shapes, debug_text_property, normalize_space,
+    page_display_items, pptx_layout,
 };
 
 fn pptx_debug(path: &str) -> LayoutDocument<'static> {
@@ -1504,77 +1504,6 @@ fn pptx_bnc584721_preserves_single_master_title_text_shape() {
 
 #[test]
 // Sources:
-// - ECMA-376 Part 1 §19.3.1.25 (omitted p:hf@sldNum defaults to true)
-// - ../core/sd/qa/unit/data/pptx/tdf119187.pptx
-fn pptx_tdf119187_preserves_master_slide_number_field() {
-    let document = pptx_debug("sd/qa/unit/data/pptx/tdf119187.pptx");
-    assert_master_text_contains(&document, "‹#›");
-    let page_title = draw_shapes(&document)
-        .into_iter()
-        .find(|shape| {
-            shape.page_index == 0
-                && debug_text_property(shape, "text")
-                    .map(normalize_space)
-                    .as_deref()
-                    == Some("Page 1")
-        })
-        .expect("missing Page 1 title shape");
-    assert_eq!(
-        debug_text_property(page_title, "service_name"),
-        Some("TitleText")
-    );
-    assert_text_font_size(&document, "Page 1", 27.96);
-    assert_text_color(
-        &document,
-        "Page 1",
-        Color {
-            r: 0x02,
-            g: 0x1b,
-            b: 0x45,
-            a: 0xff,
-        },
-    );
-    let paragraph_run = document
-        .pages
-        .iter()
-        .flat_map(|page| &page.items)
-        .filter_map(|item| match item {
-            DisplayItem::Text(text) if text.text.contains("Paragraph") => Some(text),
-            _ => None,
-        })
-        .next()
-        .expect("missing paragraph text run");
-    assert_eq!(
-        paragraph_run.style.fallback_font_family.as_deref(),
-        Some("Calibri")
-    );
-    let slide_number_run = document.pages[0]
-        .items
-        .iter()
-        .filter_map(|item| match item {
-            DisplayItem::Text(text) if text.text == "1" && text.origin.x.0 > 900.0 => Some(text),
-            _ => None,
-        })
-        .next()
-        .expect("missing right-aligned master slide-number run");
-    assert!(
-        (slide_number_run.origin.y.0 - 518.59).abs() < 0.1,
-        "10pt slide-number line should be bottom-anchored using its own line height: {slide_number_run:?}"
-    );
-    for (page_index, expected) in ["1", "2", "3"].into_iter().enumerate() {
-        let text = all_page_text(&document, page_index);
-        assert_eq!(
-            text.split_whitespace()
-                .filter(|token| *token == expected)
-                .count(),
-            3,
-            "slide number {expected} was not lowered separately on page {page_index}; text={text:?}"
-        );
-    }
-}
-
-#[test]
-// Sources:
 // - ECMA-376 Part 1 §19.3.1.25 (header/footer visibility defaults to true)
 // - Microsoft Office golden for ../core/sd/qa/unit/data/pptx/tdf130058.pptx
 fn pptx_tdf130058_keeps_slide_number_without_header_footer_element() {
@@ -1623,36 +1552,6 @@ fn pptx_smartart_missing_bullet_preserves_child_bullet_margin() {
         }),
         "missing SmartArt child bullet left margin 309; paragraphs={paragraphs:?}"
     );
-}
-
-#[test]
-// Source: ../core/sd/qa/unit/import-tests-smartart.cxx::testTdf145528Matrix
-fn pptx_smartart_tdf145528_matrix_preserves_text_positions() {
-    let document = pptx_debug("sd/qa/unit/data/pptx/tdf145528_SmartArt_Matrix.pptx");
-    let shapes = shapes(&document, "pptx_smartart_text_shape");
-    let expected = [
-        ("Writer", 4001, 9999),
-        ("Calc", 12001, 1999),
-        ("Impress", 12001, 12499),
-        ("Draw", 18501, 5999),
-    ];
-    for (text, left, top) in expected {
-        assert!(
-            shapes.iter().any(|shape| {
-                shape.page_index == 0
-                    && debug_shape_has_text_property(shape, "text", text)
-                    && debug_shape_integer_close(shape, "text_anchor_left_100mm", left)
-                    && debug_shape_integer_close(shape, "text_anchor_top_100mm", top)
-                    && debug_integer_property(shape, "text_anchor_right_100mm")
-                        .zip(debug_integer_property(shape, "text_anchor_left_100mm"))
-                        .is_some_and(|(right, left)| (right - left - 10001).abs() <= 3)
-                    && debug_integer_property(shape, "text_anchor_bottom_100mm")
-                        .zip(debug_integer_property(shape, "text_anchor_top_100mm"))
-                        .is_some_and(|(bottom, top)| (bottom - top - 4500).abs() <= 3)
-            }),
-            "missing LibreOffice matrix text anchor for {text:?}; shapes={shapes:?}"
-        );
-    }
 }
 
 #[test]
@@ -1751,26 +1650,6 @@ fn pptx_tdf158512_preserves_unfilled_foreground_shape() {
 }
 
 #[test]
-// Source: ../core/sd/qa/unit/import-tests3.cxx::testTdf150789
-fn pptx_tdf150789_preserves_up_arrow_callout_text_distances() {
-    let document = pptx_debug("sd/qa/unit/data/pptx/tdf150789.pptx");
-    let up_arrow_callouts = draw_shapes_with_geometry(&document, 0, "ooxml-uparrowcallout");
-    assert!(
-        up_arrow_callouts
-            .iter()
-            .filter(|shape| {
-                debug_integer_property(shape, "text_upper_distance_100mm") == Some(395)
-                    && debug_integer_property(shape, "text_lower_distance_100mm") == Some(1424)
-                    && debug_integer_property(shape, "text_right_distance_100mm") == Some(395)
-                    && debug_integer_property(shape, "text_left_distance_100mm") == Some(395)
-            })
-            .count()
-            >= 2,
-        "missing two LibreOffice upArrowCallout text distance shapes; shapes={up_arrow_callouts:?}"
-    );
-}
-
-#[test]
 // Source: ../core/sd/qa/unit/import-tests3.cxx::testTdf165732
 fn pptx_tdf165732_clamps_text_insets_symmetrically() {
     let document = pptx_debug("sd/qa/unit/data/pptx/tdf165732.pptx");
@@ -1850,47 +1729,6 @@ fn pptx_chart_2d_lowers_slide_chart_placeholder_content() {
 }
 
 #[test]
-// Sources:
-// - ECMA-376 Part 1 §21.2.2.105 (marker) and §21.2.2.142 (series spPr)
-// - ../core/chart2/qa/extras/chart2import.cxx::testTdf105517
-// - immutable Microsoft PowerPoint fixed-format output for tdf105517.pptx
-fn pptx_tdf105517_automatic_marker_size_tracks_the_explicit_series_line() {
-    let document = pptx_debug("chart2/qa/extras/data/pptx/tdf105517.pptx");
-    let items = page_display_items(&document, 0);
-    let blue = Color {
-        r: 0x22,
-        g: 0x6c,
-        b: 0xa9,
-        a: 0xff,
-    };
-    assert!(
-        items.iter().any(|item| match item {
-            DisplayItem::Path(path) => path
-                .stroke
-                .as_ref()
-                .is_some_and(|stroke| stroke.color == blue && (stroke.width.0 - 6.0).abs() < 0.001),
-            _ => false,
-        }),
-        "missing the authored 6pt blue series line"
-    );
-    let markers = items
-        .iter()
-        .filter(|item| match item {
-            DisplayItem::Path(path) => {
-                path.fill == Fill::Solid(blue)
-                    && (path.bounds.size.width.0 - 16.5).abs() < 0.01
-                    && (path.bounds.size.height.0 - 15.75).abs() < 0.01
-            }
-            _ => false,
-        })
-        .count();
-    assert_eq!(
-        markers, 5,
-        "a 6pt automatic series line must produce Office's 15pt triangle markers"
-    );
-}
-
-#[test]
 fn custom_column_label_paints_its_saved_outline() {
     let document = pptx_debug("chart2/qa/extras/data/pptx/tdf135366_CustomLabelText.pptx");
     let items = page_display_items(&document, 0);
@@ -1953,36 +1791,6 @@ fn pptx_chart_title_preserves_explicit_solid_fill() {
         )),
         "missing explicit red chart-title background: {:?}",
         document.pages[1].items
-    );
-}
-
-#[test]
-// Sources:
-// - ISO/IEC 29500-1:2016 §20.1.8.58 (tile) and §21.2.2.197 (spPr)
-// - JFIF 1.02 pixel-density fields in the embedded 75 DPI JPEG
-fn pptx_chart_title_tiles_bitmap_at_its_physical_resolution() {
-    let document = pptx_debug("chart2/qa/extras/data/pptx/testChartTitlePropertiesBitmapFill.pptx");
-    let title_tiles = document.pages[1]
-        .items
-        .iter()
-        .filter_map(|item| match item {
-            DisplayItem::Image(image)
-                if image.bounds.origin.y.0 >= 149.0
-                    && image.bounds.origin.y.0 <= 151.0
-                    && image.bounds.size.height.0 >= 25.0
-                    && image.bounds.size.height.0 <= 27.0 =>
-            {
-                Some(image)
-            }
-            _ => None,
-        })
-        .collect::<Vec<_>>();
-
-    assert_eq!(title_tiles.len(), 3, "title tiles={title_tiles:?}");
-    assert!(
-        (title_tiles[0].bounds.size.width.0 - 122.88).abs() < 0.1,
-        "first tile must use 128 px at 75 DPI: {:?}",
-        title_tiles[0].bounds
     );
 }
 

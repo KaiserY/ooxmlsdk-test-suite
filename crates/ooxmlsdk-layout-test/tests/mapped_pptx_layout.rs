@@ -306,12 +306,6 @@ const CASES: &[PptxCase] = &[
         ordered: [ordered!(0, ["test:", "In test 1", "Second line"])],
     ),
     case!(
-        tdf152070,
-        source: "../core/sd/qa/unit/import-tests4.cxx:testTdf152070",
-        file: "sd/qa/unit/data/pptx/tdf152070.pptx",
-        image_minimums: [page_count!(0, 1)],
-    ),
-    case!(
         tdf51340,
         source: "../core/sd/qa/unit/import-tests.cxx:testTdf51340",
         file: "sd/qa/unit/data/pptx/tdf51340.pptx",
@@ -414,12 +408,6 @@ const CASES: &[PptxCase] = &[
         image_minimums: [page_count!(0, 1)],
     ),
     case!(
-        tdf128596,
-        source: "../core/sd/qa/unit/import-tests2.cxx:testTdf128596",
-        file: "sd/qa/unit/data/pptx/tdf128596.pptx",
-        image_minimums: [page_count!(0, 2)],
-    ),
-    case!(
         transparent_white_text,
         source: "../core/sd/qa/unit/import-tests4.cxx:testTdf151547",
         file: "sd/qa/unit/data/pptx/tdf151547-transparent-white-text.pptx",
@@ -455,13 +443,6 @@ const CASES: &[PptxCase] = &[
         source: "../core/sd/qa/unit/import-tests.cxx:testTableScale",
         file: "sd/qa/unit/data/pptx/tablescale.pptx",
         ordered: [ordered!(0, ["xxx", "yyy"])],
-    ),
-    case!(
-        tdf62255,
-        source: "../core/sd/qa/unit/import-tests.cxx:testTdf62255",
-        file: "sd/qa/unit/data/pptx/tdf62255.pptx",
-        ordered: [ordered!(0, ["Test"])],
-        stroked_path_minimums: [page_count!(0, 4)],
     ),
     case!(
         tdf127964,

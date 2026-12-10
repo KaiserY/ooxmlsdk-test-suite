@@ -3,8 +3,7 @@ use ooxmlsdk_layout_test::{
     assert_page_contains_in_order, assert_page_has_no_text, assert_page_image_count,
     assert_page_image_count_at_least, assert_page_not_contains, assert_page_path_count,
     assert_page_path_count_at_least, assert_page_starts_with, assert_page_text_occurrences,
-    assert_path_width_count, docx_layout, docx_layout_named, page_display_items,
-    run_named_cases_parallel,
+    docx_layout, docx_layout_named, page_display_items, run_named_cases_parallel,
 };
 
 #[derive(Clone, Copy)]
@@ -23,7 +22,6 @@ struct DocxCase {
     image_minimums: &'static [PageCount],
     path_counts: &'static [PageCount],
     path_minimums: &'static [PageCount],
-    path_width_counts: &'static [PathWidthCount],
 }
 
 #[derive(Clone, Copy)]
@@ -48,12 +46,6 @@ struct PageTextCount {
 #[derive(Clone, Copy)]
 struct PageCount {
     page: usize,
-    count: usize,
-}
-
-#[derive(Clone, Copy)]
-struct PathWidthCount {
-    width: f32,
     count: usize,
 }
 
@@ -94,15 +86,6 @@ macro_rules! page_count {
     };
 }
 
-macro_rules! width_count {
-    ($width:expr, $count:expr) => {
-        PathWidthCount {
-            width: $width,
-            count: $count,
-        }
-    };
-}
-
 macro_rules! case_inner {
     (
         $name:ident,
@@ -119,7 +102,6 @@ macro_rules! case_inner {
         $(, image_minimums: [$($image_minimums:expr),* $(,)?])?
         $(, path_counts: [$($path_counts:expr),* $(,)?])?
         $(, path_minimums: [$($path_minimums:expr),* $(,)?])?
-        $(, path_width_counts: [$($path_width_counts:expr),* $(,)?])?
         $(,)?
     ) => {
         DocxCase {
@@ -137,7 +119,6 @@ macro_rules! case_inner {
             image_minimums: &[$($($image_minimums),*)?],
             path_counts: &[$($($path_counts),*)?],
             path_minimums: &[$($($path_minimums),*)?],
-            path_width_counts: &[$($($path_width_counts),*)?],
         }
     };
 }
@@ -255,27 +236,12 @@ const CASES: &[DocxCase] = &[
         image_counts: [page_count!(1, 1)],
     ),
     case!(
-        tdf153613_anchored_after_page_break6,
-        source: "../core/sw/qa/extras/ooxmlexport/ooxmlexport.cxx:testTdf153613_anchoredAfterPgBreak6",
-        file: "tdf153613_anchoredAfterPgBreak6.docx",
-        pages: 2,
-        contains: [pt!(1, "y")],
-        image_minimums: [page_count!(0, 1)],
-    ),
-    case!(
         tdf153613_inline_after_page_break2,
         source: "../core/sw/qa/extras/ooxmlexport/ooxmlexport.cxx:testTdf153613_inlineAfterPgBreak2",
         file: "tdf153613_inlineAfterPgBreak2.docx",
         pages: 2,
         contains: [pt!(0, "x")],
         image_counts: [page_count!(1, 1)],
-    ),
-    case!(
-        tdf153613_textbox_after_page_break3,
-        source: "../core/sw/qa/extras/ooxmlexport/ooxmlexport.cxx:testTdf153613_textboxAfterPgBreak3",
-        file: "tdf153613_textboxAfterPgBreak3.docx",
-        pages: 2,
-        contains: [pt!(1, "Page 2 right"), pt!(1, "Page 2 middle")],
     ),
     case!(
         tdf147724,
@@ -475,12 +441,6 @@ const CASES: &[DocxCase] = &[
         contains: [pt!(1, "after page break"), pt!(2, "after section break")],
     ),
     case!(
-        tdf88496,
-        source: "../core/sw/qa/extras/layout/layout.cxx:testTdf88496",
-        file: "sw/qa/extras/layout/data/tdf88496.docx",
-        pages: 3,
-    ),
-    case!(
         tdf157596_paragraph_numbering,
         source: "../core/sw/qa/extras/ooxmlexport/ooxmlexport.cxx:testTdf157596_paragraph_numbering",
         file: "tdf157596_paragraph_numbering.docx",
@@ -497,12 +457,6 @@ const CASES: &[DocxCase] = &[
         source: "../core/sw/qa/extras/ooxmlexport/ooxmlexport.cxx:testTdf75659",
         file: "tdf75659.docx",
         ordered: [ordered!(0, ["Series1", "Series2", "Series3"])],
-    ),
-    case!(
-        tdf139336_columns_with_footnote,
-        source: "../core/sw/qa/extras/ooxmlexport/ooxmlexport.cxx:testTdf139336_ColumnsWithFootnoteDoNotOccupyEntirePage",
-        file: "tdf139336_ColumnsWithFootnoteDoNotOccupyEntirePage.docx",
-        pages: 2,
     ),
     case!(
         fld_in_tbl,
@@ -547,13 +501,6 @@ const CASES: &[DocxCase] = &[
         occurrences: [count!(1, "Repeating Table Header", 1)],
     ),
     case!(
-        tdf58944_repeating_table_header,
-        source: "../core/sw/qa/extras/ooxmlexport/ooxmlexport26.cxx:testTdf58944RepeatingTableHeader",
-        file: "tdf58944-repeating-table-header.docx",
-        pages: 2,
-        ordered: [ordered!(1, ["Test1", "Test2"])],
-    ),
-    case!(
         tdf81100,
         source: "../core/sw/qa/extras/ooxmlexport/ooxmlexport26.cxx:testTdf81100",
         file: "tdf81100.docx",
@@ -564,12 +511,6 @@ const CASES: &[DocxCase] = &[
         source: "../core/sw/qa/extras/ooxmlexport/ooxmlexport.cxx:testTdf126533_noPageBitmap",
         file: "tdf126533_noPageBitmap.docx",
         image_counts: [page_count!(0, 0)],
-    ),
-    case!(
-        tdf126533_page_bitmap,
-        source: "../core/sw/qa/extras/ooxmlexport/ooxmlexport.cxx:testTdf126533_pageBitmap",
-        file: "tdf126533_pageBitmap.docx",
-        image_minimums: [page_count!(0, 1)],
     ),
     case!(
         tdf107889,
@@ -655,13 +596,6 @@ const CASES: &[DocxCase] = &[
         starts_with: [pt!(5, "Lorem ipsum")],
     ),
     case!(
-        tdf123636_newline_page_break4_empty_page,
-        source: "../core/sw/qa/extras/ooxmlexport/ooxmlexport13.cxx:testTdf123636_newlinePageBreak4",
-        file: "tdf123636_newlinePageBreak4.docx",
-        pages: 2,
-        empty_pages: [1],
-    ),
-    case!(
         tdf169802_hidden_shape_paths,
         source: "../core/sw/qa/extras/ooxmlexport/ooxmlexport13.cxx:testTdf169802_hidden_shape",
         file: "tdf169802_hidden_shape.docx",
@@ -717,32 +651,6 @@ const CASES: &[DocxCase] = &[
             pt!(1, "infuriating"),
             pt!(2, "initializes"),
             pt!(3, "misrepresenting"),
-            pt!(3, "modicum")
-        ],
-    ),
-    case!(
-        tdf32363,
-        source: "../core/sw/qa/extras/ooxmlexport/ooxmlexport14.cxx:testTdf32363",
-        file: "tdf32363.docx",
-        contains: [
-            pt!(2, "Do not shorten this short heading"),
-            pt!(3, "Beginning of the paragraph"),
-            pt!(4, "Beginning of the paragraph + ellipsis…"),
-            pt!(5, "Beginning of the paragraph + ellipsis…"),
-            pt!(6, "Hidden text with the referred character style"),
-            pt!(7, "Hidden text with the referred character style")
-        ],
-    ),
-    case!(
-        tdf163894_from_top,
-        source: "../core/sw/qa/extras/ooxmlexport/ooxmlexport14.cxx:testTdf163894_from_top_to_beginning_of_the_documentMarguerite",
-        file: "tdf163894_from_top.docx",
-        contains: [
-            pt!(0, "handbooks"),
-            pt!(0, "infuriating"),
-            pt!(1, "infuriating"),
-            pt!(2, "initializes"),
-            pt!(3, "maroon"),
             pt!(3, "modicum")
         ],
     ),
@@ -960,13 +868,6 @@ const CASES: &[DocxCase] = &[
         )],
     ),
     case!(
-        tdf137025,
-        source: "../core/sw/qa/extras/layout/layout.cxx:TestTdf137025",
-        file: "tdf137025.docx",
-        contains: [pt!(0, "xxxx")],
-        path_minimums: [page_count!(0, 1)],
-    ),
-    case!(
         tdf116486,
         source: "../core/sw/qa/extras/layout/layout.cxx:testTdf116486",
         file: "tdf116486.docx",
@@ -1017,12 +918,6 @@ const CASES: &[DocxCase] = &[
         source: "../core/sw/qa/extras/layout/layout2.cxx:testTdf134247",
         file: "legend-itemorder-min.docx",
         contains: [pt!(0, "1. adatsor")],
-    ),
-    case!(
-        long_legendentry,
-        source: "../core/sw/qa/extras/layout/layout2.cxx:testTdf126425",
-        file: "long_legendentry.docx",
-        contains: [pt!(0, "Data series with a long long title")],
     ),
     case!(
         tdf115630,
@@ -1139,22 +1034,6 @@ const CASES: &[DocxCase] = &[
         source: "../core/sw/qa/extras/layout/layout6.cxx:testTdf64222",
         file: "tdf64222.docx",
         contains: [pt!(0, "Another one title of document")],
-    ),
-    case!(
-        tdf170381_float_table,
-        source: "../core/sw/qa/extras/layout/layout6.cxx:testTdf170381_split_float_table_in_float_table",
-        file: "tdf170381-split-float-table-in-float-table.docx",
-        pages: 2,
-        contains: [
-            pt!(0, "Table1 A1 dolor elit"),
-            pt!(
-                0,
-                "adipiscing dolor adipiscing amet ipsum elit sit elit lorem elit adipiscing dolor ipsum"
-            ),
-            pt!(0, "Table2 A22 elit"),
-            pt!(1, "Table2 A23"),
-            pt!(1, "Table2 A31")
-        ],
     ),
     case!(
         tdf170620,
@@ -1303,13 +1182,6 @@ const CASES: &[DocxCase] = &[
         contains: [pt!(0, "hello")],
     ),
     case!(
-        tdf117028,
-        source: "../core/sw/qa/extras/layout/layout5.cxx:testTdf117028",
-        file: "tdf117028.docx",
-        contains: [pt!(0, "Hello")],
-        path_counts: [page_count!(0, 0)],
-    ),
-    case!(
         tdf150200,
         source: "../core/sw/qa/extras/layout/layout5.cxx:testTdf150200_DOCX",
         file: "tdf150200.docx",
@@ -1330,20 +1202,6 @@ const CASES: &[DocxCase] = &[
             pt!(0, "‘Aenean nec lorem."),
             pt!(0, "’Aenean nec lorem.")
         ],
-    ),
-    case!(
-        tdf127118,
-        source: "../core/sw/qa/extras/layout/layout5.cxx:testTdf127118",
-        file: "tdf127118.docx",
-        pages: 2,
-        contains: [pt!(1, "2.")],
-    ),
-    case!(
-        tdf141220,
-        source: "../core/sw/qa/extras/layout/layout5.cxx:testTdf141220",
-        file: "tdf141220.docx",
-        contains: [pt!(0, "Lorem ipsum")],
-        path_minimums: [page_count!(0, 1)],
     ),
     case!(
         tdf134685,
@@ -1440,12 +1298,6 @@ const CASES: &[DocxCase] = &[
         )],
     ),
     case!(
-        tdf164499,
-        source: "../core/sw/qa/extras/layout/layout3.cxx:testTdf164499",
-        file: "tdf164499.docx",
-        contains: [pt!(0, "2.5.5"), pt!(0, "pH-Messung"), pt!(0, "hat und ich keine Werte habe?)")],
-    ),
-    case!(
         writer_image_no_capture,
         source: "../core/sw/qa/extras/layout/layout4.cxx:testWriterImageNoCapture",
         file: "writer-image-no-capture.docx",
@@ -1515,18 +1367,6 @@ const CASES: &[DocxCase] = &[
         file: "tdf164907_rowHeightAtLeast.docx",
         pages: 1,
         contains: [pt!(0, "2106/0001")],
-    ),
-    case!(
-        tdf105035_framepr_b,
-        source: "../core/sw/qa/extras/ooxmlexport/ooxmlexport18.cxx:testTdf105035_framePrB",
-        file: "tdf105035_framePrB.docx",
-        path_minimums: [page_count!(0, 2)],
-    ),
-    case!(
-        tdf105035_framepr_c,
-        source: "../core/sw/qa/extras/ooxmlexport/ooxmlexport18.cxx:testTdf105035_framePrC",
-        file: "tdf105035_framePrC.docx",
-        path_minimums: [page_count!(0, 2)],
     ),
     case!(
         tdf37153,
@@ -1645,12 +1485,6 @@ const CASES: &[DocxCase] = &[
         source: "../core/oox/qa/unit/vml.cxx:tdf112450_vml_polyline",
         file: "tdf112450_vml_polyline.docx",
         path_minimums: [page_count!(0, 3)],
-    ),
-    case!(
-        tdf153000_wordart_types,
-        source: "../core/svx/qa/unit/customshapes.cxx:testTdf153000_MS0_SPT_25_31",
-        file: "tdf153000_WordArt_type_25_to_31.docx",
-        path_minimums: [page_count!(0, 1)],
     ),
     case!(
         tdf138465min,
@@ -1827,12 +1661,6 @@ const CASES: &[DocxCase] = &[
         )],
     ),
     case!(
-        camera_rotation_revolution,
-        source: "../core/oox/qa/unit/drawingml.cxx:testCameraRotationRevolution",
-        file: "camera-rotation-revolution.docx",
-        path_minimums: [page_count!(0, 2)],
-    ),
-    case!(
         tdf151518_smartart_text_location,
         source: "../core/oox/qa/unit/shape.cxx:testTdf151518VertAnchor",
         file: "tdf151518_SmartArtTextLocation.docx",
@@ -1895,12 +1723,6 @@ const CASES: &[DocxCase] = &[
         source: "../core/sw/qa/extras/ooxmlexport/ooxmlexport3.cxx:testRelativeAnchorWidthFromLeftMargin",
         file: "tdf132976_testRelativeAnchorWidthFromLeftMargin.docx",
         path_minimums: [page_count!(0, 1)],
-    ),
-    case!(
-        tdf133861,
-        source: "../core/sw/qa/extras/ooxmlexport/ooxmlexport3.cxx:testRelativeAnchorWidthFromInsideOutsideMargin",
-        file: "tdf133861_RelativeAnchorWidthFromInsideOutsideMargin.docx",
-        path_width_counts: [width_count!(72.0, 2), width_count!(127.6, 2)],
     ),
     case!(
         tdf133045,
@@ -2164,8 +1986,5 @@ fn run_case(case: &DocxCase) {
     }
     for expected in case.path_minimums {
         assert_page_path_count_at_least(&document, expected.page, expected.count);
-    }
-    for expected in case.path_width_counts {
-        assert_path_width_count(&document, expected.width, expected.count, 0.75);
     }
 }

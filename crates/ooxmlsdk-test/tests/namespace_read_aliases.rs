@@ -1,9 +1,39 @@
+use ooxmlsdk::schemas::schemas_microsoft_com_office_drawing_2014_chartex::Clear;
 use ooxmlsdk::schemas::schemas_microsoft_com_office_office::SignatureLine;
 use ooxmlsdk::schemas::schemas_openxmlformats_org_wordprocessingml_2006_main::Indentation;
 use ooxmlsdk_test::assert_stable_roundtrip;
 
 const OFFICE_NS: &str = "urn:schemas-microsoft-com:office:office";
 const WORD_NS: &str = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+
+#[test]
+fn chartex_clear_cache_roundtrips_office_entity_types() {
+    let xml = r#"
+<cx:clear xmlns:cx="http://schemas.microsoft.com/office/drawing/2014/chartex">
+  <cx:geoChildEntitiesQueryResults>
+    <cx:geoChildEntitiesQueryResult>
+      <cx:geoChildEntitiesQuery entityId="world">
+        <cx:geoChildTypes>
+          <cx:entityType>continent</cx:entityType>
+          <cx:entityType>countryRegion</cx:entityType>
+          <cx:entityType>ocean</cx:entityType>
+          <cx:entityType>countryRegions</cx:entityType>
+        </cx:geoChildTypes>
+      </cx:geoChildEntitiesQuery>
+      <cx:geoChildEntities>
+        <cx:geoHierarchyEntity entityName="Countries" entityId="countries" entityType="countryRegions"/>
+      </cx:geoChildEntities>
+    </cx:geoChildEntitiesQueryResult>
+  </cx:geoChildEntitiesQueryResults>
+</cx:clear>"#;
+    let (cache, serialized, reopened) = assert_stable_roundtrip::<Clear>(xml);
+
+    for token in ["Continent", "CountryRegion", "Ocean", "countryRegions"] {
+        assert!(serialized.contains(&format!(">{token}</")), "{serialized}");
+    }
+    assert!(serialized.contains(r#" entityType="countryRegions""#));
+    assert_eq!(cache, reopened);
+}
 
 #[test]
 fn indentation_reads_unqualified_left_alias_and_writes_canonical_qname() {

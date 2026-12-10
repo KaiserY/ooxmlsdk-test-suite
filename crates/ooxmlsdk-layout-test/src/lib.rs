@@ -106,6 +106,9 @@ pub fn assert_close(actual: f32, expected: f32, tolerance: f32, context: &str) {
     );
 }
 
+pub const PRINTER_DOT_PT: f32 =
+    ooxmlsdk_layout::units::POINTS_PER_INCH / ooxmlsdk_layout::units::OFFICE_FIXED_OUTPUT_DPI;
+
 pub fn debug_shapes<'a, 'doc>(
     document: &'a LayoutDocument<'doc>,
     kind: &str,
@@ -332,23 +335,28 @@ where
             let failures = &failures;
             let next_case = &next_case;
             let cases = &cases;
-            scope.spawn(move || {
-                loop {
-                    let selected_index = next_case.fetch_add(1, Ordering::Relaxed);
-                    let Some(&(case_index, case)) = cases.get(selected_index) else {
-                        break;
-                    };
-                    let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                        run(case);
-                    }));
-                    if let Err(error) = result {
-                        failures
-                            .lock()
-                            .unwrap()
-                            .push((case_index, describe(case, panic_message(error))));
+            // Nested Word drawing and text frames use larger unoptimized
+            // stack frames than the default Rust test thread provides.
+            std::thread::Builder::new()
+                .stack_size(8 * 1024 * 1024)
+                .spawn_scoped(scope, move || {
+                    loop {
+                        let selected_index = next_case.fetch_add(1, Ordering::Relaxed);
+                        let Some(&(case_index, case)) = cases.get(selected_index) else {
+                            break;
+                        };
+                        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                            run(case);
+                        }));
+                        if let Err(error) = result {
+                            failures
+                                .lock()
+                                .unwrap()
+                                .push((case_index, describe(case, panic_message(error))));
+                        }
                     }
-                }
-            });
+                })
+                .expect("start layout fixture worker");
         }
     });
     let mut failures = failures.into_inner().unwrap();
@@ -790,28 +798,6 @@ pub fn assert_page_path_count(
         bounds.len(),
         expected_count,
         "path count mismatch on page {page_index}; path_bounds={bounds:?}"
-    );
-}
-
-pub fn assert_path_width_count(
-    document: &LayoutDocument<'_>,
-    expected_width: f32,
-    expected_count: usize,
-    tolerance: f32,
-) {
-    let bounds = document
-        .pages
-        .iter()
-        .enumerate()
-        .flat_map(|(page_index, _)| path_bounds(document, page_index))
-        .collect::<Vec<_>>();
-    let actual_count = bounds
-        .iter()
-        .filter(|bounds| (bounds.size.width.0 - expected_width).abs() <= tolerance)
-        .count();
-    assert_eq!(
-        actual_count, expected_count,
-        "path width {expected_width}pt count mismatch; path_bounds={bounds:?}"
     );
 }
 

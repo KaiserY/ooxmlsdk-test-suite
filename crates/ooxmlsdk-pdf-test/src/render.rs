@@ -28,7 +28,7 @@ pub fn render_fixture_pdf_with_options(fixture: &Path, options: PdfOptions) -> R
             Ok(convert_pptx(file, options)?)
         }
         Some("xlsx" | "xlsm" | "xltx" | "xltm") => Ok(convert_xlsx(file, options)?),
-        _ => Ok(convert_docx(file, options)?),
+        _ => render_word_fixture(|| convert_docx(file, options)),
     }
 }
 
@@ -44,7 +44,7 @@ pub fn render_fixture_pdf_with_diagnostics(
         Some("xlsx" | "xlsm" | "xltx" | "xltm") => {
             Ok(convert_xlsx_with_diagnostics(file, options)?)
         }
-        _ => Ok(convert_docx_with_diagnostics(file, options)?),
+        _ => render_word_fixture(|| convert_docx_with_diagnostics(file, options)),
     }
 }
 
@@ -58,8 +58,29 @@ pub fn render_fixture_pdf_with_font_audit(
             Ok(convert_pptx_with_font_audit(file, options)?)
         }
         Some("xlsx" | "xlsm" | "xltx" | "xltm") => Ok(convert_xlsx_with_font_audit(file, options)?),
-        _ => Ok(convert_docx_with_font_audit(file, options)?),
+        _ => render_word_fixture(|| convert_docx_with_font_audit(file, options)),
     }
+}
+
+fn render_word_fixture<T: Send>(
+    render: impl FnOnce() -> ooxmlsdk_pdf::Result<T> + Send,
+) -> Result<T> {
+    if !cfg!(debug_assertions) {
+        return Ok(render()?);
+    }
+    // Real fixtures nest text boxes in drawing canvases. Their debug layout
+    // needs room for several paragraph-formatting frames on one thread.
+    let result = std::thread::scope(|scope| {
+        let worker = std::thread::Builder::new()
+            .stack_size(8 * 1024 * 1024)
+            .spawn_scoped(scope, render)?;
+        Ok::<_, std::io::Error>(
+            worker
+                .join()
+                .unwrap_or_else(|error| std::panic::resume_unwind(error)),
+        )
+    })?;
+    Ok(result?)
 }
 
 fn normalized_extension(path: &Path) -> Option<String> {

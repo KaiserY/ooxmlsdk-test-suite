@@ -87,7 +87,7 @@ impl VisualTolerance {
     /// and a broad low-contrast error are both observable.
     pub const OFFICE_FIXED_OUTPUT: Self = Self {
         significant_channel_delta: 16,
-        max_significant_pixel_fraction: 0.01,
+        max_significant_pixel_fraction: 0.009,
         max_mean_absolute_channel_delta: 1.5,
     };
 }

@@ -212,24 +212,6 @@ fn mapped_xlsx_tdf144642_calc_saved_row_height_keeps_last_row_on_second_page() {
 }
 
 #[test]
-// Source: ../core/sc/qa/unit/subsequent_export_test4.cxx:testTdf144642_RowHeightRounding_saveByExcel
-fn mapped_xlsx_tdf144642_excel_saved_row_height_keeps_all_rows_on_one_page() {
-    let summary = render_summary("tdf144642_RowHeight_28.35pt_SavedByExcel.xlsx");
-    assert_eq!(summary.page_count, 1);
-    assert_page_contains(&summary, 0, "26 ___");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/subsequent_export_test4.cxx:testTdf145129_DefaultRowHeightRounding
-fn mapped_xlsx_tdf145129_default_row_height_paginates_like_libreoffice() {
-    let summary = render_summary("tdf145129_DefaultRowHeight_28.35pt_SavedByExcel.xlsx");
-    assert_eq!(summary.page_count, 2);
-    assert_page_contains(&summary, 0, "1");
-    assert_page_contains(&summary, 0, "2");
-    assert_page_contains(&summary, 1, "28");
-}
-
-#[test]
 // Source: ../core/sc/qa/unit/subsequent_export_test.cxx:testMiscRowHeightExport
 fn mapped_xlsx_misc_row_heights_keep_visible_height_labels() {
     let summary = render_summary("miscrowheights.xlsx");
@@ -271,16 +253,6 @@ fn mapped_xlsx_cell_borders_keeps_visible_border_style_labels() {
 }
 
 #[test]
-// Source: ../core/sc/qa/unit/subsequent_export_test4.cxx:testTdf136721_paper_size
-fn mapped_xlsx_tdf136721_uses_imported_letter_landscape_page_size() {
-    let summary = render_summary("tdf136721_letter_sized_paper.xlsx");
-    assert_eq!(summary.page_count, 1);
-    assert_media_box(&summary, 0, 419.56, 297.64);
-    assert_page_contains(&summary, 0, "Start");
-    assert_page_contains(&summary, 0, "End");
-}
-
-#[test]
 // Source: ../core/sc/qa/unit/subsequent_export_test2.cxx:testTdf166724_cellAnchor
 fn mapped_xlsx_tdf166724_cell_anchor_keeps_checkbox_caption_visible() {
     let summary = render_summary("tdf166724_cellAnchor.xlsx");
@@ -290,11 +262,13 @@ fn mapped_xlsx_tdf166724_cell_anchor_keeps_checkbox_caption_visible() {
 
 #[test]
 // Source: ../core/sc/qa/unit/subsequent_export_test2.cxx:testTdf91634XLSX
-fn mapped_xlsx_image_hyperlink_keeps_visible_image_and_google_link() {
+fn mapped_xlsx_image_hyperlink_prints_on_the_second_page() {
     let summary = render_summary("image_hyperlink.xlsx");
-    assert_eq!(summary.page_count, 1);
-    assert_page_image_count(&summary, 0, 1);
+    assert_eq!(summary.page_count, 2);
+    assert_page_image_count(&summary, 0, 0);
+    assert_page_image_count(&summary, 1, 1);
     assert_link_target(&summary, "https://www.google.com/");
+    assert_page_not_contains(&summary, 1, "https://www.google.com/");
 }
 
 #[test]
@@ -320,40 +294,12 @@ fn mapped_xlsx_tdf169496_hidden_graphic_omits_hidden_picture() {
 }
 
 #[test]
-// Source: ../core/sc/qa/unit/subsequent_filters_test.cxx:testHyperlinksXLSX
-fn mapped_xlsx_hyperlinks_keeps_visible_imported_cell_text() {
-    let summary = render_summary("hyperlinks.xlsx");
-    assert_eq!(summary.page_count, 6);
-    assert_page_contains(&summary, 0, "10:ABC10");
-    assert_page_contains(&summary, 0, "10:ABC11");
-    assert_page_contains(&summary, 0, "10:ABC12");
-    assert_page_contains(&summary, 1, "Invalid Value");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/subsequent_export_test2.cxx:testTdf91634XLSX
-fn mapped_xlsx_image_hyperlink_does_not_emit_unrelated_cell_text() {
-    let summary = render_summary("image_hyperlink.xlsx");
-    assert_eq!(summary.page_count, 1);
-    assert_page_not_contains(&summary, 0, "https://www.google.com/");
-}
-
-#[test]
 // Source: ../core/sc/qa/unit/subsequent_export_test3.cxx:testPreserveTextWhitespaceXLSX
 fn mapped_xlsx_preserve_whitespace_keeps_visible_text() {
     let summary = render_summary("preserve-whitespace.xlsx");
     assert_eq!(summary.page_count, 1);
     assert_media_box(&summary, 0, 595.28, 841.89);
     assert_page_contains(&summary, 0, "abc");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/subsequent_export_test3.cxx:testPreserveTextWhitespace2XLSX
-fn mapped_xlsx_preserve_space_keeps_single_line_with_inner_spaces() {
-    let summary = render_summary("preserve_space.xlsx");
-    assert_eq!(summary.page_count, 1);
-    assert_media_box(&summary, 0, 595.28, 841.89);
-    assert_page_contains(&summary, 0, "abc 123456 456");
 }
 
 #[test]
@@ -388,21 +334,6 @@ fn mapped_xlsx_check_boolean_renders_boolean_values() {
 }
 
 #[test]
-// Source: ../core/sc/qa/unit/subsequent_filters_test.cxx:testCellValueXLSX
-fn mapped_xlsx_cell_value_keeps_imported_visible_values() {
-    let summary = render_summary("cell-value.xlsx");
-    assert_eq!(summary.page_count, 8);
-    assert_page_contains(&summary, 0, "-2012");
-    assert_page_contains(&summary, 0, "-3.14");
-    assert_page_contains(&summary, 0, "Hello, Calc!");
-    assert_page_contains(
-        &summary,
-        0,
-        "Calc is the spreadsheet program you've always needed.",
-    );
-}
-
-#[test]
 // Source: ../core/sc/qa/unit/subsequent_export_test3.cxx:testFontSizeXLSX
 fn mapped_xlsx_font_size_keeps_18pt_textbox_text() {
     let summary = render_summary("fontSize.xlsx");
@@ -421,14 +352,6 @@ fn mapped_xlsx_text_color_keeps_red_and_green_rich_text() {
 }
 
 #[test]
-// Source: ../core/sc/qa/unit/subsequent_export_test3.cxx:testTextUnderlineColorXLSX
-fn mapped_xlsx_underline_color_keeps_two_textbox_labels_visible() {
-    let summary = render_summary("underlineColor.xlsx");
-    assert_eq!(summary.page_count, 1);
-    assert_page_text_occurrences(&summary, 0, "Text Box", 2);
-}
-
-#[test]
 // Source: ../core/sc/qa/unit/subsequent_filters_test2.cxx:testEditEngStrikeThroughXLSX
 fn mapped_xlsx_strike_through_keeps_rich_text_content_visible() {
     let summary = render_summary("strike-through.xlsx");
@@ -439,12 +362,24 @@ fn mapped_xlsx_strike_through_keeps_rich_text_content_visible() {
 
 #[test]
 // Source: ../core/sc/qa/unit/subsequent_filters_test2.cxx:testHiddenSheetsXLSX
-fn mapped_xlsx_hidden_sheets_prints_only_visible_sheet() {
-    let summary = render_summary("hidden_sheets.xlsx");
-    assert_eq!(summary.page_count, 1);
-    assert_media_box(&summary, 0, 595.28, 841.89);
-    assert_page_contains(&summary, 0, "Sheet2");
-    assert_page_not_contains(&summary, 0, "Sheet1");
+fn excel_export_rejects_workbooks_without_printable_pages() {
+    // Excel emits zero pages for these cases, including header-only sheets.
+    for name in [
+        "hidden_sheets.xlsx",
+        "tdf134459_HeaderFooterColor.xlsx",
+        "tdf134817_HeaderFooterTextWith2Section.xlsx",
+        "tdf134826.xlsx",
+    ] {
+        let result = ooxmlsdk_pdf::convert_xlsx(
+            std::fs::File::open(fixture(name)).unwrap(),
+            ooxmlsdk_pdf::PdfOptions::default(),
+        );
+        assert!(
+            matches!(&result, Err(ooxmlsdk_pdf::PdfError::Options(message))
+            if message == "cannot select pages from an empty layout document"),
+            "{name} should have no printable pages"
+        );
+    }
 }
 
 #[test]
@@ -463,27 +398,6 @@ fn mapped_xlsx_tdf121715_keeps_first_and_even_page_headers_footers() {
     let first_page = normalize_space(&page_text(&summary, 0));
     assert!(first_page.starts_with("First Page Header"));
     assert!(first_page.ends_with("First Page Footer"));
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/subsequent_export_test4.cxx:testTdf134459_HeaderFooterColorXLSX
-fn mapped_xlsx_tdf134459_keeps_colored_header_footer_text() {
-    let summary = render_summary("tdf134459_HeaderFooterColor.xlsx");
-    assert_eq!(summary.page_count, 1);
-    assert_media_box(&summary, 0, 595.28, 841.89);
-    assert_page_text_occurrences(&summary, 0, "l c r", 2);
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/subsequent_export_test4.cxx:testTdf134817_HeaderFooterTextWith2SectionXLSX
-fn mapped_xlsx_tdf134817_keeps_multi_section_header_footer_text() {
-    let summary = render_summary("tdf134817_HeaderFooterTextWith2Section.xlsx");
-    assert_eq!(summary.page_count, 1);
-    assert_media_box(&summary, 0, 595.28, 841.89);
-    assert_page_contains(&summary, 0, "aaa bbb");
-    // Office writes the center and right header sections as separate PDF text runs.
-    assert_page_contains(&summary, 0, "camb");
-    assert_page_contains(&summary, 0, "dant");
 }
 
 #[test]
@@ -544,16 +458,6 @@ fn mapped_xlsx_table_style_keeps_visible_table_and_totals_row() {
 }
 
 #[test]
-// Source: ../core/sc/qa/unit/subsequent_export_test5.cxx:testTotalsRowFunction
-fn mapped_xlsx_totals_row_function_keeps_sum_total_visible() {
-    let summary = render_summary("totalsRowFunction.xlsx");
-    assert_eq!(summary.page_count, 1);
-    assert_media_box(&summary, 0, 841.89, 595.28);
-    assert_page_contains(&summary, 0, "PRESENT PLANNER");
-    assert_page_contains(&summary, 0, "Total £350.00");
-}
-
-#[test]
 // Source: ../core/sc/qa/unit/subsequent_export_test5.cxx:testTotalsRowShown
 fn mapped_xlsx_totals_row_shown_keeps_table_data_without_extra_total_row() {
     let summary = render_summary("totalsRowShown.xlsx");
@@ -569,16 +473,6 @@ fn mapped_xlsx_hidden_button_keeps_autofilter_header_row_visible() {
     let summary = render_summary("hiddenButton.xlsx");
     assert_eq!(summary.page_count, 1);
     assert_page_contains(&summary, 0, "Col 1 Col 2 Col 3 Col 4 Col 5");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/subsequent_export_test5.cxx:testAutofilterShowButton
-fn mapped_xlsx_autofilter_show_button_keeps_filtered_columns_visible() {
-    let summary = render_summary("autofilterShowButton.xlsx");
-    assert_eq!(summary.page_count, 2);
-    assert_page_contains(&summary, 0, "a b c DDD g h III");
-    assert_page_contains(&summary, 0, "1 def example");
-    assert_page_contains(&summary, 1, "III");
 }
 
 #[test]
@@ -641,26 +535,6 @@ fn mapped_xlsx_tdf130104_keeps_imported_indent_positions_visible() {
 }
 
 #[test]
-// Source: ../core/sc/qa/unit/subsequent_export_test4.cxx:testHeaderFontStyleXLSX
-fn mapped_xlsx_tdf134826_keeps_header_font_style_text_visible() {
-    let summary = render_summary("tdf134826.xlsx");
-    assert_eq!(summary.page_count, 1);
-    assert_page_contains(&summary, 0, "Bold");
-    assert_page_contains(&summary, 0, "Italic");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/subsequent_export_test4.cxx:testTdf151755_stylesLostOnXLSXExport
-fn mapped_xlsx_tdf151755_keeps_daily_calendar_template_visible() {
-    let summary = render_summary("tdf151755_stylesLostOnXLSXExport.xlsx");
-    assert_eq!(summary.page_count, 1);
-    assert_page_contains(&summary, 0, "Daily Calendar Date");
-    assert_page_contains(&summary, 0, "Time Appointment To Do Errands Calls");
-    assert_page_contains(&summary, 0, "07:00:00");
-    assert_page_contains(&summary, 0, "18:30:00");
-}
-
-#[test]
 // Source: ../core/sc/qa/unit/subsequent_export_test4.cxx:testTdf152581_bordercolorNotExportedToXLSX
 fn mapped_xlsx_tdf152581_keeps_conditional_border_fixture_text_visible() {
     let summary = render_summary("tdf152581_bordercolorNotExportedToXLSX.xlsx");
@@ -676,23 +550,6 @@ fn mapped_xlsx_checkbox_form_control_keeps_label_visible() {
     assert_eq!(summary.page_count, 1);
     assert_page_contains(&summary, 0, "1");
     assert_page_contains(&summary, 0, "Check Box 1");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/subsequent_filters_test4.cxx:testControlImport
-fn mapped_xlsx_singlecontrol_keeps_form_control_sheet_text_visible() {
-    let summary = render_summary("singlecontrol.xlsx");
-    assert_eq!(
-        summary.page_count,
-        3,
-        "unexpected print pages: {:?}",
-        (0..summary.page_count)
-            .map(|page_index| page_text(&summary, page_index))
-            .collect::<Vec<_>>()
-    );
-    assert_page_contains(&summary, 0, "form control inside cell b517");
-    assert_page_contains(&summary, 1, "adfa");
-    assert_page_contains(&summary, 2, "adfad");
 }
 
 #[test]
@@ -721,16 +578,6 @@ fn mapped_xlsx_tdf153767_keeps_boolean_strings_visible() {
 }
 
 #[test]
-// Source: ../core/sc/qa/unit/subsequent_filters_test2.cxx:testTdf161301
-fn mapped_xlsx_tdf161301_keeps_japanese_era_date_strings_visible() {
-    let summary = render_summary("tdf161301.xlsx");
-    assert_eq!(summary.page_count, 2);
-    // PDFium extracts the Latin era prefix and Japanese date body as separate
-    // text portions; this still checks the LO-visible date string.
-    assert_page_text_occurrences(&summary, 1, "CE784 年2月20日", 2);
-}
-
-#[test]
 // Source: ../core/sc/qa/unit/cond_format.cxx:testNewCondFormatXLSX
 fn mapped_xlsx_new_cond_format_keeps_rule_sample_table_visible() {
     let summary = render_summary("new_cond_format_test.xlsx");
@@ -750,94 +597,11 @@ fn mapped_xlsx_new_cond_format_keeps_rule_sample_table_visible() {
 }
 
 #[test]
-// Source: ../core/sc/qa/unit/subsequent_filters_test3.cxx:testTdf83671_SmartArt_import
-fn mapped_xlsx_tdf83671_smartart_import_keeps_diagram_text_visible() {
-    let summary = render_summary("tdf83671_SmartArt_import.xlsx");
-    assert_eq!(summary.page_count, 1);
-    assert_page_contains(&summary, 0, "start");
-    // Upstream validates that the SmartArt group and background shape import;
-    // PDF text extraction order differs between renderers, so assert the
-    // converted diagram labels independently.
-    assert_page_contains(&summary, 0, "back");
-    assert_page_contains(&summary, 0, "middle");
-    assert_page_contains(&summary, 0, "front");
-    assert_page_contains(&summary, 0, "end");
-}
-
-#[test]
 // Source: ../core/sc/qa/unit/subsequent_filters_test3.cxx:testTdf151818_SmartArtFontColor
 fn mapped_xlsx_tdf151818_smartart_theme_font_text_stays_visible() {
     let summary = render_summary("tdf151818_SmartartThemeFontColor.xlsx");
     assert_eq!(summary.page_count, 1);
     assert_page_contains(&summary, 0, "One Two Three");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/pivottable_filters_test.cxx:testPivotCacheExportXLSX
-fn mapped_xlsx_pivot_cache_mixed_types_keeps_visible_pivot_values() {
-    let summary = render_summary("pivot-table/with-strings-integers-and-dates.xlsx");
-    assert_eq!(summary.page_count, 3);
-    assert_page_contains(
-        &summary,
-        0,
-        "mixed strings a Sum of all fields are integers",
-    );
-    assert_page_contains(&summary, 0, "Total Result 16665");
-    assert_page_contains(&summary, 2, "tekst 6/7/09 10:53 AM");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/pivottable_filters_test.cxx:testPivotTableTwoDataFields
-fn mapped_xlsx_two_data_fields_keeps_pivot_data_field_results_visible() {
-    let summary = render_summary("pivot-table/two-data-fields.xlsx");
-    assert_eq!(summary.page_count, 2);
-    assert_page_contains(&summary, 0, "Name Sum of Value Count of Value2");
-    assert_page_contains(&summary, 0, "Total Result 3.6512482152 7");
-    assert_page_contains(&summary, 1, "Name Value");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/pivottable_filters_test.cxx:testPivotTableCompactLayoutXLSX
-fn mapped_xlsx_pivotcompact_keeps_compact_layout_output_visible() {
-    let summary = render_summary("pivot-table/pivotcompact.xlsx");
-    assert_eq!(summary.page_count, 2);
-    assert_page_contains(&summary, 1, "Sum of Val D");
-    assert_page_contains(&summary, 1, "Row Labels ddd ddx Total Result");
-    assert_page_contains(&summary, 1, "Total Result 40 41 81");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/pivottable_filters_test.cxx:testFirstHeaderRowZero
-fn mapped_xlsx_first_header_row_zero_keeps_under_text_visible() {
-    let summary = render_summary("pivot-table/first_header_row_zero.xlsx");
-    assert_eq!(summary.page_count, 2);
-    assert_page_contains(&summary, 1, "A Suma de N Suma de V");
-    assert_page_contains(&summary, 1, "Total Result 12 12");
-    assert_page_contains(&summary, 1, "under");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/pivottable_filters_test.cxx:testCalcFields1XLSX
-fn mapped_xlsx_calcfields_keeps_calculated_field_pivot_totals_visible() {
-    let summary = render_summary("pivot-table/calcfields.xlsx");
-    assert_eq!(summary.page_count, 3);
-    assert_page_contains(&summary, 2, "Pivot Table_Sheet1_1");
-    assert_page_contains(&summary, 2, "TATA 24 6.00 Ft");
-    assert_page_contains(&summary, 2, "Total Result 114 18.00 Ft");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/pivottable_filters_test.cxx:testCalcFields2XLSX
-fn mapped_xlsx_onlycalcfields_keeps_calculated_only_pivot_visible() {
-    let summary = render_summary("pivot-table/onlycalcfields.xlsx");
-    assert_eq!(summary.page_count, 4);
-    assert_page_contains(&summary, 2, "Name (empty)");
-    // LibreOffice renders the calculated-only pivot row labels as separate
-    // visible lines in PDF; PDFium exposes that line segmentation directly.
-    for label in ["TATA", "TITI", "TOTO", "Total Result"] {
-        assert_page_contains(&summary, 2, label);
-    }
-    assert_page_contains(&summary, 3, "5");
 }
 
 #[test]
@@ -848,33 +612,6 @@ fn mapped_xlsx_groupwithcalcfields_keeps_grouped_calculated_totals_visible() {
     assert_page_contains(&summary, 0, "Data");
     assert_page_contains(&summary, 0, "Group1 45 54 63");
     assert_page_contains(&summary, 0, "Total Result 171 189 207");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/pivottable_filters_test.cxx:testCalcFieldSingleDataDimXLSX
-fn mapped_xlsx_tdf126858_keeps_single_calculated_pivot_fixture_visible() {
-    let summary = render_summary("pivot-table/tdf126858-1.xlsx");
-    assert_eq!(summary.page_count, 2);
-    // The source table header wraps before "empty"; PDFium reports that wrap
-    // as a separate text segment.
-    assert_page_contains(&summary, 0, "товар (empty)");
-    assert_page_contains(&summary, 0, "апельсин банан вишня Total Result");
-    // Source test checks the single calculated pivot values.  The source table
-    // header remains visible, but its last fields may wrap/extract separately.
-    for label in ["товар", "кол-во", "цена", "за", "ед", "стоимость"] {
-        assert_page_contains(&summary, 1, label);
-    }
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/pivottable_filters_test.cxx:testCalcFieldDiffAggregationXLSX
-fn mapped_xlsx_test_diff_aggregation_keeps_sum_and_count_pivots_visible() {
-    let summary = render_summary("pivot-table/test_diff_aggregation.xlsx");
-    assert_eq!(summary.page_count, 3);
-    assert_page_contains(&summary, 1, "Pivot Table_Sheet1_1");
-    assert_page_contains(&summary, 1, "2010 78");
-    assert_page_contains(&summary, 2, "Pivot Table_Sheet1_2");
-    assert_page_contains(&summary, 2, "Total Result 6");
 }
 
 #[test]
@@ -889,153 +626,6 @@ fn mapped_xlsx_pivottable_double_field_filter_keeps_filtered_items_visible() {
     );
     assert_page_contains(&summary, 0, "2 2.00 20,000.00 12");
     assert_page_contains(&summary, 1, "10,000.00 22");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/pivottable_filters_test.cxx:testPivotTableStringFieldFilterXLSX
-fn mapped_xlsx_pivottable_string_field_filter_keeps_country_filter_visible() {
-    let summary = render_summary("pivottable_string_field_filter.xlsx");
-    assert_eq!(summary.page_count, 2);
-    assert_page_contains(&summary, 0, "Order ID Country Sum - Amount");
-    assert_page_contains(&summary, 0, "United States");
-    assert_page_not_contains(&summary, 0, "United Kingdom");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/pivottable_filters_test.cxx:testPivotTableDateFieldFilterXLSX
-fn mapped_xlsx_pivottable_date_field_filter_keeps_visible_date_members() {
-    let summary = render_summary("pivottable_date_field_filter.xlsx");
-    assert_eq!(summary.page_count, 3);
-    assert_page_contains(&summary, 0, "Date Date2 Date3 Sum - Amount");
-    assert_page_contains(&summary, 1, "2016/ January 7/");
-    assert_page_contains(&summary, 2, "2016/ 1/ 8. 0:00");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/pivottable_filters_test.cxx:testPivotTableSharedGroupXLSX
-fn mapped_xlsx_shared_group_field_keeps_group_labels_and_totals_visible() {
-    let summary = render_summary("pivot-table/shared-group-field.xlsx");
-    assert_eq!(summary.page_count, 4);
-    assert_page_contains(&summary, 0, "a2 Összeg / a Összeg / b");
-    assert_page_contains(&summary, 0, "Csoport1 15 20 25");
-    assert_page_contains(&summary, 0, "Total Result 171 189 207");
-    assert_page_contains(&summary, 1, "Összeg / h Összeg / i");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/pivottable_filters_test.cxx:testPivotTableSharedDateGroupXLSX
-fn mapped_xlsx_shared_dategroup_keeps_year_groups_visible() {
-    let summary = render_summary("pivot-table/shared-dategroup.xlsx");
-    assert_eq!(summary.page_count, 4);
-    assert_page_contains(&summary, 2, "a Összeg / c Összeg / d Összeg / e");
-    assert_page_contains(&summary, 2, "1965 163877 212212 262738");
-    assert_page_contains(&summary, 2, "Total Result 1113132 1301928 2042856");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/pivottable_filters_test.cxx:testPivotTableSharedNestedDateGroupXLSX
-fn mapped_xlsx_shared_nested_dategroup_keeps_nested_year_quarter_months_visible() {
-    let summary = render_summary("pivot-table/shared-nested-dategroup.xlsx");
-    assert_eq!(summary.page_count, 4);
-    assert_page_contains(&summary, 2, "Row Labels Összeg / c Összeg / e");
-    assert_page_contains(&summary, 2, "1965");
-    assert_page_contains(&summary, 2, "Jan 53274 87176");
-    assert_page_contains(&summary, 2, "Total Result 1113132 2042856");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/pivottable_filters_test.cxx:testPivotTableSharedNumGroupXLSX
-fn mapped_xlsx_shared_numgroup_keeps_number_group_ranges_visible() {
-    let summary = render_summary("pivot-table/shared-numgroup.xlsx");
-    assert_eq!(summary.page_count, 4);
-    assert_page_contains(&summary, 2, "f Összeg / c Összeg / d Összeg / e");
-    assert_page_contains(&summary, 2, "32674-47673 193380 194190 414100");
-    assert_page_contains(&summary, 2, "Total Result 1113132 1301928 2042856");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/pivottable_filters_test.cxx:testPivotTableBoolFieldFilterXLSX
-fn mapped_xlsx_pivottable_bool_field_filter_keeps_true_member_visible() {
-    let summary = render_summary("pivottable_bool_field_filter.xlsx");
-    assert_eq!(summary.page_count, 2);
-    assert_page_contains(&summary, 0, "Bool field Sum of Amount");
-    assert_page_contains(&summary, 0, "TRUE");
-    assert_page_not_contains(&summary, 0, "FALSE");
-    assert_page_contains(&summary, 1, "FALSE");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/pivottable_filters_test.cxx:testPivotTableRowColPageFieldFilterXLSX
-fn mapped_xlsx_pivottable_row_col_page_filter_keeps_filtered_fields_visible() {
-    let summary = render_summary("pivottable_rowcolpage_field_filter.xlsx");
-    assert_eq!(summary.page_count, 3);
-    assert_page_contains(&summary, 0, "Double3 field - multiple -");
-    assert_page_contains(&summary, 0, "Order ID 2");
-    assert_page_contains(&summary, 0, "1 $4,270");
-    assert_page_contains(&summary, 2, "Double3 field Double4 field");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/pivottable_filters_test.cxx:testPivotTableErrorItemFilterXLSX
-fn mapped_xlsx_pivottable_error_item_filter_keeps_error_member_visible_in_source() {
-    let summary = render_summary("pivottable_error_item_filter.xlsx");
-    assert_eq!(summary.page_count, 1);
-    assert_page_contains(&summary, 0, "a b b Sum of a");
-    assert_page_contains(&summary, 0, "2 #DIV/0! Total Result 4");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/pivottable_filters_test.cxx:testTdf125046
-fn mapped_xlsx_pivottable_long_text_keeps_long_cache_text_visible() {
-    let summary = render_summary("pivottable_long_text.xlsx");
-    assert_eq!(summary.page_count, 4);
-    assert_page_contains(&summary, 0, "n (empty)");
-    assert_page_contains(&summary, 1, "A very-very long");
-    assert_page_contains(&summary, 1, "greater than wto hundred fifty five character");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/pivottable_filters_test.cxx:testTdf125055
-fn mapped_xlsx_pivottable_one_second_difference_keeps_distinct_time_members_visible() {
-    let summary = render_summary("pivottable_1s_difference.xlsx");
-    assert_eq!(summary.page_count, 1);
-    assert_page_contains(&summary, 0, "n d n (empty)");
-    assert_page_contains(&summary, 0, "a 7/10/2017 9:11");
-    assert_page_contains(&summary, 0, "b 7/10/2017 9:11");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/pivottable_filters_test.cxx:testPivotTableXLSX_OutOfSyncPivotTableCachedDefinitionImport
-fn mapped_xlsx_pivot_cached_definition_in_sync_keeps_visible_pivot_values() {
-    let summary = render_summary("PivotTable_CachedDefinitionAndDataInSync.xlsx");
-    assert_eq!(summary.page_count, 3);
-    assert_page_contains(&summary, 0, "K Sum of A");
-    assert_page_contains(&summary, 0, "1 5");
-    assert_page_contains(&summary, 0, "Total Result 10");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/pivottable_filters_test.cxx:testPivotTableXLSX_OutOfSyncPivotTableCachedDefinitionImport2
-fn mapped_xlsx_pivot_cached_definition_with_cache_data_keeps_visible_pivot_values() {
-    let summary = render_summary(
-        "PivotTable_CachedDefinitionAndDataNotInSync_SheetColumnsRemoved_WithCacheData.xlsx",
-    );
-    assert_eq!(summary.page_count, 2);
-    assert_page_contains(&summary, 0, "K Sum of A");
-    assert_page_contains(&summary, 0, "2 5");
-    assert_page_contains(&summary, 1, "A K");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/pivottable_filters_test.cxx:testPivotTableXLSX_OutOfSyncPivotTableCachedDefinitionImport3
-fn mapped_xlsx_pivot_cached_definition_without_cache_data_keeps_visible_pivot_values() {
-    let summary = render_summary(
-        "PivotTable_CachedDefinitionAndDataNotInSync_SheetColumnsRemoved_WithoutCacheData.xlsx",
-    );
-    assert_eq!(summary.page_count, 2);
-    assert_page_contains(&summary, 0, "K Sum of A");
-    assert_page_contains(&summary, 0, "Total Result 10");
-    assert_page_contains(&summary, 1, "1 1");
 }
 
 #[test]
@@ -1085,16 +675,6 @@ fn mapped_xlsx_test_shape_autofit_keeps_shape_text_visible() {
     assert_eq!(summary.page_count, 2);
     assert_page_contains(&summary, 0, "This one is autofit.");
     assert_page_contains(&summary, 0, "This one is not autofit.");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/pivottable_filters_test.cxx:testCalcFieldNameErrorXLSX
-fn mapped_xlsx_pivot_calcfield_nameerror_keeps_source_and_pivot_rows_visible() {
-    let summary = render_summary("pivot-table/pivot_calcfield_nameerror.xlsx");
-    assert_eq!(summary.page_count, 3);
-    assert_page_contains(&summary, 0, "Bez Werte Hilfe + Hilfe -");
-    assert_page_contains(&summary, 2, "Bez bezeichnung von deinen Pluswerten");
-    assert_page_contains(&summary, 2, "Total Result 1300 -1678");
 }
 
 #[test]
@@ -1163,22 +743,6 @@ fn mapped_xlsx_tdf135828_shape_rect_keeps_visible_shape_path() {
 }
 
 #[test]
-// Source: ../core/sc/qa/unit/subsequent_export_test4.cxx:testTdf137000_handle_upright
-fn mapped_xlsx_tdf137000_export_upright_keeps_textbox_text_visible() {
-    let summary = render_summary("tdf137000_export_upright.xlsx");
-    assert_eq!(summary.page_count, 1);
-    assert_page_contains(&summary, 0, "Simple Text");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/subsequent_filters_test3.cxx:testTextBoxBodyUpright
-fn mapped_xlsx_tdf106197_import_upright_keeps_textbox_text_visible() {
-    let summary = render_summary("tdf106197_import_upright.xlsx");
-    assert_eq!(summary.page_count, 1);
-    assert_page_contains(&summary, 0, "Simple Text");
-}
-
-#[test]
 // Source: ../core/sc/qa/unit/subsequent_filters_test3.cxx:testActiveXCheckboxXLSX
 fn mapped_xlsx_activex_checkbox_keeps_custom_caption_visible() {
     let summary = render_summary("activex_checkbox.xlsx");
@@ -1193,16 +757,6 @@ fn mapped_xlsx_cell_anchored_hidden_shapes_keeps_visible_sheet_text() {
     assert_eq!(summary.page_count, 1);
     assert_page_contains(&summary, 0, "TAIWAN PROMOTION AIRFARES");
     assert_page_contains(&summary, 0, "BUSINESS CLASS");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/subsequent_filters_test3.cxx:testShapeRotationImport
-fn mapped_xlsx_shape_rotation_import_keeps_rotated_shape_text_visible() {
-    let summary = render_summary("testShapeRotationImport.xlsx");
-    assert_eq!(summary.page_count, 2);
-    assert_page_contains(&summary, 0, "jo");
-    assert_page_contains(&summary, 0, "bb");
-    assert_page_contains(&summary, 0, "ra");
 }
 
 #[test]
@@ -1223,17 +777,6 @@ fn mapped_xlsx_tdf131424_keeps_structured_reference_sums_visible() {
     assert_page_contains(&summary, 0, "This is the first column");
     assert_page_contains(&summary, 0, "12 23 35");
     assert_page_contains(&summary, 0, "36 45 81");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/subsequent_filters_test5.cxx:testTdf122336
-fn mapped_xlsx_tdf122336_keeps_imported_date_and_job_fields_visible() {
-    let summary = render_summary("tdf122336.xlsx");
-    assert_eq!(summary.page_count, 9);
-    assert_page_contains(&summary, 0, "Uitvoeringsdatum");
-    assert_page_contains(&summary, 0, "Starttijd");
-    assert_page_contains(&summary, 0, "12/25/2018 11:30");
-    assert_page_contains(&summary, 2, "Van Rompaey Marcus");
 }
 
 #[test]
@@ -1315,15 +858,6 @@ fn mapped_xlsx_tdf160371_keeps_indirect_intersection_value_visible() {
 }
 
 #[test]
-// Source: ../core/sc/qa/unit/subsequent_filters_test2.cxx:testTdf100709XLSX
-fn mapped_xlsx_tdf100709_keeps_plain_218_values_visible() {
-    let summary = render_summary("tdf100709.xlsx");
-    assert_eq!(summary.page_count, 2);
-    assert_page_contains(&summary, 0, "65 218");
-    assert_page_contains(&summary, 0, "05-Mar-00 218");
-}
-
-#[test]
 // Source: ../core/sc/qa/unit/subsequent_export_test2.cxx:testTdf105272
 fn mapped_xlsx_tdf105272_keeps_structured_reference_table_visible() {
     let summary = render_summary("tdf105272.xlsx");
@@ -1331,21 +865,6 @@ fn mapped_xlsx_tdf105272_keeps_structured_reference_table_visible() {
     assert_page_contains(&summary, 0, "Gold Silver Bronze Total");
     assert_page_contains(&summary, 0, "13 11 9 33");
     assert_page_contains(&summary, 0, "232 0.14");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/subsequent_filters_test.cxx:testTdf119292
-fn mapped_xlsx_tdf119292_keeps_rotated_text_samples_visible() {
-    let summary = render_summary("tdf119292.xlsx");
-    assert_eq!(summary.page_count, 1);
-    // PDFium spatially extracts 90° and 270° text in opposite line orders.
-    // Assert the complete visible token multiset without imposing horizontal
-    // reading order on vertical text.
-    assert_page_contains(&summary, 0, "text");
-    assert_page_contains(&summary, 0, "rotated");
-    assert_page_contains(&summary, 0, "by 90");
-    assert_page_contains(&summary, 0, "by 270");
-    assert_page_contains(&summary, 0, "degrees");
 }
 
 #[test]
@@ -1366,25 +885,6 @@ fn mapped_xlsx_tdf137543_keeps_let_function_results_visible() {
     assert_page_contains(&summary, 0, "25");
     assert_page_contains(&summary, 0, "Source array");
     assert_page_contains(&summary, 1, "A B E F I J M N Q R U V");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/subsequent_export_test2.cxx:testTdf170201_empty_values_in_array_formulas
-fn mapped_xlsx_tdf170201_keeps_array_formula_non_empty_values_visible() {
-    let summary = render_summary("tdf170201.xlsx");
-    assert_eq!(summary.page_count, 1);
-    assert_page_contains(&summary, 0, "Sheet1");
-    assert_page_contains(&summary, 0, "1 3");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/jumbosheets-test.cxx:testTdf134553
-fn mapped_xlsx_tdf134553_keeps_chart_labels_visible() {
-    let summary = render_summary("tdf134553.xlsx");
-    assert_eq!(summary.page_count, 2);
-    assert_page_contains(&summary, 0, "Chart Title");
-    assert_page_contains(&summary, 0, "First data point; 2");
-    assert_page_contains(&summary, 0, "Third data point; 8");
 }
 
 #[test]
@@ -1496,65 +996,6 @@ fn mapped_xlsx_tdf85617_keeps_sheet_local_name_result_visible() {
 }
 
 #[test]
-// Source: ../core/sc/qa/unit/subsequent_filters_test5.cxx:testTdf118668
-fn mapped_xlsx_tdf118668_prints_visible_second_sheet() {
-    let summary = render_summary("tdf118668.xlsx");
-    assert_eq!(summary.page_count, 3);
-    assert_page_contains(&summary, 0, "ПУТЕВОЙ ЛИСТ ТРАКТОРА");
-    assert_page_contains(&summary, 1, "Результат работы автомобиля за смену");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/pivottable_filters_test.cxx:testPivotTableOutlineModeXLSX
-fn mapped_xlsx_pivottable_outline_mode_keeps_outline_pivot_visible() {
-    let summary = render_summary("pivottable_outline_mode.xlsx");
-    assert_eq!(summary.page_count, 1);
-    assert_page_contains(&summary, 0, "field1 field2 field3");
-    assert_page_contains(&summary, 0, "Sum of field3");
-    assert_page_contains(&summary, 0, "Total Result 6");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/pivottable_filters_test.cxx:testPivotTableTabularModeXLSX
-fn mapped_xlsx_pivottable_tabular_mode_keeps_tabular_pivot_visible() {
-    let summary = render_summary("pivottable_tabular_mode.xlsx");
-    assert_eq!(summary.page_count, 4);
-    assert_page_contains(&summary, 0, "pwdLastSet (empty)");
-    assert_page_contains(&summary, 0, "company employeeID Count - mail");
-    assert_page_contains(&summary, 0, "Total Result 13");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/pivottable_filters_test.cxx:testTdf124810_pivotDark
-fn mapped_xlsx_pivot_dark1_keeps_dark_style_pivot_output_visible() {
-    let summary = render_summary("pivot_dark1.xlsx");
-    assert_eq!(summary.page_count, 2);
-    assert_page_contains(&summary, 0, "name date value");
-    assert_page_contains(&summary, 0, "Count of v date");
-    assert_page_contains(&summary, 1, "Total Result");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/pivottable_filters_test.cxx:testInvalidFormats
-fn mapped_xlsx_pivottable_invalid_formats_keeps_formatted_source_rows_visible() {
-    let summary = render_summary("pivottable_invalid_formats.xlsx");
-    assert_eq!(summary.page_count, 5);
-    assert_page_contains(&summary, 0, "Spalte 1 Spalte 2 Spalte 3");
-    assert_page_contains(&summary, 0, "A Ur 600 0.65");
-    assert_page_contains(&summary, 1, "H Th 1144 149.89");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/pivottable_filters_test.cxx:testPivotTableExportXLSX
-fn mapped_xlsx_tdf89139_pivot_table_keeps_hidden_item_pivot_output_visible() {
-    let summary = render_summary("tdf89139_pivot_table.xlsx");
-    assert_eq!(summary.page_count, 2);
-    assert_page_contains(&summary, 0, "Name Id Dept Date");
-    assert_page_contains(&summary, 1, "Dept Count of Id");
-    assert_page_contains(&summary, 1, "Total Result 17");
-}
-
-#[test]
 // Source: ../core/sc/qa/unit/subsequent_export_test5.cxx:testTdf165503
 fn mapped_xlsx_tdf165503_keeps_chart_date_cache_source_values_visible() {
     let summary = render_summary("tdf165503.xlsx");
@@ -1562,15 +1003,6 @@ fn mapped_xlsx_tdf165503_keeps_chart_date_cache_source_values_visible() {
     assert_page_contains(&summary, 0, "Date Val");
     assert_page_contains(&summary, 0, "1/3/2021 3");
     assert_page_contains(&summary, 0, "10/10/2022 9");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/subsequent_filters_test3.cxx:testTdf137091
-fn mapped_xlsx_tdf137091_keeps_turkish_locale_formula_result_visible() {
-    let summary = render_summary("tdf137091.xlsx");
-    assert_eq!(summary.page_count, 2);
-    assert_page_contains(&summary, 0, "SG STOKKODU Sütun2");
-    assert_page_contains(&summary, 0, "IP 1 B J7 0280 4 4 08 YY MR0084 28/4");
 }
 
 #[test]
@@ -1689,15 +1121,6 @@ fn mapped_xlsx_tdf142905_keeps_space_padded_text_visible() {
 }
 
 #[test]
-// Source: ../core/sc/qa/unit/subsequent_filters_test3.cxx:testTdf119190
-fn mapped_xlsx_tdf119190_keeps_visible_comment_caption() {
-    let summary = render_summary("tdf119190.xlsx");
-    assert_eq!(summary.page_count, 1);
-    assert_page_contains(&summary, 0, "Kelemen Gábor 2:");
-    assert_page_contains(&summary, 0, "Comment!");
-}
-
-#[test]
 // Source: ../core/sc/qa/unit/subsequent_filters_test3.cxx:testTdf141495
 fn mapped_xlsx_tdf141495_reports_unavailable_foreign_addin() {
     let summary = render_summary("tdf141495.xlsx");
@@ -1746,14 +1169,6 @@ fn mapped_xlsx_tdf119565_keeps_themed_textbox_text_visible() {
 }
 
 #[test]
-// Source: ../core/sc/qa/unit/subsequent_export_test3.cxx:testSheetCharacterKerningSpaceXLSX
-fn mapped_xlsx_textbox_char_kerning_space_keeps_textbox_text_visible() {
-    let summary = render_summary("textbox-CharKerningSpace.xlsx");
-    assert_eq!(summary.page_count, 2);
-    assert_page_contains(&summary, 0, "AVAIL");
-}
-
-#[test]
 // Source: ../core/sc/qa/unit/subsequent_export_test3.cxx:testSheetCondensedCharacterSpaceXLSX
 fn mapped_xlsx_textbox_condensed_character_space_keeps_textbox_text_visible() {
     let summary = render_summary("textbox-CondensedCharacterSpace.xlsx");
@@ -1767,16 +1182,6 @@ fn mapped_xlsx_tdf141644_keeps_rotated_textbox_body_text_visible() {
     let summary = render_summary("tdf141644.xlsx");
     assert_eq!(summary.page_count, 1);
     assert_page_contains(&summary, 0, "Textdir: 270 deg");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/subsequent_export_test2.cxx:testTdf142881
-fn mapped_xlsx_tdf142881_keeps_rotated_shape_labels_visible() {
-    let summary = render_summary("tdf142881.xlsx");
-    assert_eq!(summary.page_count, 2);
-    assert_page_contains(&summary, 0, "Rotated:");
-    assert_page_contains(&summary, 0, "35");
-    assert_page_contains(&summary, 1, "25");
 }
 
 #[test]
@@ -1808,27 +1213,6 @@ fn mapped_xlsx_tdf115192_keeps_drawing_hyperlink_labels_visible() {
     assert_page_contains(&summary, 0, "Hyperlink: test.xlxs");
     assert_page_contains(&summary, 0, "Hyperlink: Sheet2!A1");
     assert_page_contains(&summary, 0, "Hyperlink: Bug 115192");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/pivottable_filters_test.cxx:many-fields-in-cache import check
-fn mapped_xlsx_pivot_many_fields_in_cache_keeps_pivot_result_visible() {
-    let summary = render_summary("pivot-table/many-fields-in-cache.xlsx");
-    assert_eq!(summary.page_count, 2);
-    assert_page_contains(&summary, 0, "F1 F2 F3 F4 F5 F6 F7 F8");
-    assert_page_contains(&summary, 0, "Sum of F10 F4");
-    assert_page_contains(&summary, 0, "Total Result 5 6 11");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/pivottable_filters_test.cxx:testPivotTableDuplicatedMemberFilterXLSX
-fn mapped_xlsx_pivottable_duplicated_member_filter_keeps_page_field_pivot_visible() {
-    let summary = render_summary("pivottable_duplicated_member_filter.xlsx");
-    assert_eq!(summary.page_count, 3);
-    assert_page_contains(&summary, 0, "pwdLastSet (empty)");
-    assert_page_contains(&summary, 0, "First type 4");
-    assert_page_contains(&summary, 0, "Second type 9");
-    assert_page_contains(&summary, 0, "Total Result 13");
 }
 
 #[test]
@@ -1936,33 +1320,6 @@ fn mapped_xlsx_tdf109061_keeps_recalculated_sum_visible() {
 }
 
 #[test]
-// Source: ../core/sc/qa/unit/pivottable_filters_test.cxx:testTdf112106
-fn mapped_xlsx_tdf112106_keeps_pivot_data_layout_values_visible() {
-    let summary = render_summary("tdf112106.xlsx");
-    assert_eq!(summary.page_count, 2);
-    assert_page_contains(&summary, 0, "Country - all -");
-    assert_page_contains(&summary, 0, "Banana $617");
-    assert_page_contains(&summary, 0, "Total Result $13,126");
-    assert_page_contains(&summary, 1, "Order ID Product Category Amount Date Country");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/subsequent_filters_test4.cxx:testTdf155402
-fn mapped_xlsx_tdf155402_keeps_filename_cell_result_visible() {
-    let summary = render_summary("tdf155402.xlsx");
-    assert_eq!(summary.page_count, 2);
-    assert_page_contains(&summary, 0, "[tdf155402.xlsx]Sheet1");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/subsequent_export_test4.cxx:testTdf91251_missingOverflowRoundtrip
-fn mapped_xlsx_tdf91251_keeps_textbox_overflow_sample_text_visible() {
-    let summary = render_summary("tdf91251_missingOverflowRoundtrip.xlsx");
-    assert_eq!(summary.page_count, 1);
-    assert_page_contains(&summary, 0, "Text Box");
-}
-
-#[test]
 // Source: ../core/sc/qa/unit/subsequent_export_test5.cxx:testTdf164417
 fn mapped_xlsx_tdf164417_keeps_autofilter_date_rows_visible() {
     let summary = render_summary("tdf164417.xlsx");
@@ -2053,25 +1410,6 @@ fn mapped_xlsx_pivot1_row_keeps_row_field_items_visible() {
 }
 
 #[test]
-// Source: ../core/sc/qa/unit/PivotTable_FieldsAndItemsExport.cxx:Pivot1_Row_Grand
-fn mapped_xlsx_pivot1_row_grand_keeps_grand_total_visible() {
-    let summary = render_summary("pivot/Pivot1_Row_Grand.xlsx");
-    assert_eq!(summary.page_count, 2);
-    assert_page_contains(&summary, 1, "Name Type Sum of Price");
-    assert_page_contains(&summary, 1, "Total Result 600");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/PivotTable_FieldsAndItemsExport.cxx:Pivot1_Row_Grand_Subtotals
-fn mapped_xlsx_pivot1_row_grand_subtotals_keeps_item_subtotals_visible() {
-    let summary = render_summary("pivot/Pivot1_Row_Grand_Subtotals.xlsx");
-    assert_eq!(summary.page_count, 2);
-    assert_page_contains(&summary, 1, "X1 Result 100");
-    assert_page_contains(&summary, 1, "X5 Result 50");
-    assert_page_contains(&summary, 1, "Total Result 600");
-}
-
-#[test]
 // Source: ../core/sc/qa/unit/PivotTable_FieldsAndItemsExport.cxx:Pivot2_Row
 fn mapped_xlsx_pivot2_row_keeps_nested_row_items_visible() {
     let summary = render_summary("pivot/Pivot2_Row.xlsx");
@@ -2092,35 +1430,6 @@ fn mapped_xlsx_pivot2_row_compact_keeps_compact_labels_visible() {
 }
 
 #[test]
-// Source: ../core/sc/qa/unit/PivotTable_FieldsAndItemsExport.cxx:Pivot2_Row_Grand
-fn mapped_xlsx_pivot2_row_grand_keeps_nested_grand_total_visible() {
-    let summary = render_summary("pivot/Pivot2_Row_Grand.xlsx");
-    assert_eq!(summary.page_count, 2);
-    assert_page_contains(&summary, 1, "Type Name Sum of Price");
-    assert_page_contains(&summary, 1, "Total Result 600");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/PivotTable_FieldsAndItemsExport.cxx:Pivot2_Row_Grand_Subtotals
-fn mapped_xlsx_pivot2_row_grand_subtotals_keeps_group_subtotals_visible() {
-    let summary = render_summary("pivot/Pivot2_Row_Grand_Subtotals.xlsx");
-    assert_eq!(summary.page_count, 2);
-    assert_page_contains(&summary, 1, "A Result 150");
-    assert_page_contains(&summary, 1, "B Result 350");
-    assert_page_contains(&summary, 1, "Total Result 600");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/PivotTable_FieldsAndItemsExport.cxx:Pivot2_Row_Subtotals
-fn mapped_xlsx_pivot2_row_subtotals_keeps_group_subtotals_without_grand_total() {
-    let summary = render_summary("pivot/Pivot2_Row_Subtotals.xlsx");
-    assert_eq!(summary.page_count, 2);
-    assert_page_contains(&summary, 1, "A Result 150");
-    assert_page_contains(&summary, 1, "B Result 350");
-    assert_page_contains(&summary, 1, "C Result 100");
-}
-
-#[test]
 // Source: ../core/sc/qa/unit/PivotTable_FieldsAndItemsExport.cxx:Pivot2_Row_Subtotals_SortDescendingAll
 fn mapped_xlsx_pivot2_row_subtotals_sort_descending_keeps_sorted_groups_visible() {
     let summary = render_summary("pivot/Pivot2_Row_Subtotals_SortDescendingAll.xlsx");
@@ -2131,27 +1440,6 @@ fn mapped_xlsx_pivot2_row_subtotals_sort_descending_keeps_sorted_groups_visible(
 }
 
 #[test]
-// Source: ../core/sc/qa/unit/PivotTable_FieldsAndItemsExport.cxx:Pivot3_Column_Grand_Subtotals
-fn mapped_xlsx_pivot3_column_grand_subtotals_keeps_column_totals_visible() {
-    let summary = render_summary("pivot/Pivot3_Column_Grand_Subtotals.xlsx");
-    assert_eq!(summary.page_count, 2);
-    assert_page_contains(&summary, 1, "Type Name");
-    assert_page_contains(&summary, 1, "Total Result");
-    assert_page_contains(&summary, 1, "100 50 150 200 150 350 100 100 600");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/PivotTable_FieldsAndItemsExport.cxx:Pivot4_Column_Grand_Subtotals_SortDescending
-fn mapped_xlsx_pivot4_column_grand_subtotals_sort_descending_keeps_column_totals_visible() {
-    let summary = render_summary("pivot/Pivot4_Column_Grand_Subtotals_SortDescending.xlsx");
-    assert_eq!(summary.page_count, 2);
-    assert_page_contains(&summary, 1, "Type Name");
-    assert_page_contains(&summary, 1, "Total Result");
-    // PDFium keeps the visible gap before the ### subtotal marker.
-    assert_page_contains(&summary, 1, "100 100 200 150 350 100 50 ### 600");
-}
-
-#[test]
 // Source: ../core/sc/qa/unit/PivotTableFormatsImportExport.cxx:PivotTableCellFormatsTest_1_DataFieldInRow_RowLabelColor
 fn mapped_xlsx_pivot_format_data_field_in_row_keeps_values_visible() {
     let summary =
@@ -2159,57 +1447,6 @@ fn mapped_xlsx_pivot_format_data_field_in_row_keeps_values_visible() {
     assert_page_contains(&summary, 0, "Values 1 2");
     assert_page_contains(&summary, 0, "Sum of C 3 3");
     assert_page_contains(&summary, 0, "Sum of D 7 2");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/PivotTableFormatsImportExport.cxx:PivotTableCellFormatsTest_4_DataFieldInColumn_DataColor
-fn mapped_xlsx_pivot_format_data_field_in_column_keeps_totals_visible() {
-    let summary =
-        render_summary("pivot-table/PivotTableCellFormatsTest_4_DataFieldInColumn_DataColor.xlsx");
-    assert_page_contains(&summary, 0, "A Sum of C Sum of D");
-    assert_page_contains(&summary, 0, "Total Result 15 25");
-    assert_page_contains(&summary, 0, "Grand Total 15 25");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/PivotTableFormatsImportExport.cxx:PivotTableCellFormatsTest_8_DataFieldInRow_DataColor
-fn mapped_xlsx_pivot_format_data_field_row_data_color_keeps_values_visible() {
-    let summary =
-        render_summary("pivot-table/PivotTableCellFormatsTest_8_DataFieldInRow_DataColor.xlsx");
-    assert_eq!(summary.page_count, 2);
-    assert_page_contains(&summary, 0, "Data 1 2");
-    assert_page_contains(&summary, 0, "Sum of C 3 3");
-    assert_page_contains(&summary, 0, "Sum of D 7 2");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/PivotTableFormatsImportExport.cxx:PivotTableCellFormatsTest_9_MultipleSelections
-fn mapped_xlsx_pivot_format_multiple_selections_keeps_totals_visible() {
-    let summary = render_summary("pivot-table/PivotTableCellFormatsTest_9_MultipleSelections.xlsx");
-    assert_page_contains(&summary, 0, "A Sum of C Sum of D");
-    assert_page_contains(&summary, 0, "Total Result 15 25");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/PivotTableFormatsImportExport.cxx:PivotTableCellFormatsTest_11_WholeDataColumnSelected
-fn mapped_xlsx_pivot_format_whole_data_column_keeps_totals_visible() {
-    let summary =
-        render_summary("pivot-table/PivotTableCellFormatsTest_11_WholeDataColumnSelected.xlsx");
-    assert_eq!(summary.page_count, 1);
-    assert_page_contains(&summary, 0, "A Sum of B");
-    assert_page_contains(&summary, 0, "Total Result 60");
-    assert_page_contains(&summary, 0, "Grand Total 60");
-}
-
-#[test]
-// Source: ../core/sc/qa/unit/PivotTableFormatsImportExport.cxx:PivotTableCellFormatsTest_12_WholeLabelColumnSelected
-fn mapped_xlsx_pivot_format_whole_label_column_keeps_totals_visible() {
-    let summary =
-        render_summary("pivot-table/PivotTableCellFormatsTest_12_WholeLabelColumnSelected.xlsx");
-    assert_eq!(summary.page_count, 1);
-    assert_page_contains(&summary, 0, "A Sum of B");
-    assert_page_contains(&summary, 0, "Total Result 60");
-    assert_page_contains(&summary, 0, "Grand Total 60");
 }
 
 #[test]

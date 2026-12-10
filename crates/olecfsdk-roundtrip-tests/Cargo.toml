@@ -7,7 +7,7 @@ publish.workspace = true
 license.workspace = true
 build = "build.rs"
 
-[dependencies]
+[dev-dependencies]
 olecfsdk = { workspace = true }
 olecfsdk-corpus-test-support = { workspace = true }
 

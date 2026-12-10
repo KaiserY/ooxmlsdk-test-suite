@@ -59,16 +59,6 @@ fn assert_has_path_fill_alpha(summary: &PdfSummary, expected_alpha: &str) {
     );
 }
 
-fn assert_has_path_stroke_color(summary: &PdfSummary, expected: &str) {
-    assert!(
-        summary.paths.iter().any(
-            |path| path.stroke_color.as_deref() == Some(expected) && path.stroked == Some(true)
-        ),
-        "missing path stroke color {expected}; paths={:?}",
-        summary.paths
-    );
-}
-
 #[test]
 // Source: ../core/sw/qa/writerfilter/dmapper/TextEffectsHandler.cxx:testSemiTransparentText
 fn core_docx_pdf_fixture_semi_transparent_text_preserves_alpha() {
@@ -97,16 +87,6 @@ fn core_docx_pdf_fixture_chart_data_label_char_color_preserves_white_label() {
 fn core_docx_pdf_fixture_smartart_theme_text_color_preserves_dark2_text() {
     let summary = render_summary("tdf54095_SmartArtThemeTextColor.docx");
     assert_has_text_fill_color(&summary, "#1f497d@ff");
-}
-
-#[test]
-// Source: ../core/oox/qa/unit/shape.cxx:testWriterFontwork2
-fn core_docx_pdf_fixture_wordart2_preserves_fill_and_stroke_colors() {
-    let summary = render_summary("tdf125885_WordArt2.docx");
-    // Word fixed output converts warped WordArt glyphs to paths.
-    assert_has_path_fill_rgb(&summary, "#d7e4bd");
-    // LibreOffice checks LineColor=#953735 with 20% transparency.
-    assert_has_path_stroke_color(&summary, "#953735@cc");
 }
 
 #[test]

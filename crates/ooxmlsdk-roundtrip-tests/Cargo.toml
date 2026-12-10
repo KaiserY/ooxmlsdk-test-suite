@@ -7,7 +7,7 @@ publish.workspace = true
 license.workspace = true
 build = "build.rs"
 
-[dependencies]
+[dev-dependencies]
 ooxmlsdk-corpus-test-support = { workspace = true }
 
 [build-dependencies]

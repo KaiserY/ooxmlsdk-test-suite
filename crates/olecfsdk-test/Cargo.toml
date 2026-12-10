@@ -8,13 +8,13 @@ license.workspace = true
 
 [dependencies]
 olecfsdk = { workspace = true }
-olecfsdk-ooxml = { workspace = true }
 olecfsdk-corpus-test-support = { workspace = true }
 ooxmlsdk = { workspace = true, features = ["parts"] }
 serde = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]
+olecfsdk-ooxml = { workspace = true }
 criterion = { workspace = true }
 zip = { workspace = true }
 

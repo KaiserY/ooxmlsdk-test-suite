@@ -281,34 +281,12 @@ fn assert_page_path_count_at_least(summary: &PdfSummary, page_index: usize, expe
     );
 }
 
-fn assert_page_filled_path_count(summary: &PdfSummary, page_index: usize, expected: usize) {
-    let count = summary
-        .paths
-        .iter()
-        .filter(|path| path.page_index == page_index)
-        .filter(|path| path.fill_mode.as_deref().is_some_and(|mode| mode != "None"))
-        .count();
-    assert_eq!(
-        count, expected,
-        "filled path count mismatch; paths={:?}",
-        summary.paths
-    );
-}
-
 fn assert_page_text_segment_count(summary: &PdfSummary, page_index: usize, expected: usize) {
     assert_eq!(
         page_text_segment_count(summary, page_index),
         expected,
         "text_segments={:?}",
         summary.text_segments
-    );
-}
-
-fn assert_page_has_no_text(summary: &PdfSummary, page_index: usize) {
-    let text = page_text(summary, page_index);
-    assert!(
-        normalize_space(&text).is_empty(),
-        "expected page {page_index} to have no text; page text:\n{text}"
     );
 }
 
@@ -367,17 +345,6 @@ fn assert_text_object_font_size(summary: &PdfSummary, text: &str, expected_size:
             .iter()
             .any(|object| object.unscaled_font_size == expected_size),
         "missing font size {expected_size:?} for text {text:?}; objects={objects:?}"
-    );
-}
-
-fn assert_has_text_object_font_size(summary: &PdfSummary, expected_size: &str) {
-    assert!(
-        summary
-            .text_objects
-            .iter()
-            .any(|object| object.scaled_font_size == expected_size),
-        "missing text object font size {expected_size:?}; objects={:?}",
-        summary.text_objects
     );
 }
 
@@ -521,14 +488,6 @@ fn path_geometry_bounds(
             top,
         },
     )
-}
-
-fn path_geometry_bounds_all_pages(summary: &PdfSummary) -> Vec<PdfBounds> {
-    summary
-        .paths
-        .iter()
-        .filter_map(path_geometry_bounds)
-        .collect()
 }
 
 fn horizontal_path_bounds_on_page(summary: &PdfSummary, page_index: usize) -> Vec<PdfBounds> {
@@ -750,22 +709,6 @@ fn assert_text_top_from_page_top_close(
     );
 }
 
-fn assert_text_origin_from_page_top_close(
-    summary: &PdfSummary,
-    page_index: usize,
-    text: &str,
-    expected_top: f32,
-    tolerance: f32,
-) {
-    let media_box = parse_pdf_rect(&summary.media_boxes[page_index]).unwrap();
-    let origin_y = text_segment_first_origin_y(summary, page_index, text);
-    let top_from_page_top = media_box.top - origin_y;
-    assert!(
-        (top_from_page_top - expected_top).abs() <= tolerance,
-        "page {page_index} text {text:?} origin {top_from_page_top}pt differs from {expected_top}pt +/- {tolerance}"
-    );
-}
-
 fn text_segment_first_origin_y(summary: &PdfSummary, page_index: usize, text: &str) -> f32 {
     let segment = text_segment_bounds_on_page(summary, page_index, text);
     let first_char = text.chars().next().expect("non-empty text").to_string();
@@ -784,22 +727,6 @@ fn text_segment_first_origin_y(summary: &PdfSummary, page_index: usize, text: &s
         .unwrap_or_else(|| {
             panic!("missing first-character origin for page {page_index} text {text:?}")
         })
-}
-
-fn assert_page_text_below_text(
-    summary: &PdfSummary,
-    page_index: usize,
-    lower_text: &str,
-    upper_text: &str,
-    minimum_gap: f32,
-) {
-    let lower = text_segment_bounds_on_page(summary, page_index, lower_text);
-    let upper = text_segment_bounds_on_page(summary, page_index, upper_text);
-    let gap = upper.top - lower.top;
-    assert!(
-        gap >= minimum_gap,
-        "page {page_index} text {lower_text:?} should be below {upper_text:?} by at least {minimum_gap}pt; gap={gap}; lower={lower:?}; upper={upper:?}"
-    );
 }
 
 fn assert_text_inside_any_path(summary: &PdfSummary, page_index: usize, text: &str) {
@@ -839,25 +766,6 @@ fn assert_text_inside_any_path_with_tolerance(
                 && text_bounds.top <= path.top + tolerance
         }),
         "page {page_index} text {text:?} should be inside a path; text={text_bounds:?}; paths={path_bounds:?}"
-    );
-}
-
-fn assert_text_immediately_above_spanning_horizontal_path(
-    summary: &PdfSummary,
-    page_index: usize,
-    text: &str,
-    maximum_gap: f32,
-) {
-    let text_bounds = text_segment_bounds_on_page(summary, page_index, text);
-    let paths = horizontal_path_bounds_on_page(summary, page_index);
-    assert!(
-        paths.iter().any(|path| {
-            path.left <= text_bounds.left
-                && path.right >= text_bounds.right
-                && text_bounds.bottom >= path.top
-                && text_bounds.bottom - path.top <= maximum_gap
-        }),
-        "page {page_index} text {text:?} should sit immediately above a spanning horizontal path by at most {maximum_gap}pt; text={text_bounds:?}; paths={paths:?}"
     );
 }
 
@@ -916,17 +824,6 @@ fn assert_text_inside_page_path_extents(summary: &PdfSummary, page_index: usize,
     );
 }
 
-fn assert_text_below_any_path_by_at_least(summary: &PdfSummary, text: &str, minimum_gap: f32) {
-    let text_bounds = text_segment_bounds(summary, text);
-    let path_bounds = path_bounds_on_page(summary, 0);
-    assert!(
-        path_bounds
-            .iter()
-            .any(|path| path.bottom - text_bounds.top >= minimum_gap),
-        "text {text:?} should be below a path by at least {minimum_gap}pt; text={text_bounds:?}; paths={path_bounds:?}"
-    );
-}
-
 fn assert_text_top_above_any_image_bottom(summary: &PdfSummary, text: &str) {
     let text_bounds = text_segment_bounds(summary, text);
     let image_bounds = image_bounds_on_page(summary, 0);
@@ -935,16 +832,6 @@ fn assert_text_top_above_any_image_bottom(summary: &PdfSummary, text: &str) {
             .iter()
             .any(|image| text_bounds.top > image.bottom),
         "text {text:?} should start above an image bottom; text={text_bounds:?}; images={image_bounds:?}"
-    );
-}
-
-fn assert_path_width_close(summary: &PdfSummary, page_index: usize, expected_width: f32) {
-    let bounds = path_bounds_on_page(summary, page_index);
-    assert!(
-        bounds
-            .iter()
-            .any(|bounds| (bounds.width() - expected_width).abs() <= 0.5),
-        "missing page {page_index} path width {expected_width}pt; bounds={bounds:?}"
     );
 }
 
@@ -986,22 +873,6 @@ fn assert_path_geometry_top_from_page_top_close(
     );
 }
 
-fn assert_path_geometry_width_count_close(
-    summary: &PdfSummary,
-    expected_width: f32,
-    expected_count: usize,
-) {
-    let bounds = path_geometry_bounds_all_pages(summary);
-    let count = bounds
-        .iter()
-        .filter(|bounds| (bounds.width() - expected_width).abs() <= 0.5)
-        .count();
-    assert!(
-        count >= expected_count,
-        "expected at least {expected_count} path geometries with width {expected_width}pt, got {count}; bounds={bounds:?}"
-    );
-}
-
 fn assert_path_width_between(
     summary: &PdfSummary,
     page_index: usize,
@@ -1022,20 +893,6 @@ fn assert_path_width_at_least(summary: &PdfSummary, page_index: usize, minimum_w
     assert!(
         bounds.iter().any(|bounds| bounds.width() >= minimum_width),
         "missing page {page_index} path width at least {minimum_width}pt; bounds={bounds:?}"
-    );
-}
-
-fn assert_path_width_at_least_page_fraction(
-    summary: &PdfSummary,
-    page_index: usize,
-    minimum_fraction: f32,
-) {
-    let media_box = parse_pdf_rect(&summary.media_boxes[page_index]).unwrap();
-    let minimum_width = media_box.width() * minimum_fraction;
-    let bounds = path_bounds_on_page(summary, page_index);
-    assert!(
-        bounds.iter().any(|bounds| bounds.width() >= minimum_width),
-        "missing page {page_index} path width at least {minimum_fraction} of page width ({minimum_width}pt); bounds={bounds:?}"
     );
 }
 
@@ -1109,75 +966,6 @@ fn assert_path_height_close(summary: &PdfSummary, page_index: usize, expected_he
     );
 }
 
-fn assert_path_column_span_close(summary: &PdfSummary, page_index: usize, expected_height: f32) {
-    let mut columns: Vec<Vec<PdfBounds>> = Vec::new();
-    for bounds in path_bounds_on_page(summary, page_index) {
-        if let Some(column) = columns
-            .iter_mut()
-            .find(|column| (column[0].left - bounds.left).abs() <= 2.0)
-        {
-            column.push(bounds);
-        } else {
-            columns.push(vec![bounds]);
-        }
-    }
-
-    let mut spans = columns
-        .iter()
-        .map(|column| {
-            let top = column
-                .iter()
-                .map(|bounds| bounds.top)
-                .fold(f32::NEG_INFINITY, f32::max);
-            let bottom = column
-                .iter()
-                .map(|bounds| bounds.bottom)
-                .fold(f32::INFINITY, f32::min);
-            top - bottom
-        })
-        .collect::<Vec<_>>();
-    spans.sort_by(|a, b| a.partial_cmp(b).unwrap());
-    assert!(
-        spans
-            .iter()
-            .any(|height| (height - expected_height).abs() <= 0.5),
-        "missing page {page_index} path column span {expected_height}pt; spans={spans:?}"
-    );
-}
-
-fn assert_text_height_close(summary: &PdfSummary, page_index: usize, expected_height: f32) {
-    let bounds = summary
-        .text_segments
-        .iter()
-        .filter(|segment| segment.page_index == page_index)
-        .filter_map(|segment| parse_pdf_rect(&segment.bounds).ok())
-        .collect::<Vec<_>>();
-    assert!(
-        bounds
-            .iter()
-            .any(|bounds| (bounds.height() - expected_height).abs() <= 0.5),
-        "missing page {page_index} text height {expected_height}pt; bounds={bounds:?}"
-    );
-}
-
-fn assert_any_image_or_path_height_at_least(
-    summary: &PdfSummary,
-    page_index: usize,
-    minimum_height: f32,
-) {
-    let image_bounds = image_bounds_on_page(summary, page_index);
-    let path_bounds = path_bounds_on_page(summary, page_index);
-    assert!(
-        image_bounds
-            .iter()
-            .any(|bounds| bounds.height() >= minimum_height)
-            || path_bounds
-                .iter()
-                .any(|bounds| bounds.height() >= minimum_height),
-        "missing page {page_index} image/path height at least {minimum_height}pt; images={image_bounds:?}; paths={path_bounds:?}"
-    );
-}
-
 fn assert_text_below_any_image(summary: &PdfSummary, text: &str) {
     let text_bounds = text_segment_bounds(summary, text);
     let image_bounds = image_bounds_on_page(summary, 0);
@@ -1206,23 +994,6 @@ fn assert_any_image_near_text_top(summary: &PdfSummary, text: &str, tolerance: f
             .iter()
             .any(|image| (image.top - text_bounds.top).abs() <= tolerance),
         "expected image top near {text:?}; text={text_bounds:?}; images={image_bounds:?}; tolerance={tolerance}"
-    );
-}
-
-fn assert_image_top_from_page_top_close(
-    summary: &PdfSummary,
-    page_index: usize,
-    expected_top: f32,
-    tolerance: f32,
-) {
-    let media_box = parse_pdf_rect(&summary.media_boxes[page_index]).unwrap();
-    let image_bounds = image_bounds_on_page(summary, page_index);
-    assert!(
-        image_bounds.iter().any(|image| {
-            let top_from_page_top = media_box.top - image.top;
-            (top_from_page_top - expected_top).abs() <= tolerance
-        }),
-        "missing page {page_index} image top {expected_top}pt +/- {tolerance} from page top; images={image_bounds:?}"
     );
 }
 
@@ -1327,10 +1098,6 @@ fn assert_any_object_right_from_page_right_close(
             .any(|bounds| (media_box.right - bounds.right - expected_right).abs() <= tolerance),
         "missing page {page_index} object right {expected_right}pt +/- {tolerance} from page right; bounds={bounds:?}; media_box={media_box:?}"
     );
-}
-
-fn assert_path_top_from_page_top_close(summary: &PdfSummary, page_index: usize, expected_top: f32) {
-    assert_path_top_from_page_top_close_with_tolerance(summary, page_index, expected_top, 0.5);
 }
 
 fn assert_path_top_from_page_top_close_with_tolerance(
@@ -1564,22 +1331,6 @@ fn assert_text_segment_width_less_than(
     );
 }
 
-fn assert_text_segment_taller_than_wide(summary: &PdfSummary, page_index: usize, text: &str) {
-    let bounds = text_segment_bounds_on_page(summary, page_index, text);
-    assert!(
-        bounds.height() > bounds.width(),
-        "page {page_index} text {text:?} should be vertically oriented; bounds={bounds:?}"
-    );
-}
-
-fn assert_text_segment_wider_than_tall(summary: &PdfSummary, page_index: usize, text: &str) {
-    let bounds = text_segment_bounds_on_page(summary, page_index, text);
-    assert!(
-        bounds.width() > bounds.height(),
-        "page {page_index} text {text:?} should be horizontally oriented; bounds={bounds:?}"
-    );
-}
-
 fn assert_vertical_text_segment_count_at_least(
     summary: &PdfSummary,
     page_index: usize,
@@ -1647,46 +1398,6 @@ fn max_horizontal_gap_from_bounds(mut bounds: Vec<PdfBounds>) -> f32 {
         }
     }
     max_gap
-}
-
-fn horizontal_char_gap_count_at_least(
-    summary: &PdfSummary,
-    page_index: usize,
-    expected_gap: f32,
-) -> usize {
-    let mut bounds = summary
-        .text_chars
-        .iter()
-        .filter(|ch| page_index == ch.page_index && !ch.text.trim().is_empty())
-        .filter_map(|ch| parse_pdf_rect(&ch.bounds).ok())
-        .collect::<Vec<_>>();
-    bounds.sort_by(|a, b| {
-        b.top
-            .partial_cmp(&a.top)
-            .unwrap()
-            .then_with(|| a.left.partial_cmp(&b.left).unwrap())
-    });
-    bounds
-        .windows(2)
-        .filter(|pair| {
-            let previous = pair[0];
-            let next = pair[1];
-            (previous.top - next.top).abs() <= 2.0 && next.left - previous.right >= expected_gap
-        })
-        .count()
-}
-
-fn assert_horizontal_char_gap_count_at_least(
-    summary: &PdfSummary,
-    page_index: usize,
-    expected_gap: f32,
-    expected_count: usize,
-) {
-    let count = horizontal_char_gap_count_at_least(summary, page_index, expected_gap);
-    assert!(
-        count >= expected_count,
-        "missing page {page_index} character horizontal gaps >= {expected_gap}pt: expected at least {expected_count}, got {count}"
-    );
 }
 
 fn assert_max_horizontal_gap_at_least(summary: &PdfSummary, page_index: usize, expected_gap: f32) {
@@ -1854,26 +1565,6 @@ fn first_two_text_segment_baseline_gap(summary: &PdfSummary, fixture_name: &str)
     (first.bottom - second.bottom).abs()
 }
 
-fn first_path_top_from_page_top(summary: &PdfSummary, fixture_name: &str) -> f32 {
-    let path = summary
-        .paths
-        .iter()
-        .find(|path| path.page_index == 0)
-        .unwrap_or_else(|| panic!("missing first page path in {fixture_name}"));
-    let path_bounds = parse_pdf_rect(
-        path.bounds
-            .as_deref()
-            .unwrap_or_else(|| panic!("missing path bounds in {fixture_name}")),
-    )
-    .unwrap();
-    let media_box = summary
-        .media_boxes
-        .first()
-        .unwrap_or_else(|| panic!("missing media box in {fixture_name}"));
-    let page_bounds = parse_pdf_rect(media_box).unwrap();
-    page_bounds.top - path_bounds.top
-}
-
 fn normalize_space(text: &str) -> String {
     let mut normalized = String::with_capacity(text.len());
     for part in text.split_whitespace() {
@@ -2011,14 +1702,6 @@ fn mapped_fixture_tdf155736_preserves_page_number_footer_text() {
 }
 
 #[test]
-// Source: ../core/sw/qa/extras/ooxmlexport/ooxmlexport.cxx:testNumOverrideLvltext
-fn mapped_fixture_num_override_lvltext_preserves_overridden_number_text_and_color() {
-    let summary = render_summary("num-override-lvltext.docx");
-    assert_page_contains(&summary, 0, "1.1");
-    assert_text_object_fill_color(&summary, "1.1", "#ffffff@ff");
-}
-
-#[test]
 // Source: ../core/sw/qa/extras/ooxmlexport/ooxmlexport18.cxx:testTdf147646
 fn mapped_fixture_tdf147646_preserves_merged_cell_numbering() {
     let summary = render_summary("tdf147646_mergedCellNumbering.docx");
@@ -2047,15 +1730,6 @@ fn mapped_fixture_tdf153613_anchored_after_page_break3_moves_image_to_second_pag
 }
 
 #[test]
-// Source: ../core/sw/qa/extras/ooxmlexport/ooxmlexport18.cxx:testTdf153613_anchoredAfterPgBreak6
-fn mapped_fixture_tdf153613_anchored_after_page_break6_preserves_page_text_and_image_position() {
-    let summary = render_summary("tdf153613_anchoredAfterPgBreak6.docx");
-    assert_eq!(summary.page_count, 2);
-    assert_page_contains(&summary, 1, "y");
-    assert_page_image_count_at_least(&summary, 0, 1);
-}
-
-#[test]
 // Source: ../core/sw/qa/extras/ooxmlexport/ooxmlexport18.cxx:testTdf153613_inlineAfterPgBreak
 fn mapped_fixture_tdf153613_inline_after_page_break_moves_image_to_second_page() {
     let summary = render_summary("tdf153613_inlineAfterPgBreak.docx");
@@ -2069,27 +1743,6 @@ fn mapped_fixture_tdf153613_inline_after_page_break2_preserves_text_and_image_po
     assert_eq!(summary.page_count, 2);
     assert_page_contains(&summary, 0, "x");
     assert_page_image_count(&summary, 1, 1);
-}
-
-#[test]
-// Source: ../core/sw/qa/extras/ooxmlexport/ooxmlexport18.cxx:testTdf153613_textboxAfterPgBreak3
-fn mapped_fixture_tdf153613_textboxes_after_page_break_stay_on_second_page() {
-    let summary = render_summary("tdf153613_textboxAfterPgBreak3.docx");
-    assert_eq!(summary.page_count, 2);
-    assert_page_contains(&summary, 1, "Page 2 right");
-    assert_page_contains(&summary, 1, "Page 2 middle");
-}
-
-#[test]
-// Source: ../core/sw/qa/extras/ooxmlexport/ooxmlexport18.cxx:testTdf147724
-fn mapped_fixture_tdf147724_preserves_external_xml_field_values() {
-    let summary = render_summary("tdf147724.docx");
-    // The LibreOffice layout test decorates both bound values with asterisks
-    // and permits either custom XML store for the unscoped second binding.
-    // Office fixed output selects the 2020 bound-fields store and emits the
-    // values without layout-only decoration, so keep this PDF assertion exact.
-    assert_page_contains(&summary, 0, "Placeholder -> ABC");
-    assert_page_contains(&summary, 0, "Placeholder -> HERUNTERLADEN");
 }
 
 #[test]
@@ -2112,14 +1765,6 @@ fn mapped_fixture_tdf123636_newline_page_break3_keeps_last_line_on_first_page() 
     let summary = render_summary("tdf123636_newlinePageBreak3.docx");
     assert_eq!(summary.page_count, 2);
     assert_page_contains(&summary, 0, "Last line on page 1");
-}
-
-#[test]
-// Source: ../core/sw/qa/extras/ooxmlexport/ooxmlexport13.cxx:testTdf123636_newlinePageBreak4
-fn mapped_fixture_tdf123636_newline_page_break4_keeps_second_page_empty() {
-    let summary = render_summary("tdf123636_newlinePageBreak4.docx");
-    assert_eq!(summary.page_count, 2);
-    assert_page_has_no_text(&summary, 1);
 }
 
 #[test]
@@ -2182,21 +1827,6 @@ fn mapped_fixture_tdf149313_preserves_two_pages_and_section_page_sizes() {
             top: 250.0,
         },
     );
-}
-
-#[test]
-// Source: ../core/sw/qa/extras/ooxmlexport/ooxmlexport21.cxx:testTdf154369
-fn mapped_fixture_tdf154369_preserves_green_heading_numbering() {
-    let summary = render_summary("tdf154369.docx");
-    assert_text_object_fill_color(&summary, "A.", "#527d55@ff");
-    assert_text_object_fill_color(&summary, "B.", "#527d55@ff");
-}
-
-#[test]
-// Source: ../core/sw/qa/extras/ooxmlimport/ooxmlimport.cxx:testTdf75573
-fn mapped_fixture_tdf75573_keeps_frame_text_on_first_page() {
-    let summary = render_summary("tdf75573_page1frame.docx");
-    assert_page_contains(&summary, 0, "lorem ipsum");
 }
 
 #[test]
@@ -2288,14 +1918,6 @@ fn mapped_fixture_n777345_preserves_vml_rect_image_dimensions() {
 }
 
 #[test]
-// Source: ../core/sw/qa/extras/uiwriter/uiwriter2.cxx:testTdfChangeNumberingListAutoFormat
-fn mapped_fixture_tdf117923_preserves_numbering_portion_text_and_height() {
-    let summary = render_summary("sw/qa/extras/uiwriter/data/tdf117923.docx");
-    assert_page_contains(&summary, 0, "GHI GHI GHI GHI");
-    assert_text_object_font_size(&summary, "2.", "11.00");
-}
-
-#[test]
 // Source: ../core/sw/qa/extras/uiwriter/uiwriter4.cxx:testTdf104492
 fn mapped_fixture_tdf104492_splits_table_over_three_pages() {
     let summary = render_summary("tdf104492.docx");
@@ -2318,29 +1940,6 @@ fn mapped_fixture_shape_in_floattable_keeps_inline_group_text_inside_host_row() 
     // The one-child WPG paints at its mapped child coordinates, while its
     // enclosing wp:inline extent owns the table-row line box.
     assert_text_top_from_page_top_close(&summary, 0, "Hello", 135.0, 1.0);
-}
-
-#[test]
-// Source: ../core/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx:testTdf124600
-fn mapped_fixture_tdf124600_aligns_header_shape_text_with_body_text() {
-    let summary = render_summary("sw/qa/extras/ooxmlimport/data/tdf124600.docx");
-    let shape_left = text_segment_left(&summary, "Shape 1 text");
-    let body_left = text_segment_left(&summary, "X");
-    assert!(
-        (shape_left - body_left).abs() <= 0.2,
-        "shape text left {shape_left} differs from body text left {body_left}"
-    );
-}
-
-#[test]
-// Source: ../core/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx:testTdf113946
-fn mapped_fixture_tdf113946_preserves_anchored_line_top_position() {
-    let summary = render_summary("tdf113946.docx");
-    let top_from_page_top = first_path_top_from_page_top(&summary, "tdf113946.docx");
-    assert!(
-        (top_from_page_top - 84.75).abs() <= 0.1,
-        "anchored line top from page top {top_from_page_top} differs from expected 84.75pt"
-    );
 }
 
 #[test]
@@ -2387,30 +1986,6 @@ fn mapped_fixture_tdf156078_keeps_right_tab_number_at_top_right() {
         680..720,
         90..130,
     );
-}
-
-#[test]
-// Source: ../core/sw/qa/extras/ooxmlexport/ooxmlexport3.cxx:testRelativeAnchorWidthFromLeftMargin
-fn mapped_fixture_tdf132976_preserves_anchor_width_from_left_margin() {
-    let summary = render_summary("tdf132976_testRelativeAnchorWidthFromLeftMargin.docx");
-    assert_path_geometry_width_close(&summary, 0, 56.65);
-}
-
-#[test]
-// Source: ../core/sw/qa/extras/ooxmlexport/ooxmlexport3.cxx:testRelativeAnchorWidthFromInsideOutsideMargin
-fn mapped_fixture_tdf133861_preserves_inside_outside_anchor_widths() {
-    let summary = render_summary("tdf133861_RelativeAnchorWidthFromInsideOutsideMargin.docx");
-    assert_path_geometry_width_count_close(&summary, 72.0, 2);
-    assert_path_geometry_width_count_close(&summary, 127.6, 2);
-}
-
-#[test]
-// Source: ../core/sw/qa/extras/ooxmlexport/ooxmlexport6.cxx:testRelativeAlignmentFromTopMargin
-fn mapped_fixture_tdf133045_preserves_relative_alignment_from_top_margin() {
-    let summary = render_summary("tdf133045_TestShapeAlignmentRelativeFromTopMargin.docx");
-    assert_path_top_from_page_top_close(&summary, 0, 75.1);
-    assert_path_top_from_page_top_close(&summary, 0, 134.15);
-    assert_path_top_from_page_top_close(&summary, 0, 15.65);
 }
 
 #[test]
@@ -2495,27 +2070,6 @@ fn mapped_fixture_tdf95367_inherits_follow_style_header_on_second_page() {
 }
 
 #[test]
-// Source: ../core/sw/qa/extras/ooxmlexport/ooxmlexport9.cxx:testTdf84678
-fn mapped_fixture_tdf84678_preserves_textbox_left_inset() {
-    let summary = render_summary("tdf84678.docx");
-    let leftmost_path = path_bounds_on_page(&summary, 0)
-        .iter()
-        .map(|bounds| bounds.left)
-        .fold(f32::INFINITY, f32::min);
-    let leftmost_text = summary
-        .text_segments
-        .iter()
-        .filter(|segment| segment.page_index == 0)
-        .filter_map(|segment| parse_pdf_rect(&segment.bounds).ok())
-        .map(|bounds| bounds.left)
-        .fold(f32::INFINITY, f32::min);
-    assert!(
-        (leftmost_text - leftmost_path - 28.35).abs() <= 1.0,
-        "textbox left inset differs from 567 twips / 28.35pt: path={leftmost_path}, text={leftmost_text}"
-    );
-}
-
-#[test]
 // Source: ../core/sw/qa/extras/ooxmlexport/ooxmlexport9.cxx:testTdf103544
 fn mapped_fixture_tdf103544_keeps_image_in_frame_export_case() {
     let summary = render_summary("tdf103544.docx");
@@ -2524,29 +2078,6 @@ fn mapped_fixture_tdf103544_keeps_image_in_frame_export_case() {
         "expected at least one image object; images={:?}",
         summary.images
     );
-}
-
-#[test]
-// Source: ../core/sw/qa/extras/ooxmlexport/ooxmlexport_de_locale.cxx:testTdf160402
-fn mapped_fixture_tdf160402_preserves_styleref_header_expansions() {
-    let summary = render_summary("StyleRef-DE.docx");
-    let expected = [
-        "Heading 1",
-        "Nunc viverra imperdiet enim. Fusce est. Vivamus a tellus.",
-        "Cras faucibus condimentum odio. Sed ac ligula. Aliquam at eros.",
-        "Nunc viverra imperdiet enim. Fusce est. Vivamus a tellus.",
-        "Aenean nec lorem. In porttitor. Donec laoreet nonummy augue.",
-    ];
-    for (page_index, expected_text) in expected.into_iter().enumerate() {
-        assert_page_contains(&summary, page_index, expected_text);
-    }
-}
-
-#[test]
-// Source: ../core/sw/qa/extras/ooxmlimport/ooxmlimport.cxx:testN758883
-fn mapped_fixture_n758883_preserves_numbering_font_height() {
-    let summary = render_summary("n758883.docx");
-    assert_text_object_font_size(&summary, "1.", "11.00");
 }
 
 #[test]
@@ -2581,21 +2112,6 @@ fn mapped_fixture_text_box_word_wrap_keeps_textbox_to_one_line_height() {
     let summary = render_summary("text-box-word-wrap.docx");
     assert_page_contains(&summary, 0, "Interní / Internal");
     assert_any_path_height_less_than(&summary, 0, 50.0);
-}
-
-#[test]
-// Source: ../core/sw/qa/extras/ooxmlexport/ooxmlexport18.cxx:testTdf153042_noTab
-fn mapped_fixture_tdf153042_no_tab_preserves_miniscule_pseudo_numbering_tab() {
-    let summary = render_summary("tdf153042_noTab.docx");
-    assert_max_horizontal_gap_at_most(&summary, 0, 5.0);
-}
-
-#[test]
-// Source: ../core/sw/qa/extras/ooxmlexport/ooxmlexport15.cxx:testTdf134063
-fn mapped_fixture_tdf134063_preserves_two_pages_and_default_tab_widths() {
-    let summary = render_summary("tdf134063.docx");
-    assert_eq!(summary.page_count, 2);
-    assert_horizontal_char_gap_count_at_least(&summary, 0, 36.0, 3);
 }
 
 #[test]
@@ -2647,37 +2163,6 @@ fn mapped_fixture_tdf163894_hidden_uses_previous_visible_styleref_text() {
 }
 
 #[test]
-// Source: ../core/sw/qa/extras/ooxmlexport/ooxmlexport14.cxx:testTdf32363
-fn mapped_fixture_tdf32363_preserves_numbered_styleref_headers() {
-    let summary = render_summary("tdf32363.docx");
-    for (page_index, expected) in [
-        (2, "Do not shorten this short heading"),
-        (3, "Beginning of the paragraph"),
-        (4, "Beginning of the paragraph + ellipsis…"),
-        (5, "Beginning of the paragraph + ellipsis…"),
-        (6, "Hidden text with the referred character style"),
-        (7, "Hidden text with the referred character style"),
-    ] {
-        assert_page_contains(&summary, page_index, expected);
-    }
-}
-
-#[test]
-// Source: ../core/sw/qa/extras/ooxmlexport/ooxmlexport14.cxx:testTdf163894_from_top_to_beginning_of_the_documentMarguerite
-fn mapped_fixture_tdf163894_from_top_preserves_styleref_search_from_top() {
-    let summary = render_summary("tdf163894_from_top.docx");
-    // Source layout dump checks the internal header field expansion to
-    // "Marguerite"; soffice PDF output exposes the visible body/header text
-    // instead, so this mapped PDF assertion avoids a layout-dump-only token.
-    assert_page_contains(&summary, 0, "handbooks");
-    assert_page_contains(&summary, 0, "infuriating");
-    assert_page_contains(&summary, 1, "infuriating");
-    assert_page_contains(&summary, 2, "initializes");
-    assert_page_contains(&summary, 3, "maroon");
-    assert_page_contains(&summary, 3, "modicum");
-}
-
-#[test]
 // Source: ../core/sw/qa/extras/ooxmlexport/ooxmlexport14.cxx:testTdf135595_HFtableWrap_c12
 fn mapped_fixture_tdf135595_hf_table_wrap_c12_keeps_header_text_unwrapped() {
     let summary = render_summary("tdf135595_HFtableWrap_c12.docx");
@@ -2703,13 +2188,6 @@ fn mapped_fixture_first_page_footer_disabled_omits_first_page_footer() {
     // The section has titlePg but no first-page footer reference. ECMA-376
     // therefore leaves the first footer empty, matching the source LO test.
     assert_eq!(normalized_page_text(&summary, 0), "URGENT");
-}
-
-#[test]
-// Source: ../core/sw/qa/extras/ooxmlexport/ooxmlexport.cxx:testTextboxRightEdge
-fn mapped_fixture_textbox_right_edge_keeps_text_inside_shape_right_edge() {
-    let summary = render_summary("textbox-right-edge.docx");
-    assert_rightmost_text_within_rightmost_path(&summary, 0, 0.5);
 }
 
 #[test]
@@ -2867,36 +2345,6 @@ fn mapped_fixture_tdf162551_layout_in_cell_keeps_image_at_cell_text_top() {
 }
 
 #[test]
-// Source: ../core/sw/qa/extras/ooxmlexport/ooxmlexport23.cxx:testRelativeAnchorHeightFromTopMarginHasHeader
-fn mapped_fixture_tdf123324_has_header_preserves_relative_anchor_height() {
-    let summary = render_summary("tdf123324_testRelativeAnchorHeightFromTopMarginHasHeader.docx");
-    assert_path_geometry_height_close(&summary, 0, 127.55);
-}
-
-#[test]
-// Source: ../core/sw/qa/extras/ooxmlexport/ooxmlexport23.cxx:testRelativeAnchorHeightFromTopMarginNoHeader
-fn mapped_fixture_tdf123324_no_header_preserves_relative_anchor_height() {
-    let summary = render_summary("tdf123324_testRelativeAnchorHeightFromTopMarginNoHeader.docx");
-    assert_path_geometry_height_close(&summary, 0, 127.55);
-}
-
-#[test]
-// Source: ../core/sw/qa/extras/ooxmlexport/ooxmlexport22.cxx:testTdf165492_exactWithBottomSpacing
-fn mapped_fixture_tdf165492_exact_keeps_bottom_spacing_in_table_height() {
-    let summary = render_summary("tdf165492_exactWithBottomSpacing.docx");
-    assert_path_column_span_close(&summary, 0, 297.75);
-    assert_path_column_span_close(&summary, 0, 170.10);
-}
-
-#[test]
-// Source: ../core/sw/qa/extras/ooxmlexport/ooxmlexport22.cxx:testTdf165492_atLeastWithBottomSpacing
-fn mapped_fixture_tdf165492_at_least_keeps_bottom_spacing_in_table_height() {
-    let summary = render_summary("tdf165492_atLeastWithBottomSpacing.docx");
-    assert_path_column_span_close(&summary, 0, 297.75);
-    assert_path_column_span_close(&summary, 0, 170.10);
-}
-
-#[test]
 // Source: ../core/sw/qa/extras/ooxmlexport/ooxmlexport22.cxx:testTdf165047_consolidatedTopMargin
 fn mapped_fixture_tdf165047_consolidates_top_margin_after_page_break() {
     let summary = render_summary("tdf165047_consolidatedTopMargin.docx");
@@ -2991,16 +2439,6 @@ fn mapped_fixture_ignore_top_margin_ignores_first_paragraph_top_margin_on_page_t
 }
 
 #[test]
-// Source: ../core/sw/qa/core/layout/calcmove.cxx:testIgnoreTopMarginTable
-fn mapped_fixture_ignore_top_margin_table_keeps_cell_first_paragraph_top_margin() {
-    let summary = render_summary("ignore-top-margin-table.docx");
-    assert_eq!(summary.page_count, 2);
-    assert_page_contains(&summary, 1, "A1");
-    assert_page_contains(&summary, 1, "B1");
-    assert_page_text_below_text(&summary, 1, "B1", "A1", 80.0);
-}
-
-#[test]
 // Source: ../core/sw/qa/core/layout/calcmove.cxx:testIgnoreTopMarginPageStyleChange
 fn mapped_fixture_ignore_top_margin_page_style_change_keeps_section_top_margin() {
     let summary = render_summary("ignore-top-margin-page-style-change.docx");
@@ -3011,26 +2449,10 @@ fn mapped_fixture_ignore_top_margin_page_style_change_keeps_section_top_margin()
 }
 
 #[test]
-// Source: ../core/sw/qa/core/layout/ftnfrm.cxx:testInlineEndnotePosition
-fn mapped_fixture_inline_endnote_position_keeps_endnote_separator_spacing() {
-    let summary = render_summary("inline-endnote-position.docx");
-    assert_page_contains(&summary, 0, "Endnote");
-    assert_text_below_any_path_by_at_least(&summary, "Endnote", 13.45);
-}
-
-#[test]
 // Source: ../core/sw/qa/core/layout/layout.cxx:testTableFlyOverlap
 fn mapped_fixture_table_fly_overlap_keeps_table_below_header_image() {
     let summary = render_summary("table-fly-overlap.docx");
     assert_text_below_any_image(&summary, "Table1:B1");
-}
-
-#[test]
-// Source: ../core/sw/qa/core/layout/layout.cxx:testTdf128195
-fn mapped_fixture_tdf128195_keeps_header_spacing_above_body_text() {
-    let summary = render_summary("tdf128195.docx");
-    assert_page_contains(&summary, 0, "Body");
-    assert_text_top_from_page_top_at_least(&summary, 0, "Body", 176.45);
 }
 
 #[test]
@@ -3090,13 +2512,6 @@ fn mapped_fixture_inner_border_keeps_middle_border_inset_from_outer_border() {
 }
 
 #[test]
-// Source: ../core/sw/qa/core/layout/layout.cxx:testDoubleBorderVertical
-fn mapped_fixture_double_border_vertical_draws_all_four_vertical_border_lines() {
-    let summary = render_summary("double-border-vertical.docx");
-    assert_vertical_path_count_at_least(&summary, 0, 4);
-}
-
-#[test]
 // Source: ../core/sw/qa/core/layout/layout.cxx:testDoubleBorderHorizontal
 fn mapped_fixture_double_border_horizontal_draws_all_four_horizontal_border_lines() {
     let summary = render_summary("double-border-horizontal.docx");
@@ -3153,34 +2568,6 @@ fn mapped_fixture_table_print_area_left_keeps_table_visible_at_left_margin() {
 }
 
 #[test]
-// Source: ../core/sw/qa/extras/layout/layout.cxx:TestTdf136588
-fn mapped_fixture_tdf136588_keeps_expected_second_line_break() {
-    let summary = render_summary("tdf136588.docx");
-    assert_eq!(summary.page_count, 1);
-    // PDFium splits the last word across extracted text portions; this PDF
-    // mapping checks the visible question text, not LO's layout-dump line node.
-    assert_document_text_contains(
-        &summary,
-        "effectively by modern-day small to medium enterprises?",
-    );
-}
-
-#[test]
-// Source: ../core/sw/qa/extras/layout/layout.cxx:testTdf88496
-fn mapped_fixture_tdf88496_keeps_repeating_header_fallback_to_three_pages() {
-    let summary = render_summary("sw/qa/extras/layout/data/tdf88496.docx");
-    assert_eq!(summary.page_count, 3);
-}
-
-#[test]
-// Source: ../core/sw/qa/extras/layout/layout.cxx:TestTdf137025
-fn mapped_fixture_tdf137025_preserves_textbox_padding_visible_in_pdf() {
-    let summary = render_summary("tdf137025.docx");
-    assert_page_contains(&summary, 0, "xxxx");
-    assert_text_inside_any_path(&summary, 0, "xxxx");
-}
-
-#[test]
 // Source: ../core/sw/qa/extras/layout/layout.cxx:TestTdf134277
 fn mapped_fixture_tdf134277_keeps_text_visible_without_extra_layout_mode() {
     assert_rendered_page_has_non_white_pixels("tdf134277.docx", 0, 1200);
@@ -3211,13 +2598,6 @@ fn mapped_fixture_tdf128198_keeps_wrapped_text_after_fly_untruncated() {
     let summary = render_summary("tdf128198-1.docx");
     assert_page_contains(&summary, 0, "From this perspective");
     assert_page_contains(&summary, 0, "satellite boasts some significant advantages.");
-}
-
-#[test]
-// Source: ../core/sw/qa/extras/layout/layout.cxx:testTdf106153
-fn mapped_fixture_tdf106153_keeps_all_textboxes_inside_page() {
-    let summary = render_summary("tdf106153.docx");
-    assert_all_paths_within_page(&summary, 0, 0.5);
 }
 
 #[test]
@@ -3262,14 +2642,6 @@ fn mapped_fixture_tdf125300_keeps_spacing_before_bottom_cell_border() {
 }
 
 #[test]
-// Source: ../core/sw/qa/extras/layout/layout2.cxx:testTdf122225
-fn mapped_fixture_tdf122225_keeps_chart_legend_and_axis_labels() {
-    let summary = render_summary("tdf122225.docx");
-    assert_page_text_occurrences(&summary, 0, "Advanced Diploma", 1);
-    assert_page_text_occurrences(&summary, 0, "Hispanic", 1);
-}
-
-#[test]
 // Source: ../core/sw/qa/extras/layout/layout2.cxx:testTdf134247
 fn mapped_fixture_legend_itemorder_min_keeps_first_legend_label() {
     let summary = render_summary("legend-itemorder-min.docx");
@@ -3281,13 +2653,6 @@ fn mapped_fixture_legend_itemorder_min_keeps_first_legend_label() {
 fn mapped_fixture_tdf75659_keeps_all_chart_legend_names() {
     let summary = render_summary("tdf75659.docx");
     assert_page_contains_in_order(&summary, 0, &["Series1", "Series2", "Series3"]);
-}
-
-#[test]
-// Source: ../core/sw/qa/extras/layout/layout2.cxx:testTdf126425
-fn mapped_fixture_long_legendentry_keeps_long_chart_legend_text() {
-    let summary = render_summary("long_legendentry.docx");
-    assert_page_contains(&summary, 0, "Data series with a long long title");
 }
 
 #[test]
@@ -3304,16 +2669,6 @@ fn mapped_fixture_tdf115630_keeps_inner_chart_area_width() {
 fn mapped_fixture_tdf128996_keeps_long_category_axis_label_visible() {
     let summary = render_summary("tdf128996.docx");
     assert_page_contains(&summary, 0, "A very long category name 1");
-}
-
-#[test]
-// Source: ../core/sw/qa/extras/layout/layout2.cxx:testTdf126244
-fn mapped_fixture_tdf126244_preserves_vertical_multilevel_axis_labels() {
-    let summary = render_summary("tdf126244.docx");
-    assert_page_contains(&summary, 0, "FIRST LEVEL");
-    // LibreOffice's source assertion explicitly requires the first level to
-    // be horizontal; only its second and third levels are vertical.
-    assert_text_segment_wider_than_tall(&summary, 0, "FIRST LEVEL");
 }
 
 #[test]
@@ -3353,34 +2708,11 @@ fn mapped_fixture_tdf128959_keeps_split_table_cell_first_lines_visible() {
 }
 
 #[test]
-// Source: ../core/sw/qa/extras/layout/layout4.cxx:testTdf124423_DOCX
-fn mapped_fixture_tdf124423_keeps_fly_widths_relative_to_page() {
-    let summary = render_summary("tdf124423.docx");
-    assert_path_width_at_least_page_fraction(&summary, 0, 0.5);
-    assert_path_width_at_least_page_fraction(&summary, 0, 0.9);
-}
-
-#[test]
 // Source: ../core/sw/qa/extras/layout/layout4.cxx:testTdf138782
 fn mapped_fixture_tdf138782_keeps_third_shape_inside_page() {
     let summary = render_summary("tdf138782.docx");
     assert_page_contains(&summary, 0, "10");
     assert_rightmost_path_within_page_right(&summary, 0, 0.5);
-}
-
-#[test]
-// Source: ../core/sw/qa/extras/layout/layout4.cxx:testTdf135035_DOCX
-fn mapped_fixture_tdf135035_keeps_nested_fly_widths_relative_to_parent() {
-    let summary = render_summary("tdf135035.docx");
-    assert_page_contains(&summary, 0, "A");
-    assert_path_width_at_least_page_fraction(&summary, 0, 0.5);
-}
-
-#[test]
-// Source: ../core/sw/qa/extras/layout/layout4.cxx:testTdf139336_ColumnsWithFootnoteDoNotOccupyEntirePage
-fn mapped_fixture_tdf139336_columns_with_footnote_stays_two_pages() {
-    let summary = render_summary("tdf139336_ColumnsWithFootnoteDoNotOccupyEntirePage.docx");
-    assert_eq!(summary.page_count, 2);
 }
 
 #[test]
@@ -3421,19 +2753,6 @@ fn mapped_fixture_tdf115094_keeps_nested_objects_inside_table_cells() {
 }
 
 #[test]
-// Source: ../core/sw/qa/extras/layout/layout6.cxx:testTdf112290
-fn mapped_fixture_tdf112290_keeps_second_line_text_portion() {
-    let summary = render_summary("tdf112290.docx");
-    // Office's vertical text output exposes one character per PDF text
-    // segment. Compare the semantic characters without extraction whitespace.
-    let compact = page_text(&summary, 0)
-        .chars()
-        .filter(|character| !character.is_whitespace())
-        .collect::<String>();
-    assert_eq!(compact, "XxxxXxxx");
-}
-
-#[test]
 // Source: ../core/sw/qa/extras/layout/layout6.cxx:testTdf123651
 fn mapped_fixture_tdf123651_keeps_shape_above_second_lorem_ipsum() {
     let summary = render_summary("tdf123651.docx");
@@ -3450,14 +2769,6 @@ fn mapped_fixture_tdf123651_keeps_shape_above_second_lorem_ipsum() {
 }
 
 #[test]
-// Source: ../core/sw/qa/extras/layout/layout6.cxx:testTdf64222
-fn mapped_fixture_tdf64222_preserves_large_numbering_font_height() {
-    let summary = render_summary("tdf64222.docx");
-    assert_page_contains(&summary, 0, "Another one title of document");
-    assert_has_text_object_font_size(&summary, "28.00");
-}
-
-#[test]
 // Source: ../core/sw/qa/extras/layout/layout6.cxx:testTdf170381_split_float_table_in_normal_table
 fn mapped_fixture_tdf170381_normal_table_splits_float_table_across_two_pages() {
     let summary = render_summary("tdf170381-split-float-table-in-normal-table.docx");
@@ -3470,22 +2781,6 @@ fn mapped_fixture_tdf170381_normal_table_splits_float_table_across_two_pages() {
     );
     assert_page_contains(&summary, 1, "adipiscing ipsum elit lorem");
     assert_page_contains(&summary, 1, "consectetur dolor lorem ipsum");
-}
-
-#[test]
-// Source: ../core/sw/qa/extras/layout/layout6.cxx:testTdf170381_split_float_table_in_float_table
-fn mapped_fixture_tdf170381_float_table_splits_nested_float_table_across_two_pages() {
-    let summary = render_summary("tdf170381-split-float-table-in-float-table.docx");
-    assert_eq!(summary.page_count, 2);
-    assert_page_contains(&summary, 0, "Table1 A1 dolor elit");
-    assert_page_contains(
-        &summary,
-        0,
-        "adipiscing dolor adipiscing amet ipsum elit sit elit lorem elit adipiscing dolor ipsum",
-    );
-    assert_page_contains(&summary, 0, "Table2 A22 elit");
-    assert_page_contains(&summary, 1, "Table2 A23");
-    assert_page_contains(&summary, 1, "Table2 A31");
 }
 
 #[test]
@@ -3535,26 +2830,10 @@ fn mapped_fixture_xaxis_labelbreak_keeps_wrapped_axis_label_visible() {
 }
 
 #[test]
-// Source: ../core/sw/qa/extras/layout/layout5.cxx:testTdf138773
-fn mapped_fixture_tdf138773_keeps_first_x_axis_label_on_one_line() {
-    let summary = render_summary("tdf138773.docx");
-    assert_page_text_occurrences(&summary, 0, "2000-01", 1);
-}
-
-#[test]
 // Source: ../core/sw/qa/extras/layout/layout5.cxx:testTdf130969
 fn mapped_fixture_tdf130969_preserves_y_axis_minimum_label() {
     let summary = render_summary("tdf130969.docx");
     assert_page_contains(&summary, 0, "0.35781");
-}
-
-#[test]
-// Source: ../core/sw/qa/extras/layout/layout5.cxx:testTdf129054
-fn mapped_fixture_tdf129054_preserves_pie_chart_diameter() {
-    let summary = render_summary("tdf129054.docx");
-    // Writer's metafile uses a 230.75pt diameter; Word's fixed output uses
-    // the smaller automatic plot region recorded by the Office golden.
-    assert_path_height_close(&summary, 0, 201.8);
 }
 
 #[test]
@@ -3569,15 +2848,6 @@ fn mapped_fixture_test_area_chart_number_format_keeps_first_area_data_label() {
 fn mapped_fixture_tdf134866_keeps_pie_chart_percent_label() {
     let summary = render_summary("tdf134866.docx");
     assert_page_contains(&summary, 0, "100%");
-}
-
-#[test]
-// Source: ../core/sw/qa/extras/layout/layout5.cxx:testTdf137116
-fn mapped_fixture_tdf137116_keeps_second_label_outside_pie_slice() {
-    let summary = render_summary("tdf137116.docx");
-    assert_page_contains(&summary, 0, "datalabel2");
-    assert_page_contains(&summary, 0, "datalabel4");
-    assert_text_left_difference_close(&summary, "datalabel2", "datalabel4", 25.7, 5.0);
 }
 
 #[test]
@@ -3609,15 +2879,6 @@ fn mapped_fixture_tdf130031_keeps_data_label_below_data_point() {
 fn mapped_fixture_tdf138018_omits_extra_pie_chart_leader_line() {
     let summary = render_summary("tdf138018.docx");
     assert_page_path_count(&summary, 0, 2);
-}
-
-#[test]
-// Source: ../core/sw/qa/extras/layout/layout5.cxx:testTdf130380
-fn mapped_fixture_tdf130380_keeps_area_chart_from_shrinking() {
-    let summary = render_summary("tdf130380.docx");
-    // Preserve the Office plot-band height; the LO assertion's metafile Y
-    // coordinate is not a PDF page coordinate.
-    assert_path_height_close(&summary, 0, 196.35);
 }
 
 #[test]
@@ -3658,22 +2919,6 @@ fn mapped_fixture_tdf134659_keeps_axis_label_alignment() {
 }
 
 #[test]
-// Source: ../core/sw/qa/extras/layout/layout5.cxx:testTdf134235
-fn mapped_fixture_tdf134235_keeps_long_chart_title_inside_chart_area() {
-    let summary = render_summary("tdf134235.docx");
-    assert_page_contains(&summary, 0, "When opened in Writer the long chart title");
-    assert_page_text_segment_count(&summary, 0, 13);
-}
-
-#[test]
-// Source: ../core/sw/qa/extras/layout/layout5.cxx:testTdf134676
-fn mapped_fixture_tdf134676_breaks_long_x_axis_title_to_multiple_lines() {
-    let summary = render_summary("tdf134676.docx");
-    assert_page_contains(&summary, 0, "default length of the axis title box");
-    assert_page_text_segment_count(&summary, 0, 13);
-}
-
-#[test]
 // Source: ../core/sw/qa/extras/layout/layout5.cxx:testTdf134146
 fn mapped_fixture_tdf134146_breaks_long_y_axis_title_to_multiple_lines() {
     let summary = render_summary("tdf134146.docx");
@@ -3696,14 +2941,6 @@ fn mapped_fixture_tdf116925_keeps_chart_text_white() {
 }
 
 #[test]
-// Source: ../core/sw/qa/extras/layout/layout5.cxx:testTdf117028
-fn mapped_fixture_tdf117028_omits_white_background_polygon() {
-    let summary = render_summary("tdf117028.docx");
-    assert_page_contains(&summary, 0, "Hello");
-    assert_page_path_count(&summary, 0, 0);
-}
-
-#[test]
 // Source: ../core/sw/qa/extras/layout/layout5.cxx:testTdf150200_DOCX
 fn mapped_fixture_tdf150200_docx_preserves_dash_line_breaks() {
     let summary = render_summary("tdf150200.docx");
@@ -3721,23 +2958,6 @@ fn mapped_fixture_tdf150438_docx_preserves_quote_line_breaks() {
     assert_page_contains(&summary, 0, "”Nunc viverra imperdiet enim.");
     assert_page_contains(&summary, 0, "‘Aenean nec lorem.");
     assert_page_contains(&summary, 0, "’Aenean nec lorem.");
-}
-
-#[test]
-// Source: ../core/sw/qa/extras/layout/layout5.cxx:testTdf127118
-fn mapped_fixture_tdf127118_keeps_vertical_writing_in_split_merged_cell() {
-    let summary = render_summary("tdf127118.docx");
-    assert_eq!(summary.page_count, 2);
-    // LibreOffice asserts the split merged cell has vertical WritingMode on
-    // page 2. The visible continued numbering text on that page is "2.".
-    assert_text_segment_taller_than_wide(&summary, 1, "2.");
-}
-
-#[test]
-// Source: ../core/sw/qa/extras/layout/layout5.cxx:testTdf141220
-fn mapped_fixture_tdf141220_keeps_textbox_inside_shape() {
-    let summary = render_summary("tdf141220.docx");
-    assert_text_inside_any_path(&summary, 0, "Lorem ipsum");
 }
 
 #[test]
@@ -3912,15 +3132,6 @@ fn mapped_fixture_tdf163149_keeps_second_shrunk_line_text_array_visible() {
 }
 
 #[test]
-// Source: ../core/sw/qa/extras/layout/layout3.cxx:testTdf164499
-fn mapped_fixture_tdf164499_keeps_tabulated_heading_page_number_on_own_line() {
-    let summary = render_summary("tdf164499.docx");
-    assert_page_contains(&summary, 0, "2.5.5");
-    assert_page_contains(&summary, 0, "pH-Messung");
-    assert_page_contains(&summary, 0, "hat und ich keine Werte habe?)");
-}
-
-#[test]
 // Source: ../core/sw/qa/extras/layout/layout4.cxx:testWriterImageNoCapture
 fn mapped_fixture_writer_image_no_capture_allows_image_left_of_page_frame() {
     let summary = render_summary("writer-image-no-capture.docx");
@@ -3933,13 +3144,6 @@ fn mapped_fixture_tdf152298_splits_rowspan_table_follow_row_to_second_page() {
     let summary = render_summary("tdf152298.docx");
     assert_eq!(summary.page_count, 2);
     assert_page_contains_in_order(&summary, 1, &["1", "2", "3", "10"]);
-}
-
-#[test]
-// Source: ../core/sw/qa/core/layout/paintfrm.cxx:testTableRedlineRenderMode
-fn mapped_fixture_redline_table_uses_office_final_view_without_redline_polygons() {
-    let summary = render_summary("redline-table.docx");
-    assert_page_filled_path_count(&summary, 0, 0);
 }
 
 #[test]
@@ -3986,13 +3190,6 @@ fn mapped_fixture_redline_bullet_default_uses_office_final_view() {
 }
 
 #[test]
-// Source: ../core/sw/qa/extras/tiledrendering/tiledrendering.cxx:testHighlightNumbering
-fn mapped_fixture_tdf114799_highlight_paints_yellow_numbering_highlight() {
-    render_summary("tdf114799_highlight.docx");
-    assert_rendered_pixel_rgb_close("tdf114799_highlight.docx", 0, 1024, 103, 148, [255, 255, 0]);
-}
-
-#[test]
 // Source: ../core/sw/qa/extras/tiledrendering/tiledrendering.cxx:testHighlightNumbering_shd
 fn mapped_fixture_tdf114799_shd_keeps_numbering_unshaded() {
     render_summary("tdf114799_shd.docx");
@@ -4005,19 +3202,6 @@ fn mapped_fixture_tdf159626_yellow_pattern_fill_is_primarily_yellow() {
     render_summary("tdf159626_yellowPatternFill.docx");
     assert_rendered_page_color_ratio(
         "tdf159626_yellowPatternFill.docx",
-        0,
-        1024,
-        [255, 255, 0],
-        2,
-    );
-}
-
-#[test]
-// Source: ../core/sw/qa/extras/tiledrendering/tiledrendering.cxx:testTdf159626_yellowPatternFillB
-fn mapped_fixture_tdf159626_yellow_pattern_fill_b_is_primarily_yellow() {
-    render_summary("tdf159626_yellowPatternFillB.docx");
-    assert_rendered_page_color_ratio(
-        "tdf159626_yellowPatternFillB.docx",
         0,
         1024,
         [255, 255, 0],
@@ -4159,14 +3343,6 @@ fn mapped_fixture_tdf64264_repeats_only_single_table_header_on_second_page() {
 }
 
 #[test]
-// Source: ../core/sw/qa/extras/ooxmlexport/ooxmlexport26.cxx:testTdf58944RepeatingTableHeader
-fn mapped_fixture_tdf58944_repeating_header_keeps_table_content_on_second_page() {
-    let summary = render_summary("tdf58944-repeating-table-header.docx");
-    assert_eq!(summary.page_count, 2);
-    assert_page_contains_in_order(&summary, 1, &["Test1", "Test2"]);
-}
-
-#[test]
 // Source: ../core/sw/qa/extras/ooxmlimport/ooxmlimport.cxx:testTdf130804
 fn mapped_fixture_tdf130804_keeps_fly_height_equal_to_text_paragraph_height() {
     let summary = render_summary("tdf130804.docx");
@@ -4175,17 +3351,6 @@ fn mapped_fixture_tdf130804_keeps_fly_height_equal_to_text_paragraph_height() {
     // height and checks the next empty/bookmark paragraph's print bounds in its
     // layout dump. PDF output has no corresponding visible path or text segment
     // for those internal frames.
-}
-
-#[test]
-// Source: ../core/sw/qa/extras/ooxmlimport/ooxmlimport.cxx:testTdf105143
-fn mapped_fixture_tdf105143_keeps_shape_at_imported_vertical_position() {
-    let summary = render_summary("tdf105143.docx");
-    // The upstream assertion measures Writer's anchored-object frame. PDF
-    // exposes only the inked VML path, whose authored path does not touch the
-    // frame edge. Keep a narrow frame-to-ink allowance; the exact Office
-    // golden covers the visible path position.
-    assert_path_top_from_page_top_close_with_tolerance(&summary, 0, 6731.0 / 20.0, 1.5);
 }
 
 #[test]
@@ -4219,16 +3384,6 @@ fn mapped_fixture_tdf100072_keeps_shape_visible_inside_page() {
 }
 
 #[test]
-// Source: ../core/sw/qa/extras/ooxmlimport/ooxmlimport2.cxx:testTdf114212
-fn mapped_fixture_tdf114212_keeps_first_fly_at_imported_top_position() {
-    let summary = render_summary("tdf114212.docx");
-    // LibreOffice's import layout reports 1428 twips, while the immutable
-    // Microsoft Word fixed-format output paints this inline WPS shape at the
-    // 1134-twip page top margin. Office is the golden authority here.
-    assert_path_top_from_page_top_close_with_tolerance(&summary, 0, 1134.0 / 20.0, 3.0);
-}
-
-#[test]
 // Source: ../core/sw/qa/extras/ooxmlexport/ooxmlexport15.cxx:testRelativeAnchorHeightFromBottomMarginNoFooter
 fn mapped_fixture_tdf133070_no_footer_keeps_relative_anchor_height_from_margin_bottom() {
     let summary = render_summary("tdf133070_testRelativeAnchorHeightFromBottomMarginNoFooter.docx");
@@ -4236,36 +3391,10 @@ fn mapped_fixture_tdf133070_no_footer_keeps_relative_anchor_height_from_margin_b
 }
 
 #[test]
-// Source: ../core/sw/qa/extras/ooxmlexport/ooxmlexport4.cxx:testRelativeAnchorWidthFromRightMargin
-fn mapped_fixture_tdf133670_keeps_relative_anchor_width_from_right_margin() {
-    let summary = render_summary("tdf133670_testRelativeAnchorWidthFromRightMargin.docx");
-    assert_path_geometry_width_close(&summary, 0, 2408.0 / 20.0);
-}
-
-#[test]
-// Source: ../core/sw/qa/extras/ooxmlexport/ooxmlexport25.cxx:testTdf165478_bottomAligned
-fn mapped_fixture_tdf165478_keeps_bottom_aligned_cell_text_and_image_inside_cell() {
-    let summary = render_summary("tdf165478_bottomAligned.docx");
-    assert_page_contains(&summary, 0, "Bottom aligned");
-    // LibreOffice compares the text frame bottom with the cell frame bottom.
-    // PDF borders are independent strokes, so compare the glyph bottom with
-    // the spanning bottom border instead of requiring one closed owner path.
-    assert_text_immediately_above_spanning_horizontal_path(&summary, 0, "Bottom aligned", 1.0);
-    assert_image_top_from_page_top_close(&summary, 0, 1887.0 / 20.0, 6.0);
-}
-
-#[test]
 // Source: ../core/sw/qa/extras/ooxmlexport/ooxmlexport21.cxx:testTdf126533_noPageBitmap
 fn mapped_fixture_tdf126533_no_page_bitmap_ignores_background_bitmap_without_fillcolor() {
     let summary = render_summary("tdf126533_noPageBitmap.docx");
     assert_page_image_count(&summary, 0, 0);
-}
-
-#[test]
-// Source: ../core/sw/qa/extras/ooxmlexport/ooxmlexport21.cxx:testTdf126533_pageBitmap
-fn mapped_fixture_tdf126533_page_bitmap_keeps_visible_page_background_image() {
-    let summary = render_summary("tdf126533_pageBitmap.docx");
-    assert_page_image_count_at_least(&summary, 0, 1);
 }
 
 #[test]
@@ -4299,13 +3428,6 @@ fn mapped_fixture_tdf112450_vml_polyline_keeps_decoded_polyline_geometry() {
 fn mapped_fixture_tdf153000_wordart_types_keep_non_rectangular_custom_shape_geometry() {
     let summary = render_summary("tdf153000_WordArt_type_25_to_31.docx");
     assert_any_path_segment_count_at_least(&summary, 0, 14);
-}
-
-#[test]
-// Source: ../core/sw/qa/extras/layout/layout2.cxx:testUnusedOLEprops
-fn mapped_fixture_tdf138465min_keeps_ole_formula_from_being_squashed() {
-    let summary = render_summary("tdf138465min.docx");
-    assert_any_image_or_path_height_at_least(&summary, 0, 300.0 / 20.0);
 }
 
 #[test]
@@ -4466,22 +3588,6 @@ fn mapped_fixture_tc_table_dnd_move_keeps_hidden_source_rows_and_compact_target_
 }
 
 #[test]
-// Source: ../core/sw/qa/extras/ooxmlexport/ooxmlexport13.cxx:testTdf125324
-fn mapped_fixture_tdf125324_keeps_floating_table_top_position() {
-    let summary = render_summary("tdf125324.docx");
-    // Office fixed output places this table text origin at 205.1pt. Use the
-    // origin/baseline rather than a font-dependent glyph box.
-    assert_text_origin_from_page_top_close(&summary, 0, "Position", 205.1, 0.5);
-}
-
-#[test]
-// Source: ../core/sw/qa/extras/ooxmlexport/ooxmlexport21.cxx:testTdf162746
-fn mapped_fixture_tdf162746_keeps_page_body_table_width_below_header_float() {
-    let summary = render_summary("tdf162746.docx");
-    assert_path_width_close(&summary, 0, 9360.0 / 20.0);
-}
-
-#[test]
 // Source: ../core/sw/qa/extras/ooxmlexport/ooxmlexport24.cxx:testTdf107889
 fn mapped_fixture_tdf107889_keeps_multipage_table_split_visible() {
     let summary = render_summary("tdf107889.docx");
@@ -4546,25 +3652,6 @@ fn mapped_fixture_multiple_group_shapes_keeps_visible_group_text() {
 }
 
 #[test]
-// Source: ../core/sw/qa/core/objectpositioning/objectpositioning.cxx:testInsideOutsideVertAlignBottomMargin
-fn mapped_fixture_inside_outside_vert_align_keeps_shapes_at_page_and_body_bottoms() {
-    let summary = render_summary("inside-outside-vert-align.docx");
-    // Office 365 allows the page-relative shape to extend below the media box.
-    assert_any_path_bottom_from_page_top_close(&summary, 0, 854.9, 2.0);
-    assert_path_top_from_page_top_close_with_tolerance(&summary, 0, 785.5, 1.0);
-}
-
-#[test]
-// Source: ../core/sw/qa/core/objectpositioning/objectpositioning.cxx:testVMLVertAlignBottomMargin
-fn mapped_fixture_vml_vertical_alignment_keeps_bottom_margin_alignments() {
-    let summary = render_summary("vml-vertical-alignment.docx");
-    assert_path_top_from_page_top_close(&summary, 0, 11802.0 / 20.0);
-    assert_any_path_bottom_from_page_top_close(&summary, 0, 16124.0 / 20.0, 2.0);
-    assert_path_top_from_page_top_close(&summary, 0, 13741.0 / 20.0);
-    assert_any_path_bottom_from_page_top_close(&summary, 0, 14185.0 / 20.0, 2.0);
-}
-
-#[test]
 // Source: ../core/sw/qa/extras/ooxmlexport/ooxmlexport10.cxx:testFdo38414
 fn mapped_fixture_fdo38414_keeps_merged_gridbefore_cell_heights_equal() {
     let summary = render_summary("fdo38414.docx");
@@ -4572,15 +3659,6 @@ fn mapped_fixture_fdo38414_keeps_merged_gridbefore_cell_heights_equal() {
     // only exposes the rendered table text in this PDF mapping.
     assert_page_contains(&summary, 0, "aaaaaaaaaa");
     assert_page_text_occurrences_at_least(&summary, 0, "0.", 2);
-}
-
-#[test]
-// Source: ../core/sw/qa/extras/rtfexport/rtfexport3.cxx:testTdf115180
-fn mapped_fixture_tdf115180_keeps_table_and_cell_widths() {
-    let summary = render_summary("tdf115180.docx");
-    assert_path_width_close(&summary, 0, 9360.0 / 20.0);
-    assert_path_width_close(&summary, 0, 9141.0 / 20.0);
-    assert_path_width_close(&summary, 0, 219.0 / 20.0);
 }
 
 #[test]
@@ -4628,25 +3706,6 @@ fn mapped_fixture_tdf119952_negative_margins_keep_header_footer_fly_text() {
 }
 
 #[test]
-// Source: ../core/sw/qa/extras/ooxmlexport/ooxmlexport20.cxx:testTdf128646
-fn mapped_fixture_tdf128646_keeps_layout_in_cell_shape_visible_with_table() {
-    let summary = render_summary("tdf128646.docx");
-    // The layout-in-cell position is asserted against layout fragments in
-    // ooxmlsdk-layout-test; PDFium only exposes the visible table text/image.
-    assert_page_contains(&summary, 0, "NÉV");
-    assert_page_image_count_at_least(&summary, 0, 1);
-}
-
-#[test]
-// Source: ../core/sw/qa/extras/layout/layout5.cxx:testTdf127606
-fn mapped_fixture_tdf117923_keeps_numbering_portion_text_and_font_height() {
-    let summary = render_summary("sw/qa/extras/layout/data/tdf117923.docx");
-    assert_page_contains(&summary, 0, "GHI GHI GHI GHI");
-    assert_page_contains(&summary, 0, "2.");
-    assert_text_height_close(&summary, 0, 220.0 / 20.0);
-}
-
-#[test]
 // Source: ../core/sw/qa/extras/ooxmlexport/ooxmlexport14.cxx:testTdf135943_shapeWithText_L0c15
 fn mapped_fixture_tdf135943_shape_text_stays_inside_frame_boundaries() {
     let summary = render_summary("tdf135943_shapeWithText_LayoutInCell0_compat15.docx");
@@ -4687,14 +3746,6 @@ fn mapped_fixture_floattable_split_keeps_follow_floating_table_on_second_page() 
 fn mapped_fixture_tdf125885_wordart_keeps_fontwork_blue_fill() {
     let summary = render_summary("tdf125885_WordArt.docx");
     assert_has_path_fill_color(&summary, "#0000ff@ff");
-}
-
-#[test]
-// Source: ../core/oox/qa/unit/shape.cxx:testWriterFontwork3
-fn mapped_fixture_tdf125885_wordart3_keeps_imported_gradient_colors_visible() {
-    let summary = render_summary("tdf125885_WordArt3.docx");
-    assert_has_path_fill_color(&summary, "#0000ff@ff");
-    assert_has_path_fill_color(&summary, "#f79646@ff");
 }
 
 #[test]
@@ -4747,14 +3798,6 @@ fn mapped_fixture_watermark_keeps_picture_watermark_washout_visible() {
     let summary = render_summary("oox/qa/unit/data/watermark.docx");
     assert_page_image_count(&summary, 0, 1);
     assert_image_centers_are_grayscale("oox/qa/unit/data/watermark.docx", &summary, 0, 1);
-}
-
-#[test]
-// Source: ../core/oox/qa/unit/drawingml.cxx:testCameraRotationRevolution
-fn mapped_fixture_camera_rotation_revolution_keeps_rotated_shapes_visible() {
-    let summary = render_summary("camera-rotation-revolution.docx");
-    assert_page_path_count_at_least(&summary, 0, 2);
-    assert_all_paths_within_page(&summary, 0, 1.0);
 }
 
 #[test]
@@ -4819,14 +3862,6 @@ fn mapped_fixture_tdf147126_keeps_group_draw_objects_inside_fly_frames() {
     let summary = render_summary("tdf147126.docx");
     assert_page_contains(&summary, 0, "Processo Metodológico da Pesquisa");
     assert_page_path_count_at_least(&summary, 0, 7);
-}
-
-#[test]
-// Source: ../core/sw/qa/extras/ooxmlexport/ooxmlexport22.cxx:testTdf139418
-fn mapped_fixture_tdf139418_keeps_vertical_docx_grid_text_portions() {
-    let summary = render_summary("tdf139418.docx");
-    assert_page_contains(&summary, 0, "enko Yoshi");
-    assert_text_segment_taller_than_wide(&summary, 0, "G");
 }
 
 #[test]
