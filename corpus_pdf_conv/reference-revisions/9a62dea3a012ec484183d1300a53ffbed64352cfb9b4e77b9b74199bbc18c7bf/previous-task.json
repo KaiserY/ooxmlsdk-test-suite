@@ -1,0 +1,289 @@
+{
+  "assignment": {
+    "schema_version": 2,
+    "campaign_id": "office-ooxml-pdf-options-v2",
+    "assignment_algorithm": "sha256-balanced-marginals-v1",
+    "seed": "ooxmlsdk-office-pdf-environments-2026-09-11-v2",
+    "corpus": "Open-XML-SDK",
+    "file": "test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/wordprocessing/O12 templates/AcademicReport_TP10067036.dotx",
+    "family": "word",
+    "source_extension": "dotx",
+    "source_bytes": 35894,
+    "source_sha256": "8e30f48c9d92ff0bf3f6a7cab7c815aa69482594de40d3a28ad104f8a6e9456b",
+    "configuration_id": "9a62dea3a012ec484183d1300a53ffbed64352cfb9b4e77b9b74199bbc18c7bf",
+    "reference_environment_id": "11e66c0c9eadf75fe526c94ebdb71b4a5b69a2139695b0e913ff297876ec121a",
+    "reference_time_zone": "Asia/Shanghai",
+    "pilot_300": false,
+    "requested": {
+      "standards": [
+        "pdf14"
+      ],
+      "compress_content_streams": false,
+      "ui_language": "zh-TW",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": true,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": false,
+      "open_bookmark_levels": 0,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 90,
+        "reduce_resolution": true,
+        "max_resolution_dpi": 300
+      },
+      "link_action": "uri",
+      "export_form_fields": true,
+      "viewer": {
+        "page_mode": "use_outlines",
+        "page_layout": "continuous_facing",
+        "magnification": "default",
+        "initial_page": 1,
+        "hide_toolbar": false,
+        "hide_menubar": true,
+        "hide_window_controls": true,
+        "fit_window": false,
+        "center_window": true,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": true
+      },
+      "metadata": {
+        "title": "OOXMLSDK configured golden: Open-XML-SDK/test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/wordprocessing/O12 templates/AcademicReport_TP10067036.dotx",
+        "author": null,
+        "subject": null,
+        "keywords": null,
+        "creator": null,
+        "producer": null,
+        "creation_date": null
+      },
+      "embed_campaign_attachment": true
+    },
+    "effective": {
+      "standards": [
+        "pdf14"
+      ],
+      "compress_content_streams": false,
+      "ui_language": "zh-TW",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": true,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": false,
+      "open_bookmark_levels": null,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 90,
+        "reduce_resolution": true,
+        "max_resolution_dpi": 300
+      },
+      "link_action": "uri",
+      "export_form_fields": true,
+      "viewer": {
+        "page_mode": "use_outlines",
+        "page_layout": "continuous_facing",
+        "magnification": "default",
+        "initial_page": 1,
+        "hide_toolbar": false,
+        "hide_menubar": true,
+        "hide_window_controls": true,
+        "fit_window": false,
+        "center_window": true,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": true
+      },
+      "metadata": {
+        "title": "OOXMLSDK configured golden: Open-XML-SDK/test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/wordprocessing/O12 templates/AcademicReport_TP10067036.dotx",
+        "author": null,
+        "subject": null,
+        "keywords": null,
+        "creator": null,
+        "producer": null,
+        "creation_date": null
+      },
+      "embed_campaign_attachment": true
+    },
+    "adjustments": [
+      {
+        "feature": "bookmarks",
+        "reason": "open bookmark levels are inactive when bookmark export is disabled"
+      }
+    ],
+    "office": {
+      "quality": "print",
+      "include_document_properties": true,
+      "page_from": null,
+      "page_to": null,
+      "tagged_pdf": true,
+      "bookmarks": "none",
+      "pdf_a_1": false,
+      "bitmap_missing_fonts": true,
+      "print_hidden_slides": false
+    }
+  },
+  "conversion": {
+    "schema_version": 4,
+    "campaign_id": "office-ooxml-pdf-options-v2",
+    "assignment_algorithm": "sha256-balanced-marginals-v1",
+    "file": "test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/wordprocessing/O12 templates/AcademicReport_TP10067036.dotx",
+    "family": "word",
+    "source_extension": "dotx",
+    "source_bytes": 35894,
+    "source_sha256": "8e30f48c9d92ff0bf3f6a7cab7c815aa69482594de40d3a28ad104f8a6e9456b",
+    "configuration_id": "9a62dea3a012ec484183d1300a53ffbed64352cfb9b4e77b9b74199bbc18c7bf",
+    "requested": {
+      "standards": [
+        "pdf14"
+      ],
+      "compress_content_streams": false,
+      "ui_language": "zh-TW",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": true,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": false,
+      "open_bookmark_levels": 0,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 90,
+        "reduce_resolution": true,
+        "max_resolution_dpi": 300
+      },
+      "link_action": "uri",
+      "export_form_fields": true,
+      "viewer": {
+        "page_mode": "use_outlines",
+        "page_layout": "continuous_facing",
+        "magnification": "default",
+        "initial_page": 1,
+        "hide_toolbar": false,
+        "hide_menubar": true,
+        "hide_window_controls": true,
+        "fit_window": false,
+        "center_window": true,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": true
+      },
+      "metadata": {
+        "title": "OOXMLSDK configured golden: Open-XML-SDK/test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/wordprocessing/O12 templates/AcademicReport_TP10067036.dotx",
+        "author": null,
+        "subject": null,
+        "keywords": null,
+        "creator": null,
+        "producer": null,
+        "creation_date": null
+      },
+      "embed_campaign_attachment": true
+    },
+    "effective": {
+      "standards": [
+        "pdf14"
+      ],
+      "compress_content_streams": false,
+      "ui_language": "zh-TW",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": true,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": false,
+      "open_bookmark_levels": null,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 90,
+        "reduce_resolution": true,
+        "max_resolution_dpi": 300
+      },
+      "link_action": "uri",
+      "export_form_fields": true,
+      "viewer": {
+        "page_mode": "use_outlines",
+        "page_layout": "continuous_facing",
+        "magnification": "default",
+        "initial_page": 1,
+        "hide_toolbar": false,
+        "hide_menubar": true,
+        "hide_window_controls": true,
+        "fit_window": false,
+        "center_window": true,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": true
+      },
+      "metadata": {
+        "title": "OOXMLSDK configured golden: Open-XML-SDK/test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/wordprocessing/O12 templates/AcademicReport_TP10067036.dotx",
+        "author": null,
+        "subject": null,
+        "keywords": null,
+        "creator": null,
+        "producer": null,
+        "creation_date": null
+      },
+      "embed_campaign_attachment": true
+    },
+    "adjustments": [
+      {
+        "feature": "bookmarks",
+        "reason": "open bookmark levels are inactive when bookmark export is disabled"
+      }
+    ],
+    "office_options": {
+      "quality": "print",
+      "include_document_properties": true,
+      "page_from": null,
+      "page_to": null,
+      "tagged_pdf": true,
+      "bookmarks": "none",
+      "pdf_a_1": false,
+      "bitmap_missing_fonts": true,
+      "print_hidden_slides": false
+    },
+    "status": "converted",
+    "reference_engine": "Microsoft Office",
+    "environment_id": "11e66c0c9eadf75fe526c94ebdb71b4a5b69a2139695b0e913ff297876ec121a",
+    "application": "Word",
+    "application_version": "16.0",
+    "application_build": "16.0.20326",
+    "output": "test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/wordprocessing/O12 templates/AcademicReport_TP10067036.dotx.pdf",
+    "output_bytes": 156533,
+    "output_sha256": "140f248b6238102d5791547192b2e3f2fa96ab00463b9ed787b12d66b3346dc9",
+    "observed_pdf": {
+      "header_version": "1.7",
+      "page_count": 2,
+      "tagged_pdf": true,
+      "has_outlines": false,
+      "pdf_a_part": null,
+      "pdf_a_conformance": null
+    },
+    "render_environment": {
+      "ui_language": "zh-TW",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "time_zone": "Asia/Shanghai",
+      "windows_time_zone": "China Standard Time",
+      "clock": {
+        "opened_at_utc": "2026-09-11T13:27:07.5848399Z",
+        "refresh_started_at_utc": "2026-09-11T13:27:07.7806058Z",
+        "refresh_completed_at_utc": "2026-09-11T13:27:07.9775525Z",
+        "export_started_at_utc": "2026-09-11T13:27:07.9978756Z",
+        "export_completed_at_utc": "2026-09-11T13:27:08.3823969Z"
+      }
+    },
+    "converted_at_utc": "2026-09-11T13:27:12.390950682Z",
+    "elapsed_ms": 6208,
+    "attempts": 1,
+    "annotations": [],
+    "failure_class": "",
+    "error_code": "",
+    "error": ""
+  }
+}

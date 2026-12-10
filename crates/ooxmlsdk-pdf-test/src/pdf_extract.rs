@@ -18,6 +18,16 @@ use sha2::{Digest, Sha256};
 // 300 x 300 transparent image controls, while preserving a small per-object
 // ceiling.
 const MAX_DIAGNOSTIC_DECODED_BYTES: usize = 1024 * 1024;
+// A page-sized background can remain the exact same source bitmap while
+// carrying independent vectors and text above it. Collect its existing
+// exact-sample proof without expanding every large photograph on the page.
+const MAX_GOLDEN_BACKGROUND_DECODED_BYTES: usize = 8 * 1024 * 1024;
+
+#[derive(Clone, Copy)]
+pub(crate) enum PdfTextScope {
+    AllObjects,
+    PageIntersectingObjects,
+}
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct PdfSummary {
@@ -387,19 +397,25 @@ impl RenderedPageImage {
 
 impl PdfSummary {
     pub fn from_bytes(pdf: &[u8]) -> Result<Self, String> {
-        Self::from_bytes_inner(pdf, true)
+        Self::from_bytes_inner(pdf, None)
     }
 
-    pub(crate) fn from_bytes_for_golden(pdf: &[u8]) -> Result<Self, String> {
-        Self::from_bytes_inner(pdf, false)
+    pub(crate) fn from_bytes_for_golden(
+        pdf: &[u8],
+        text_scope: PdfTextScope,
+    ) -> Result<Self, String> {
+        Self::from_bytes_inner(pdf, Some(text_scope))
     }
 
-    fn from_bytes_inner(pdf: &[u8], run_pdftotext: bool) -> Result<Self, String> {
+    fn from_bytes_inner(
+        pdf: &[u8],
+        golden_text_scope: Option<PdfTextScope>,
+    ) -> Result<Self, String> {
         let text = String::from_utf8_lossy(pdf);
         let streams = pdf_streams(pdf);
-        let pdfium_summary = pdfium_summary(pdf)?;
+        let pdfium_summary = pdfium_summary(pdf, golden_text_scope)?;
         let raw_summary = raw_pdf_summary(pdf)?;
-        let pdftotext = run_pdftotext.then(|| pdftotext(pdf));
+        let pdftotext = golden_text_scope.is_none().then(|| pdftotext(pdf));
         Ok(Self {
             page_count: pdfium_summary.page_count,
             image_count: pdfium_summary.images.len(),
@@ -1148,7 +1164,10 @@ pub(crate) struct RawPdfSummary {
     pub(crate) outlines: Vec<String>,
 }
 
-fn pdfium_summary(pdf: &[u8]) -> Result<PdfiumSummary, String> {
+fn pdfium_summary(
+    pdf: &[u8],
+    golden_text_scope: Option<PdfTextScope>,
+) -> Result<PdfiumSummary, String> {
     let font_metrics = embedded_font_vertical_metrics(pdf)?;
     // PDFium extraction is not reliably parallel-safe in this harness.
     let _guard = pdfium_lock().lock().unwrap();
@@ -1169,6 +1188,14 @@ fn pdfium_summary(pdf: &[u8]) -> Result<PdfiumSummary, String> {
 
     for (page_index, page) in document.pages().iter().enumerate() {
         let mut page_image_index = 0;
+        let page_boundary = if matches!(
+            golden_text_scope,
+            Some(PdfTextScope::PageIntersectingObjects)
+        ) {
+            page.boundaries().bounding().ok().map(|box_| box_.bounds)
+        } else {
+            None
+        };
         media_boxes.push(format!(
             "[0.0 0.0 {:.2} {:.2}]",
             page.width().value,
@@ -1179,10 +1206,14 @@ fn pdfium_summary(pdf: &[u8]) -> Result<PdfiumSummary, String> {
             .text()
             .map_err(|error| format!("PDFium could not extract page {page_index} text: {error}"))?;
         for segment in text.segments().iter() {
+            let bounds = segment.bounds();
+            if page_boundary.is_some_and(|page| !bounds.does_overlap(&page)) {
+                continue;
+            }
             text_segments.push(TextSegmentSummary {
                 page_index,
                 text: normalize_extracted_text(&segment.text()),
-                bounds: format_rect(segment.bounds(), 2),
+                bounds: format_rect(bounds, 2),
             });
         }
         let pdfium_text_characters = text.chars();
@@ -1202,6 +1233,18 @@ fn pdfium_summary(pdf: &[u8]) -> Result<PdfiumSummary, String> {
                 let ink_bounds = character
                     .tight_bounds()
                     .map_err(|error| format!("PDFium could not read char ink bounds: {error}"))?;
+                // PDFium enumerates complete text objects outside the page.
+                // Retain the searchable text of objects that cross the edge.
+                if page_boundary.is_some_and(|page| {
+                    !ink_bounds.does_overlap(&page)
+                        && character
+                            .text_object()
+                            .ok()
+                            .and_then(|object| object.bounds().ok())
+                            .is_some_and(|bounds| !bounds.to_rect().does_overlap(&page))
+                }) {
+                    continue;
+                }
                 let (origin_x, origin_y) = character
                     .origin()
                     .map_err(|error| format!("PDFium could not read char origin: {error}"))?;
@@ -1244,6 +1287,12 @@ fn pdfium_summary(pdf: &[u8]) -> Result<PdfiumSummary, String> {
                 PdfPageObjectType::Text => {
                     object_summary.text_objects += 1;
                     if let Some(text_object) = object.as_text_object() {
+                        let bounds = object.bounds().ok().map(|bounds| bounds.to_rect());
+                        if page_boundary.is_some_and(|page| {
+                            bounds.is_some_and(|bounds| !bounds.does_overlap(&page))
+                        }) {
+                            continue;
+                        }
                         let font = text_object.font();
                         text_objects.push(TextObjectSummary {
                             page_index,
@@ -1257,10 +1306,7 @@ fn pdfium_summary(pdf: &[u8]) -> Result<PdfiumSummary, String> {
                             render_mode: format_text_render_mode(text_object.render_mode()),
                             fill_color: object.fill_color().ok().map(format_color),
                             stroke_color: object.stroke_color().ok().map(format_color),
-                            bounds: object
-                                .bounds()
-                                .ok()
-                                .map(|bounds| format_rect(bounds.to_rect(), 2)),
+                            bounds: bounds.map(|bounds| format_rect(bounds, 2)),
                         });
                     }
                 }
@@ -1296,16 +1342,29 @@ fn pdfium_summary(pdf: &[u8]) -> Result<PdfiumSummary, String> {
                     if let Some(image) = object.as_image_object() {
                         let width = image.width().ok();
                         let height = image.height().ok();
-                        let decoded_hashes = small_image_decoded_pixel_sha256(image, width, height);
+                        let bounds = object.bounds().ok().map(|bounds| bounds.to_rect());
+                        let background = golden_text_scope.is_some()
+                            && bounds.is_some_and(|bounds| {
+                                // Use the same hundredth-point precision as the
+                                // extracted image and page coordinates.
+                                bounds.left().value.abs() <= 0.01
+                                    && bounds.bottom().value.abs() <= 0.01
+                                    && (bounds.right().value - page.width().value).abs() <= 0.01
+                                    && (bounds.top().value - page.height().value).abs() <= 0.01
+                            });
+                        let budget = if background {
+                            MAX_GOLDEN_BACKGROUND_DECODED_BYTES
+                        } else {
+                            MAX_DIAGNOSTIC_DECODED_BYTES
+                        };
+                        let decoded_hashes =
+                            image_decoded_pixel_sha256(image, width, height, budget);
                         images.push(ImageSummary {
                             page_index,
                             page_image_index,
                             width: width.map(|value| value.to_string()),
                             height: height.map(|value| value.to_string()),
-                            bounds: object
-                                .bounds()
-                                .ok()
-                                .map(|bounds| format_rect(bounds.to_rect(), 2)),
+                            bounds: bounds.map(|bounds| format_rect(bounds, 2)),
                             decoded_pixel_sha256: decoded_hashes
                                 .as_ref()
                                 .map(|hashes| hashes.original.clone()),
@@ -1382,19 +1441,18 @@ struct DecodedImageHashes {
     vertical_flip: String,
 }
 
-fn small_image_decoded_pixel_sha256(
+fn image_decoded_pixel_sha256(
     image: &PdfPageImageObject<'_>,
     width: Option<Pixels>,
     height: Option<Pixels>,
+    budget: usize,
 ) -> Option<DecodedImageHashes> {
-    // Localized graphics diagnostics must not turn a corpus scan into an
-    // eager decode of every source-resolution photograph. This is the same
-    // bounded diagnostic budget used by the raw soft-mask classifier.
+    // Keep diagnostic extraction bounded even for the page-background plan.
     let width = usize::try_from(width?).ok()?;
     let expected_rgba_bytes = width
         .checked_mul(usize::try_from(height?).ok()?)?
         .checked_mul(4)?;
-    if expected_rgba_bytes == 0 || expected_rgba_bytes > MAX_DIAGNOSTIC_DECODED_BYTES {
+    if expected_rgba_bytes == 0 || expected_rgba_bytes > budget {
         return None;
     }
     // FPDFImageObj_GetBitmap is a cheap native-sample identity. It explicitly
@@ -2657,48 +2715,50 @@ fn poppler_layout_pages(text: &str, expected: usize) -> Option<Vec<String>> {
     let pages: Vec<_> = text
         .strip_suffix('\x0c')?
         .split('\x0c')
-        .map(normalize_extracted_text)
+        .map(normalize_poppler_page_text)
         .collect();
     (pages.len() == expected).then_some(pages)
 }
 
 pub(crate) fn pdftotext_page(pdf: &[u8], page_index: usize) -> std::result::Result<String, String> {
-    let page_number = page_index
-        .checked_add(1)
-        .ok_or_else(|| format!("PDF page index {page_index} cannot be represented by pdftotext"))?
-        .to_string();
-    run_pdftotext(
-        pdf,
-        [
-            "-f",
-            page_number.as_str(),
-            "-l",
-            page_number.as_str(),
-            "-layout",
-            "-nopgbrk",
-        ],
-    )
+    pdftotext_page_with_mode(pdf, page_index, "-layout")
 }
 
 pub(crate) fn pdftotext_page_raw(
     pdf: &[u8],
     page_index: usize,
 ) -> std::result::Result<String, String> {
+    pdftotext_page_with_mode(pdf, page_index, "-raw")
+}
+
+fn pdftotext_page_with_mode(
+    pdf: &[u8],
+    page_index: usize,
+    mode: &str,
+) -> std::result::Result<String, String> {
     let page_number = page_index
         .checked_add(1)
         .ok_or_else(|| format!("PDF page index {page_index} cannot be represented by pdftotext"))?
         .to_string();
-    run_pdftotext(
+    raw_pdftotext(
         pdf,
         [
             "-f",
             page_number.as_str(),
             "-l",
             page_number.as_str(),
-            "-raw",
+            mode,
             "-nopgbrk",
         ],
     )
+    .map(|output| normalize_poppler_page_text(&output))
+}
+
+fn normalize_poppler_page_text(text: &str) -> String {
+    // TextOutputDev::reorderText adds these wrappers to its Unicode output.
+    // Reconstructing the same text as one fragment or as several can change
+    // their count. This normalization is confined to Poppler page fallback.
+    normalize_extracted_text(&text.replace(['\u{202a}', '\u{202b}', '\u{202c}'], ""))
 }
 
 pub(crate) fn pdftotext_pages(pdf: &[u8]) -> std::result::Result<Vec<String>, String> {
@@ -2803,6 +2863,73 @@ mod tests {
         );
         assert!(super::poppler_layout_pages(text, 2).is_none());
         assert!(super::poppler_layout_pages("missing separator", 1).is_none());
+        let bidi = "\u{202b}ل\u{0651}\u{202a}2018\u{202c}\u{202c}\u{200d}\x0c";
+        assert_eq!(
+            super::poppler_layout_pages(bidi, 1).unwrap(),
+            ["ل\u{0651}2018\u{200d}"]
+        );
+    }
+
+    #[test]
+    fn golden_summary_selects_text_objects_by_requested_page_scope() {
+        use lopdf::dictionary;
+
+        let mut pdf = LopdfDocument::new();
+        let pages = pdf.new_object_id();
+        let content = pdf.add_object(lopdf::Stream::new(
+            lopdf::Dictionary::new(),
+            b"BT /F1 12 Tf 1 0 0 1 20 80 Tm (inside) Tj \
+              1 0 0 1 88 60 Tm (overlap) Tj 1 0 0 1 140 40 Tm (outside) Tj ET"
+                .to_vec(),
+        ));
+        let page = pdf.add_object(dictionary! {
+            "Type" => "Page", "Parent" => pages,
+            "MediaBox" => vec![0.into(), 0.into(), 160.into(), 100.into()],
+            "CropBox" => vec![0.into(), 0.into(), 100.into(), 100.into()],
+            "Resources" => dictionary! { "Font" => dictionary! { "F1" => dictionary! {
+                "Type" => "Font", "Subtype" => "Type1", "BaseFont" => "Helvetica",
+            } } },
+            "Contents" => content,
+        });
+        pdf.objects.insert(
+            pages,
+            dictionary! {
+                "Type" => "Pages", "Kids" => vec![LopdfObject::Reference(page)], "Count" => 1,
+            }
+            .into(),
+        );
+        let root = pdf.add_object(dictionary! { "Type" => "Catalog", "Pages" => pages });
+        pdf.trailer.set("Root", root);
+        let mut bytes = Vec::new();
+        pdf.save_to(&mut bytes).unwrap();
+
+        for (scope, objects) in [
+            (
+                PdfTextScope::PageIntersectingObjects,
+                &["inside", "overlap"][..],
+            ),
+            (
+                PdfTextScope::AllObjects,
+                &["inside", "overlap", "outside"][..],
+            ),
+        ] {
+            let summary = pdfium_summary(&bytes, Some(scope)).unwrap();
+            let text = summary
+                .text_chars
+                .iter()
+                .flat_map(|character| character.text.chars())
+                .filter(|character| !character.is_whitespace())
+                .collect::<String>();
+            assert_eq!(text, objects.concat());
+            assert_eq!(
+                summary
+                    .text_objects
+                    .iter()
+                    .map(|object| object.text.as_str())
+                    .collect::<Vec<_>>(),
+                objects,
+            );
+        }
     }
 
     #[test]
@@ -2857,7 +2984,7 @@ mod tests {
         let mut bytes = Vec::new();
         pdf.save_to(&mut bytes).unwrap();
 
-        let summary = pdfium_summary(&bytes).unwrap();
+        let summary = pdfium_summary(&bytes, None).unwrap();
         let _guard = pdfium_lock().lock().unwrap();
         let pdfium = bind_pdfium().unwrap();
         let document = pdfium.load_pdf_from_byte_slice(&bytes, None).unwrap();

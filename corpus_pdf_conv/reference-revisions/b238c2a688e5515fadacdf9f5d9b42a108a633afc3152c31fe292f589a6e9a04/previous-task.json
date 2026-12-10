@@ -1,0 +1,289 @@
+{
+  "assignment": {
+    "schema_version": 2,
+    "campaign_id": "office-ooxml-pdf-options-v2",
+    "assignment_algorithm": "sha256-balanced-marginals-v1",
+    "seed": "ooxmlsdk-office-pdf-environments-2026-09-11-v2",
+    "corpus": "Open-XML-SDK",
+    "file": "test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/spreadsheet/PerformanceArabic.xlsx",
+    "family": "excel",
+    "source_extension": "xlsx",
+    "source_bytes": 315773,
+    "source_sha256": "990e766f580c0669b9492f700ff066aa2b679faf0b02b8a5f5161b5af5506e2a",
+    "configuration_id": "b238c2a688e5515fadacdf9f5d9b42a108a633afc3152c31fe292f589a6e9a04",
+    "reference_environment_id": "11e66c0c9eadf75fe526c94ebdb71b4a5b69a2139695b0e913ff297876ec121a",
+    "reference_time_zone": "Asia/Shanghai",
+    "pilot_300": false,
+    "requested": {
+      "standards": [
+        "pdf15"
+      ],
+      "compress_content_streams": true,
+      "ui_language": "es-MX",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": true,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": false,
+      "open_bookmark_levels": null,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 60,
+        "reduce_resolution": true,
+        "max_resolution_dpi": 150
+      },
+      "link_action": "uri",
+      "export_form_fields": false,
+      "viewer": {
+        "page_mode": "use_outlines",
+        "page_layout": "single_page",
+        "magnification": "fit_width",
+        "initial_page": 1,
+        "hide_toolbar": false,
+        "hide_menubar": false,
+        "hide_window_controls": true,
+        "fit_window": false,
+        "center_window": false,
+        "display_document_title": false,
+        "full_screen": false,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": null,
+        "author": null,
+        "subject": null,
+        "keywords": null,
+        "creator": null,
+        "producer": null,
+        "creation_date": null
+      },
+      "embed_campaign_attachment": true
+    },
+    "effective": {
+      "standards": [
+        "pdf15"
+      ],
+      "compress_content_streams": true,
+      "ui_language": "es-MX",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": true,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": false,
+      "open_bookmark_levels": null,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 60,
+        "reduce_resolution": true,
+        "max_resolution_dpi": 150
+      },
+      "link_action": "uri",
+      "export_form_fields": false,
+      "viewer": {
+        "page_mode": "use_outlines",
+        "page_layout": "single_page",
+        "magnification": "fit_width",
+        "initial_page": 1,
+        "hide_toolbar": false,
+        "hide_menubar": false,
+        "hide_window_controls": true,
+        "fit_window": false,
+        "center_window": false,
+        "display_document_title": false,
+        "full_screen": false,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": null,
+        "author": null,
+        "subject": null,
+        "keywords": null,
+        "creator": null,
+        "producer": null,
+        "creation_date": null
+      },
+      "embed_campaign_attachment": true
+    },
+    "adjustments": [
+      {
+        "feature": "ui-language",
+        "reason": "application-generated UI strings currently fall back to English outside English and Chinese resource packs"
+      }
+    ],
+    "office": {
+      "quality": "screen",
+      "include_document_properties": true,
+      "page_from": null,
+      "page_to": null,
+      "tagged_pdf": true,
+      "bookmarks": "none",
+      "pdf_a_1": false,
+      "bitmap_missing_fonts": true,
+      "print_hidden_slides": false
+    }
+  },
+  "conversion": {
+    "schema_version": 4,
+    "campaign_id": "office-ooxml-pdf-options-v2",
+    "assignment_algorithm": "sha256-balanced-marginals-v1",
+    "file": "test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/spreadsheet/PerformanceArabic.xlsx",
+    "family": "excel",
+    "source_extension": "xlsx",
+    "source_bytes": 315773,
+    "source_sha256": "990e766f580c0669b9492f700ff066aa2b679faf0b02b8a5f5161b5af5506e2a",
+    "configuration_id": "b238c2a688e5515fadacdf9f5d9b42a108a633afc3152c31fe292f589a6e9a04",
+    "requested": {
+      "standards": [
+        "pdf15"
+      ],
+      "compress_content_streams": true,
+      "ui_language": "es-MX",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": true,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": false,
+      "open_bookmark_levels": null,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 60,
+        "reduce_resolution": true,
+        "max_resolution_dpi": 150
+      },
+      "link_action": "uri",
+      "export_form_fields": false,
+      "viewer": {
+        "page_mode": "use_outlines",
+        "page_layout": "single_page",
+        "magnification": "fit_width",
+        "initial_page": 1,
+        "hide_toolbar": false,
+        "hide_menubar": false,
+        "hide_window_controls": true,
+        "fit_window": false,
+        "center_window": false,
+        "display_document_title": false,
+        "full_screen": false,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": null,
+        "author": null,
+        "subject": null,
+        "keywords": null,
+        "creator": null,
+        "producer": null,
+        "creation_date": null
+      },
+      "embed_campaign_attachment": true
+    },
+    "effective": {
+      "standards": [
+        "pdf15"
+      ],
+      "compress_content_streams": true,
+      "ui_language": "es-MX",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": true,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": false,
+      "open_bookmark_levels": null,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 60,
+        "reduce_resolution": true,
+        "max_resolution_dpi": 150
+      },
+      "link_action": "uri",
+      "export_form_fields": false,
+      "viewer": {
+        "page_mode": "use_outlines",
+        "page_layout": "single_page",
+        "magnification": "fit_width",
+        "initial_page": 1,
+        "hide_toolbar": false,
+        "hide_menubar": false,
+        "hide_window_controls": true,
+        "fit_window": false,
+        "center_window": false,
+        "display_document_title": false,
+        "full_screen": false,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": null,
+        "author": null,
+        "subject": null,
+        "keywords": null,
+        "creator": null,
+        "producer": null,
+        "creation_date": null
+      },
+      "embed_campaign_attachment": true
+    },
+    "adjustments": [
+      {
+        "feature": "ui-language",
+        "reason": "application-generated UI strings currently fall back to English outside English and Chinese resource packs"
+      }
+    ],
+    "office_options": {
+      "quality": "screen",
+      "include_document_properties": true,
+      "page_from": null,
+      "page_to": null,
+      "tagged_pdf": true,
+      "bookmarks": "none",
+      "pdf_a_1": false,
+      "bitmap_missing_fonts": true,
+      "print_hidden_slides": false
+    },
+    "status": "converted",
+    "reference_engine": "Microsoft Office",
+    "environment_id": "11e66c0c9eadf75fe526c94ebdb71b4a5b69a2139695b0e913ff297876ec121a",
+    "application": "Excel",
+    "application_version": "16.0",
+    "application_build": "20326",
+    "output": "test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/spreadsheet/PerformanceArabic.xlsx.pdf",
+    "output_bytes": 842891,
+    "output_sha256": "1a49b99a452f8ae2fd88e9669915deb1ba9c4f66ce7833dc41869e4f50d4ac37",
+    "observed_pdf": {
+      "header_version": "1.7",
+      "page_count": 135,
+      "tagged_pdf": false,
+      "has_outlines": false,
+      "pdf_a_part": null,
+      "pdf_a_conformance": null
+    },
+    "render_environment": {
+      "ui_language": "es-MX",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "time_zone": "Asia/Shanghai",
+      "windows_time_zone": "China Standard Time",
+      "clock": {
+        "opened_at_utc": "2026-09-11T16:01:58.9073906Z",
+        "refresh_started_at_utc": "2026-09-11T16:01:59.3176767Z",
+        "refresh_completed_at_utc": "2026-09-11T16:01:59.3451908Z",
+        "export_started_at_utc": "2026-09-11T16:01:59.3613489Z",
+        "export_completed_at_utc": "2026-09-11T16:02:01.6230894Z"
+      }
+    },
+    "converted_at_utc": "2026-09-11T16:02:04.269574316Z",
+    "elapsed_ms": 6709,
+    "attempts": 1,
+    "annotations": [],
+    "failure_class": "",
+    "error_code": "",
+    "error": ""
+  }
+}

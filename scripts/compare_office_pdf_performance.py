@@ -28,8 +28,9 @@ def select_cases(additions, previous_timings, before, after):
     cases = dict.fromkeys(additions, 3)
     for row in previous_timings:
         samples = row["current"]
-        if len(samples) == 1 or statistics.median(samples) > 2000:
-            cases[row["configuration_id"]] = 1 if len(samples) == 1 else 3
+        budget_limited = len(samples) == 1 and not row.get("stable_first_pair", False)
+        if budget_limited or statistics.median(samples) > 2000:
+            cases[row["configuration_id"]] = 1 if budget_limited else 3
     for key, row in after.items():
         if row["verdict"] == "REFERENCE_FAIL":
             continue
@@ -75,18 +76,72 @@ def measure(worker, key, task, result, expected):
     if response["configuration_id"] != key or response["error"]:
         raise ValueError(f"worker response for {key}: {response}")
     row = json.loads(result.read_text())
-    if any(row[field] != expected[field] for field in ("configuration_id", "file", "corpus", "family", "verdict")):
+    fields = ("configuration_id", "file", "corpus", "family", "reference_status", "verdict")
+    if row["verdict"] not in {"PASS", "FAIL"} or any(
+            row[field] != expected[field] for field in fields if field in expected):
         raise ValueError(f"worker result differs from its full audit on {key}: {result}")
     return row["elapsed_ms"]
 
 
-def render_samples(log):
+def reviewed_reference_change(key, task):
+    archive = SUITE / "corpus_pdf_conv/reference-revisions" / key
+    review_path = archive / "review.json"
+    current_conversion = task["conversion"]
+    if not review_path.is_file():
+        relative = f"reference-input-context/{key}.json"
+        context_path = SUITE / "corpus_pdf_conv" / relative
+        context = json.loads(context_path.read_text())
+        annotations = [annotation for annotation in current_conversion["annotations"]
+                       if annotation["kind"] == "reference-input-context"]
+        digest = sha256(context_path)
+        if (annotations != [dict(kind="reference-input-context", path=relative, sha256=digest)]
+                or context["schema_version"] != 1 or context["configuration_id"] != key
+                or context["source_sha256"] != current_conversion["source_sha256"]
+                or context["output_sha256"] != current_conversion["output_sha256"]
+                or context["opened_file_path"] != current_conversion["render_environment"]["opened_file_path"]):
+            raise ValueError(f"reviewed storage context does not match registered task for {key}")
+        return dict(input_context=str(context_path), input_context_sha256=digest,
+                    previous_golden_sha256=context["output_sha256"],
+                    current_golden_sha256=context["output_sha256"])
+    previous_path = archive / "previous-task.json"
+    review = json.loads(review_path.read_text())
+    previous = json.loads(previous_path.read_text())
+    previous_conversion = previous["conversion"]
+    if (review["configuration_id"] != key or previous["assignment"] != task["assignment"]
+            or review["previous_conversion"] != previous_conversion
+            or review["revised_conversion"] != current_conversion or previous == task):
+        raise ValueError(f"reviewed reference change does not match registered task for {key}")
+    old_sha, new_sha = (record["output_sha256"] for record in (previous_conversion, current_conversion))
+    if old_sha != new_sha and sha256(archive / "previous.pdf") != old_sha:
+        raise ValueError(f"archived golden differs from the reviewed previous reference for {key}")
+    return dict(review=str(review_path), review_sha256=sha256(review_path),
+                previous_task=str(previous_path), previous_task_sha256=sha256(previous_path),
+                previous_golden_sha256=old_sha, current_golden_sha256=new_sha)
+
+
+def render_samples(log, offset=0):
     times = defaultdict(list)
-    for line in log.read_text().splitlines():
-        match = re.fullmatch(r"office-golden stage (.+) stage=candidate-render elapsed_ms=(\d+)", line)
-        if match:
-            times[match[1]].append(int(match[2]))
+    with log.open(encoding="utf-8") as stream:
+        stream.seek(offset)
+        for line in stream:
+            match = re.fullmatch(r"office-golden stage (.+) stage=candidate-render elapsed_ms=(\d+)\n?", line)
+            if match:
+                times[match[1]].append(int(match[2]))
     return times
+
+
+def stable_slow_pair(samples, render):
+    # Use half the material-change margins before skipping a repeat. Check
+    # rendering too, so a faster comparison cannot hide slower conversion.
+    if min(samples["baseline"][0], samples["current"][0]) <= 2000:
+        return False
+    for times in (samples, render):
+        if any(len(values) != 1 for values in times.values()):
+            return False
+        before, after = times["baseline"][0], times["current"][0]
+        if abs(after - before) > 1000 and max(before, after) > min(before, after) * 1.25:
+            return False
+    return True
 
 
 def compare(args):
@@ -123,6 +178,8 @@ def compare(args):
     cases = select_cases(selections, previous["rows"], old, new)
     additions_sha = sha256(args.additions)
     repeated = None
+    revised = set(args.revised_reference)
+    confirm = set(selections)
     if args.repeat_selection:
         pins = json.loads(args.repeat_selection.read_text())
         if pins["hashes"]["baseline"] != hashes["baseline"] or pins["additions_sha256"] != additions_sha:
@@ -131,13 +188,16 @@ def compare(args):
             if key not in new or new[key]["verdict"] == "REFERENCE_FAIL" or count not in (1, 3):
                 raise ValueError(f"invalid repeated timing control: {key}")
             cases[key] = max(cases.get(key, 0), count)
+            if count == 3:
+                confirm.add(key)
+        revised.update(pins.get("reference_changes", {}))
         repeated = dict(path=str(args.repeat_selection.resolve()), sha256=sha256(args.repeat_selection))
+    if revised - cases.keys():
+        raise ValueError(f"reviewed reference changes outside timing selection: {sorted(revised - cases.keys())}")
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=False)
-    write_json(out / "pins.json", dict(binaries={k: str(v) for k, v in binaries.items()}, hashes=hashes,
-                                       baseline_receipt=str(receipt), current_audit=str(args.full.resolve()),
-                                       additions_sha256=additions_sha, repeated_selection=repeated, cases=cases))
     tasks = {}
+    reference_changes = {}
     for key in cases:
         records = []
         for label, binary in binaries.items():
@@ -148,28 +208,59 @@ def compare(args):
             records.append(json.loads(task.read_text()))
         if records[0] != records[1]:
             raise ValueError(f"baseline and current registered different tasks for {key}")
+        if key in revised:
+            reference_changes[key] = reviewed_reference_change(key, records[0])
+    if args.repeat_selection and any(reference_changes[key] != change
+                                     for key, change in pins.get("reference_changes", {}).items()):
+        raise ValueError("reviewed reference changed since the earlier timing selection")
+    record = dict(binaries={k: str(v) for k, v in binaries.items()}, hashes=hashes,
+                  baseline_receipt=str(receipt), current_audit=str(args.full.resolve()),
+                  additions_sha256=additions_sha, repeated_selection=repeated, cases=cases,
+                  reference_changes=reference_changes, adaptive_repeats=args.adaptive_repeats)
+    write_json(out / "pins.json", record)
+    logs = {label: out / f"{label}.log" for label in binaries}
     rows = []
     with ExitStack() as stack:
         workers = {}
         for label, binary in binaries.items():
-            log = stack.enter_context((out / f"{label}.log").open("w"))
+            log = stack.enter_context(logs[label].open("w", encoding="utf-8"))
             workers[label] = stack.enter_context(audit_worker(binary, log))
         for index, (key, repetitions) in enumerate(cases.items()):
             samples = {label: [] for label in workers}
+            baseline, current = old[key], new[key]
+            offsets = {}
+            if (args.adaptive_repeats and repetitions == 3 and key not in confirm and key not in revised
+                    and all(baseline[field] == current[field] for field in ("verdict", "diagnostic_kind", "page_index"))):
+                offsets = {label: log.stat().st_size for label, log in logs.items()}
+            if key in revised:
+                baseline = {field: value for field, value in baseline.items() if field != "verdict"}
             for repeat in range(repetitions):
                 order = ("baseline", "current") if (index + repeat) % 2 == 0 else ("current", "baseline")
                 for label in order:
-                    expected = old[key] if label == "baseline" else new[key]
+                    expected = baseline if label == "baseline" else current
                     result = out / f"{label}-{key}-{repeat}.json"
                     samples[label].append(measure(workers[label], key, tasks[label, key], result, expected))
+                    if label == "baseline" and key in revised and repeat == 0:
+                        baseline = json.loads(result.read_text())
+                if repeat == 0 and offsets:
+                    source = f"{current['corpus']}/{current['file']}"
+                    render = {label: render_samples(log, offsets[label])[source] for label, log in logs.items()}
+                    if stable_slow_pair(samples, render):
+                        break
             before, after = (statistics.median(samples[k]) for k in ("baseline", "current"))
-            rows.append(dict(configuration_id=key, file=new[key]["file"], **samples,
-                             previous=old[key]["verdict"], now=new[key]["verdict"],
-                             delta_ms=after - before, ratio=after/max(before, 1), alert=material_change(before, after)))
+            row = dict(configuration_id=key, file=current["file"], **samples,
+                       previous=baseline["verdict"], now=current["verdict"],
+                       delta_ms=after - before, ratio=after/max(before, 1), alert=material_change(before, after))
+            if len(samples["baseline"]) != repetitions:
+                row["stable_first_pair"] = True
+            if key in revised:
+                row.update(reference_change=reference_changes[key], checkpoint_previous=old[key]["verdict"],
+                           baseline_result=str(out / f"baseline-{key}-0.json"))
+            rows.append(row)
             print(f"{len(rows)}/{len(cases)} {key[:8]} {before} -> {after} ms", flush=True)
     if any(sha256(binary) != hashes[label] for label, binary in binaries.items()):
         raise ValueError("a measured executable changed during timing")
-    render = {label: render_samples(out / f"{label}.log") for label in binaries}
+    render = {label: render_samples(log) for label, log in logs.items()}
     for row in rows:
         case = new[row["configuration_id"]]
         path = f"{case['corpus']}/{case['file']}"
@@ -178,6 +269,8 @@ def compare(args):
             row["candidate_render_ms"] = samples
             row["render_alert"] = material_change(statistics.median(samples["baseline"]),
                                                   statistics.median(samples["current"]))
+    record["cases"] = {row["configuration_id"]: len(row["baseline"]) for row in rows}
+    write_json(out / "pins.json", record)
     write_json(out / "summary.json", dict(method="Serial alternating requests, persistent workers, same registered task",
                                           pins=hashes, count=len(rows), rows=rows))
 
@@ -189,6 +282,10 @@ def main():
     parser.add_argument("--full", type=Path, required=True, help="accepted full audit output directory")
     parser.add_argument("--output", type=Path, required=True, help="fresh directory for tasks, samples and stage logs")
     parser.add_argument("--repeat-selection", type=Path, help="also rerun all controls from an earlier pins.json for this frozen batch")
+    parser.add_argument("--adaptive-repeats", action="store_true",
+                        help="skip repeat measurements for steady slow controls after checking both audit and render time")
+    parser.add_argument("--revised-reference", action="append", default=[], metavar="ID",
+                        help="compare both binaries on a reviewed reference revision or storage backfill since the last checkpoint")
     args = parser.parse_args()
     lock = SUITE / "target/office-pdf-campaign/selected-wrapper.lock"
     with lock.open("a") as handle:

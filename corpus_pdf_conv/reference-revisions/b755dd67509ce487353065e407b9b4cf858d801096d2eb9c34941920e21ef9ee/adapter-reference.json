@@ -1,0 +1,11 @@
+{
+  "environment_id": "c3615da7a85e99f8b010cecd75ba1aff392104379b75451c5df2e4923e52005d",
+  "path": "reference-adapters/9b0f89d740164ac863588fa1737f6e54f38cbcea1dfa2dd8b72ef268936f930b",
+  "files": {
+    "invoke_office_pdf_worker.ps1": "4defe65afeae06fa42170d913c5f5ab768aa11c9714f9bc73975974f87f9e9f0",
+    "office_pdf_environment.ps1": "16f0694a8b9c0c11223263f16c3158fa96d312eaf9affe6dc3d312671eb9dcc2",
+    "probe_office_pdf_campaign_environment.ps1": "319c18de7fd45db5570329c464873653dab2b8385188e442773f28f078170d3c",
+    "probe_office_pdf_options.ps1": "7e939bcb4e9238e6441d7d88c3a17df911b74bf1c51f537358c8e370b41d8047"
+  },
+  "reproduction": "Run the archived worker with the original workbook, recorded options and locale. Each fresh calculation emits its scalar draws alongside the PDF."
+}

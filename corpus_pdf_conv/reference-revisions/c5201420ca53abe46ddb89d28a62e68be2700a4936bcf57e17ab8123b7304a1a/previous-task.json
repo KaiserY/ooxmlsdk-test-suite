@@ -1,0 +1,361 @@
+{
+  "assignment": {
+    "schema_version": 2,
+    "campaign_id": "office-ooxml-pdf-options-v2",
+    "assignment_algorithm": "sha256-balanced-marginals-v1",
+    "seed": "ooxmlsdk-office-pdf-environments-2026-09-11-v2",
+    "corpus": "Open-XML-SDK",
+    "file": "test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/spreadsheet/NoExtDataA1.xlsx",
+    "family": "excel",
+    "source_extension": "xlsx",
+    "source_bytes": 228900,
+    "source_sha256": "2bdfa50c9158dcafd0a5a6c4412628706b4872e183d84213532039c0157aee7c",
+    "configuration_id": "c5201420ca53abe46ddb89d28a62e68be2700a4936bcf57e17ab8123b7304a1a",
+    "reference_environment_id": "11e66c0c9eadf75fe526c94ebdb71b4a5b69a2139695b0e913ff297876ec121a",
+    "reference_time_zone": "Asia/Shanghai",
+    "pilot_300": true,
+    "requested": {
+      "standards": [
+        "pdf_a3a",
+        "pdf_ua1"
+      ],
+      "compress_content_streams": true,
+      "ui_language": "fr-CA",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": false,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": true,
+      "open_bookmark_levels": null,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": true,
+        "jpeg_quality": 90,
+        "reduce_resolution": false,
+        "max_resolution_dpi": 600
+      },
+      "link_action": "uri",
+      "export_form_fields": false,
+      "viewer": {
+        "page_mode": "use_outlines",
+        "page_layout": "continuous",
+        "magnification": "fit_width",
+        "initial_page": 1,
+        "hide_toolbar": true,
+        "hide_menubar": false,
+        "hide_window_controls": false,
+        "fit_window": true,
+        "center_window": false,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": null,
+        "author": null,
+        "subject": null,
+        "keywords": null,
+        "creator": null,
+        "producer": null,
+        "creation_date": {
+          "year": 2026,
+          "month": 8,
+          "day": 18,
+          "hour": 12,
+          "minute": 0,
+          "second": 0,
+          "utc_offset_hour": 8,
+          "utc_offset_minute": 0
+        }
+      },
+      "embed_campaign_attachment": true
+    },
+    "effective": {
+      "standards": [
+        "pdf_a3a",
+        "pdf_ua1"
+      ],
+      "compress_content_streams": true,
+      "ui_language": "fr-CA",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": true,
+      "pdf_ua_compliance": true,
+      "export_bookmarks": true,
+      "open_bookmark_levels": null,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": true,
+        "jpeg_quality": null,
+        "reduce_resolution": false,
+        "max_resolution_dpi": null
+      },
+      "link_action": "uri",
+      "export_form_fields": false,
+      "viewer": {
+        "page_mode": "use_outlines",
+        "page_layout": "continuous",
+        "magnification": "fit_width",
+        "initial_page": 1,
+        "hide_toolbar": true,
+        "hide_menubar": false,
+        "hide_window_controls": false,
+        "fit_window": true,
+        "center_window": false,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": null,
+        "author": null,
+        "subject": null,
+        "keywords": null,
+        "creator": null,
+        "producer": null,
+        "creation_date": {
+          "year": 2026,
+          "month": 8,
+          "day": 18,
+          "hour": 12,
+          "minute": 0,
+          "second": 0,
+          "utc_offset_hour": 8,
+          "utc_offset_minute": 0
+        }
+      },
+      "embed_campaign_attachment": true
+    },
+    "adjustments": [
+      {
+        "feature": "ui-language",
+        "reason": "application-generated UI strings currently fall back to English outside English and Chinese resource packs"
+      },
+      {
+        "feature": "tagged-pdf",
+        "reason": "the requested PDF/A conformance requires tagged PDF"
+      },
+      {
+        "feature": "pdf-ua",
+        "reason": "PdfUa1 and pdf_ua_compliance are canonicalized to one effective request"
+      },
+      {
+        "feature": "image-compression",
+        "reason": "lossless image compression makes JPEG quality inapplicable"
+      },
+      {
+        "feature": "image-downsampling",
+        "reason": "maximum image resolution is inactive when downsampling is disabled"
+      }
+    ],
+    "office": {
+      "quality": "print",
+      "include_document_properties": false,
+      "page_from": null,
+      "page_to": null,
+      "tagged_pdf": true,
+      "bookmarks": "none",
+      "pdf_a_1": false,
+      "bitmap_missing_fonts": true,
+      "print_hidden_slides": false
+    }
+  },
+  "conversion": {
+    "schema_version": 4,
+    "campaign_id": "office-ooxml-pdf-options-v2",
+    "assignment_algorithm": "sha256-balanced-marginals-v1",
+    "file": "test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/spreadsheet/NoExtDataA1.xlsx",
+    "family": "excel",
+    "source_extension": "xlsx",
+    "source_bytes": 228900,
+    "source_sha256": "2bdfa50c9158dcafd0a5a6c4412628706b4872e183d84213532039c0157aee7c",
+    "configuration_id": "c5201420ca53abe46ddb89d28a62e68be2700a4936bcf57e17ab8123b7304a1a",
+    "requested": {
+      "standards": [
+        "pdf_a3a",
+        "pdf_ua1"
+      ],
+      "compress_content_streams": true,
+      "ui_language": "fr-CA",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": false,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": true,
+      "open_bookmark_levels": null,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": true,
+        "jpeg_quality": 90,
+        "reduce_resolution": false,
+        "max_resolution_dpi": 600
+      },
+      "link_action": "uri",
+      "export_form_fields": false,
+      "viewer": {
+        "page_mode": "use_outlines",
+        "page_layout": "continuous",
+        "magnification": "fit_width",
+        "initial_page": 1,
+        "hide_toolbar": true,
+        "hide_menubar": false,
+        "hide_window_controls": false,
+        "fit_window": true,
+        "center_window": false,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": null,
+        "author": null,
+        "subject": null,
+        "keywords": null,
+        "creator": null,
+        "producer": null,
+        "creation_date": {
+          "year": 2026,
+          "month": 8,
+          "day": 18,
+          "hour": 12,
+          "minute": 0,
+          "second": 0,
+          "utc_offset_hour": 8,
+          "utc_offset_minute": 0
+        }
+      },
+      "embed_campaign_attachment": true
+    },
+    "effective": {
+      "standards": [
+        "pdf_a3a",
+        "pdf_ua1"
+      ],
+      "compress_content_streams": true,
+      "ui_language": "fr-CA",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": true,
+      "pdf_ua_compliance": true,
+      "export_bookmarks": true,
+      "open_bookmark_levels": null,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": true,
+        "jpeg_quality": null,
+        "reduce_resolution": false,
+        "max_resolution_dpi": null
+      },
+      "link_action": "uri",
+      "export_form_fields": false,
+      "viewer": {
+        "page_mode": "use_outlines",
+        "page_layout": "continuous",
+        "magnification": "fit_width",
+        "initial_page": 1,
+        "hide_toolbar": true,
+        "hide_menubar": false,
+        "hide_window_controls": false,
+        "fit_window": true,
+        "center_window": false,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": null,
+        "author": null,
+        "subject": null,
+        "keywords": null,
+        "creator": null,
+        "producer": null,
+        "creation_date": {
+          "year": 2026,
+          "month": 8,
+          "day": 18,
+          "hour": 12,
+          "minute": 0,
+          "second": 0,
+          "utc_offset_hour": 8,
+          "utc_offset_minute": 0
+        }
+      },
+      "embed_campaign_attachment": true
+    },
+    "adjustments": [
+      {
+        "feature": "ui-language",
+        "reason": "application-generated UI strings currently fall back to English outside English and Chinese resource packs"
+      },
+      {
+        "feature": "tagged-pdf",
+        "reason": "the requested PDF/A conformance requires tagged PDF"
+      },
+      {
+        "feature": "pdf-ua",
+        "reason": "PdfUa1 and pdf_ua_compliance are canonicalized to one effective request"
+      },
+      {
+        "feature": "image-compression",
+        "reason": "lossless image compression makes JPEG quality inapplicable"
+      },
+      {
+        "feature": "image-downsampling",
+        "reason": "maximum image resolution is inactive when downsampling is disabled"
+      }
+    ],
+    "office_options": {
+      "quality": "print",
+      "include_document_properties": false,
+      "page_from": null,
+      "page_to": null,
+      "tagged_pdf": true,
+      "bookmarks": "none",
+      "pdf_a_1": false,
+      "bitmap_missing_fonts": true,
+      "print_hidden_slides": false
+    },
+    "status": "converted",
+    "reference_engine": "Microsoft Office",
+    "environment_id": "11e66c0c9eadf75fe526c94ebdb71b4a5b69a2139695b0e913ff297876ec121a",
+    "application": "Excel",
+    "application_version": "16.0",
+    "application_build": "20326",
+    "output": "test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/spreadsheet/NoExtDataA1.xlsx.pdf",
+    "output_bytes": 2347018,
+    "output_sha256": "250b335aebf173f382b20d31fe45b4eeda238febf2bcffe56af4b19b2e230d0f",
+    "observed_pdf": {
+      "header_version": "1.7",
+      "page_count": 110,
+      "tagged_pdf": true,
+      "has_outlines": false,
+      "pdf_a_part": null,
+      "pdf_a_conformance": null
+    },
+    "render_environment": {
+      "ui_language": "fr-CA",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "time_zone": "Asia/Shanghai",
+      "windows_time_zone": "China Standard Time",
+      "clock": {
+        "opened_at_utc": "2026-09-11T08:12:37.7427781Z",
+        "refresh_started_at_utc": "2026-09-11T08:12:38.2552433Z",
+        "refresh_completed_at_utc": "2026-09-11T08:12:38.2743085Z",
+        "export_started_at_utc": "2026-09-11T08:12:38.2916989Z",
+        "export_completed_at_utc": "2026-09-11T08:12:40.0315032Z"
+      }
+    },
+    "converted_at_utc": "2026-09-11T08:12:42.794469818Z",
+    "elapsed_ms": 6307,
+    "attempts": 1,
+    "annotations": [],
+    "failure_class": "",
+    "error_code": "",
+    "error": ""
+  }
+}

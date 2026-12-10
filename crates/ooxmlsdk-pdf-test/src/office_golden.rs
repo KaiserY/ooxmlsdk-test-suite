@@ -1,5 +1,5 @@
 use std::borrow::Cow;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -17,13 +17,15 @@ use sha2::{Digest, Sha256};
 use unicode_bidi::{BidiClass, bidi_class};
 use unicode_bidi_mirroring::get_mirrored;
 
+use crate::office_pdf_campaign::OfficeFamily;
 use crate::pdf_extract::{
-    ImageSummary, PopplerLayoutPages, RenderedPagePairError, first_pdf_page_text_mismatch,
-    pdf_font_structure, pdf_page_dimensions, pdftotext_page, pdftotext_page_raw,
-    visit_rendered_page_pairs,
+    ImageSummary, PdfTextScope, PopplerLayoutPages, RenderedPagePairError,
+    first_pdf_page_text_mismatch, pdf_font_structure, pdf_page_dimensions, pdftotext_page,
+    pdftotext_page_raw, visit_rendered_page_pairs,
 };
 use crate::pdf_painted_glyphs::{
-    PaintedGlyphComparison, compare_painted_glyphs, glyph_backed_text_fidelity,
+    PaintedGlyphComparison, PaintedGlyphPage, compare_painted_glyph_pages, compare_painted_glyphs,
+    glyph_backed_text_fidelity, painted_glyph_pages,
 };
 use crate::pdf_semantic_source::inspect_docx_semantics;
 use crate::{
@@ -362,6 +364,10 @@ fn compare_office_golden_detailed_inner(
     let mut stage_trace = OfficeGoldenStageTrace::new(case);
     let root = workspace_root();
     let source_path = root.join("corpus").join(case.corpus).join(case.source);
+    let family = source_path
+        .extension()
+        .and_then(|extension| extension.to_str())
+        .and_then(OfficeFamily::from_extension);
     let golden_path = root
         .join("corpus_pdf_conv")
         .join(case.corpus)
@@ -383,43 +389,21 @@ fn compare_office_golden_detailed_inner(
     let options = if let Some(options) = configured_options {
         options
     } else {
-        let jpeg_quality = source_path
-            .extension()
-            .and_then(|extension| extension.to_str())
-            .is_some_and(|extension| {
-                extension.eq_ignore_ascii_case("docx")
-                    || extension.eq_ignore_ascii_case("docm")
-                    || extension.eq_ignore_ascii_case("dotx")
-                    || extension.eq_ignore_ascii_case("dotm")
-            })
-            .then_some(75);
-        let field_update_datetime = source_path
-            .extension()
-            .and_then(|extension| extension.to_str())
-            .is_some_and(|extension| {
-                extension.eq_ignore_ascii_case("docx")
-                    || extension.eq_ignore_ascii_case("docm")
-                    || extension.eq_ignore_ascii_case("dotx")
-                    || extension.eq_ignore_ascii_case("dotm")
-                    || extension.eq_ignore_ascii_case("pptx")
-                    || extension.eq_ignore_ascii_case("pptm")
-                    || extension.eq_ignore_ascii_case("potx")
-                    || extension.eq_ignore_ascii_case("potm")
-                    || extension.eq_ignore_ascii_case("ppsx")
-                    || extension.eq_ignore_ascii_case("ppsm")
-            })
-            .then(|| {
-                reference_field_update_datetime(
-                    &root,
-                    manifest_record
-                        .as_ref()
-                        .expect("default options require a verified conversion manifest"),
-                )
-            })
-            .transpose()
-            .map_err(|error| {
-                OfficeGoldenFailure::new(OfficeGoldenComparisonLayer::Identity, error)
-            })?;
+        let jpeg_quality = (family == Some(OfficeFamily::Word)).then_some(75);
+        let field_update_datetime =
+            matches!(family, Some(OfficeFamily::Word | OfficeFamily::PowerPoint))
+                .then(|| {
+                    reference_field_update_datetime(
+                        &root,
+                        manifest_record
+                            .as_ref()
+                            .expect("default options require a verified conversion manifest"),
+                    )
+                })
+                .transpose()
+                .map_err(|error| {
+                    OfficeGoldenFailure::new(OfficeGoldenComparisonLayer::Identity, error)
+                })?;
         let field_update_time_zone = field_update_datetime
             .is_some()
             .then(|| {
@@ -624,7 +608,7 @@ fn compare_office_golden_detailed_inner(
         };
         if !write_failure_artifacts
             && !legacy_symbol_transport_match
-            && is_word_source(&source_path)
+            && family == Some(OfficeFamily::Word)
         {
             painted_preflight = compare_painted_glyphs(candidate_pdf, &golden_pdf)
                 .ok()
@@ -647,10 +631,18 @@ fn compare_office_golden_detailed_inner(
     }
     stage_trace.mark("page-text");
 
-    let candidate = PdfSummary::from_bytes_for_golden(candidate_pdf).map_err(|error| {
-        OfficeGoldenFailure::new(OfficeGoldenComparisonLayer::PdfExtraction, error)
-    })?;
-    let golden = PdfSummary::from_bytes_for_golden(&golden_pdf).map_err(|error| {
+    // Excel can export complete rotated labels outside the worksheet's print
+    // page. Word can preserve off-page portions of its authored text stories.
+    let text_scope = if family == Some(OfficeFamily::Excel) {
+        PdfTextScope::PageIntersectingObjects
+    } else {
+        PdfTextScope::AllObjects
+    };
+    let candidate =
+        PdfSummary::from_bytes_for_golden(candidate_pdf, text_scope).map_err(|error| {
+            OfficeGoldenFailure::new(OfficeGoldenComparisonLayer::PdfExtraction, error)
+        })?;
+    let golden = PdfSummary::from_bytes_for_golden(&golden_pdf, text_scope).map_err(|error| {
         OfficeGoldenFailure::new(OfficeGoldenComparisonLayer::PdfExtraction, error)
     })?;
     stage_trace.mark("pdf-summary");
@@ -665,7 +657,7 @@ fn compare_office_golden_detailed_inner(
                     error.diagnostic_kind,
                     OfficeGoldenDiagnosticKind::TextContent
                         | OfficeGoldenDiagnosticKind::TextLineContent
-                ) && is_word_source(&source_path)
+                ) && family == Some(OfficeFamily::Word)
                 {
                     let painted_contract = glyph_backed_text_contract(
                         &source_path,
@@ -752,14 +744,8 @@ fn compare_office_golden_detailed_inner(
         };
     stage_trace.mark("text-contract");
 
-    if !text_contract.glyph_backed
-        && let Err(error) = assert_text_font_assignment_contract(
-            case.id,
-            &text_contract.candidate_lines,
-            &text_contract.golden_lines,
-            text_contract.pdftotext_confirmed_pdfium_mismatch,
-            text_contract.pdftotext_confirmed_ordered_text,
-        )
+    if let Err(error) =
+        assert_text_font_assignment_contract(case.id, &candidate, &golden, &text_contract)
     {
         if !write_failure_artifacts {
             return Err(error);
@@ -1418,6 +1404,7 @@ fn assert_text_contract(
     let candidate_content = page_text_content_bags(&candidate_text);
     let golden_content = page_text_content_bags(&golden_text);
     let mut content_matches = candidate_content == golden_content;
+    let mut unconfirmed_page = None;
     let mut pdftotext_confirmed_pdfium_mismatch = false;
     let mut pdftotext_confirmed_ordered_text = false;
     let mut pdftotext_checked_ordered_text = false;
@@ -1464,6 +1451,7 @@ fn assert_text_contract(
             if candidate_content[page_index] != golden_content[page_index]
                 && !legacy_symbol_unordered_text_equivalent(&candidate_fallback, &golden_fallback)
             {
+                unconfirmed_page = Some(page_index);
                 content_matches = false;
                 break;
             }
@@ -1472,11 +1460,7 @@ fn assert_text_contract(
         pdftotext_confirmed_ordered_text = content_matches && ordered_text_matches;
     }
     if !content_matches {
-        let page_index = candidate_content
-            .iter()
-            .zip(&golden_content)
-            .position(|(candidate, golden)| candidate != golden)
-            .unwrap_or(0);
+        let page_index = unconfirmed_page.unwrap_or(0);
         let differing_pages = candidate_content
             .iter()
             .zip(&golden_content)
@@ -1516,12 +1500,17 @@ fn assert_text_contract(
             )
         })?;
     if !pdftotext_checked_ordered_text
-        && text_line_topology_differs(
-            &candidate_lines,
-            &golden_lines,
-            pdftotext_confirmed_pdfium_mismatch,
-            pdftotext_confirmed_ordered_text,
-        )
+        && candidate_lines
+            .iter()
+            .zip(&golden_lines)
+            .any(|(candidate, golden)| {
+                text_line_topology_differs(
+                    candidate,
+                    golden,
+                    pdftotext_confirmed_pdfium_mismatch,
+                    pdftotext_confirmed_ordered_text,
+                )
+            })
     {
         // A mirrored pair can leave PDFium's unordered page character bag
         // unchanged, so the page-level fallback above is not entered. Require
@@ -1533,36 +1522,45 @@ fn assert_text_contract(
             pdftotext_ordered_text_matches(candidate_pdf, golden_pdf, candidate_content.len())?;
         pdftotext_confirmed_pdfium_mismatch = pdftotext_confirmed_ordered_text;
     }
-    if text_line_topology_differs(
-        &candidate_lines,
-        &golden_lines,
-        pdftotext_confirmed_pdfium_mismatch,
-        pdftotext_confirmed_ordered_text,
-    ) {
+    let reconstruct = candidate_lines
+        .iter()
+        .zip(&golden_lines)
+        .map(|(candidate, golden)| {
+            text_line_topology_differs(
+                candidate,
+                golden,
+                pdftotext_confirmed_pdfium_mismatch,
+                pdftotext_confirmed_ordered_text,
+            )
+        })
+        .collect::<Vec<_>>();
+    if reconstruct.iter().any(|&page| page) {
         // PDFium exposes painted glyph bounds rather than source line
         // ownership. Two unrelated text objects hundreds of points apart can
         // therefore be merged when their font boxes overlap by a fraction of
-        // a point on only one side of the comparison. Reconstruct from the
-        // embedded font baseline not only when the line count differs, but
-        // also when that unstable merge changes line content. This selects the
-        // already-stricter 0.25pt origin test; it does not relax any geometry
-        // or content tolerance.
-        candidate_lines =
-            text_line_contracts(candidate, TextLineGeometry::EmbeddedFont).map_err(|error| {
-                OfficeGoldenFailure::diagnostic(
-                    OfficeGoldenComparisonLayer::Text,
-                    OfficeGoldenDiagnosticKind::TextReconstruction,
-                    error,
-                )
-            })?;
-        golden_lines =
-            text_line_contracts(golden, TextLineGeometry::EmbeddedFont).map_err(|error| {
-                OfficeGoldenFailure::diagnostic(
-                    OfficeGoldenComparisonLayer::Text,
-                    OfficeGoldenDiagnosticKind::TextReconstruction,
-                    error,
-                )
-            })?;
+        // a point on only one side of the comparison. Reconstruct the
+        // affected pages using the stricter embedded-font origin test.
+        for (summary, lines) in [
+            (candidate, &mut candidate_lines),
+            (golden, &mut golden_lines),
+        ] {
+            let embedded =
+                text_line_contracts_for_pages(summary, TextLineGeometry::EmbeddedFont, |page| {
+                    reconstruct.get(page).copied().unwrap_or(false)
+                })
+                .map_err(|error| {
+                    OfficeGoldenFailure::diagnostic(
+                        OfficeGoldenComparisonLayer::Text,
+                        OfficeGoldenDiagnosticKind::TextReconstruction,
+                        error,
+                    )
+                })?;
+            for ((line, replacement), rebuild) in lines.iter_mut().zip(embedded).zip(&reconstruct) {
+                if *rebuild {
+                    *line = replacement;
+                }
+            }
+        }
     }
     align_golden_text_lines_by_content_and_position(
         &candidate_lines,
@@ -1570,34 +1568,111 @@ fn assert_text_contract(
         pdftotext_confirmed_pdfium_mismatch,
         pdftotext_confirmed_ordered_text,
     );
-    let masks = assert_text_line_geometry(
-        case_id,
-        candidate,
-        golden,
-        &candidate_lines,
-        &golden_lines,
-        pdftotext_confirmed_pdfium_mismatch,
-        pdftotext_confirmed_ordered_text,
-    )?;
+    let mut painted_pages = BTreeSet::new();
+    let mut glyph_traces = None;
+    let masks = loop {
+        match assert_text_line_geometry(
+            case_id,
+            golden,
+            &candidate_lines,
+            &golden_lines,
+            &painted_pages,
+            pdftotext_confirmed_pdfium_mismatch,
+            pdftotext_confirmed_ordered_text,
+        ) {
+            Ok(masks) => break masks,
+            Err(error) => {
+                if !matches!(
+                    error.diagnostic_kind,
+                    OfficeGoldenDiagnosticKind::TextLineContent
+                        | OfficeGoldenDiagnosticKind::TextLineCount
+                ) || !error.page_index.is_some_and(|page_index| {
+                    candidate_lines[page_index]
+                        .iter()
+                        .any(detached_marked_lam_alef)
+                        && marked_lam_alef_page_matches(
+                            candidate_pdf,
+                            golden_pdf,
+                            page_index,
+                            &mut glyph_traces,
+                        )
+                        && painted_pages.insert(page_index)
+                }) {
+                    return Err(error);
+                }
+            }
+        }
+    };
     Ok(TextContract {
         masks,
         candidate_lines,
         golden_lines,
+        painted_pages,
         pdftotext_confirmed_pdfium_mismatch,
         pdftotext_confirmed_ordered_text,
         glyph_backed: false,
     })
 }
 
-fn is_word_source(path: &Path) -> bool {
-    path.extension()
-        .and_then(|extension| extension.to_str())
-        .is_some_and(|extension| {
-            matches!(
-                extension.to_ascii_lowercase().as_str(),
-                "docx" | "docm" | "dotx" | "dotm"
-            )
-        })
+fn detached_marked_lam_alef(line: &TextLineContract) -> bool {
+    let text = extracted_text_content_key(&line.text);
+    text.chars().count() == 3
+        && ['ل', 'ا', '\u{0651}']
+            .iter()
+            .all(|value| text.contains(*value))
+}
+
+fn marked_lam_alef_transport_matches(candidate: &str, golden: &str) -> bool {
+    const MARKED_LAM_ALEF: &str = "لا\u{0651}";
+    let key = |text| {
+        extracted_text_content_key(&normalize_extracted_text(text))
+            .replace("\u{0651}ال", MARKED_LAM_ALEF)
+            .replace("ل\u{0651}ا", MARKED_LAM_ALEF)
+    };
+    let candidate = key(candidate);
+    candidate.contains(MARKED_LAM_ALEF) && candidate == key(golden)
+}
+
+fn marked_lam_alef_page_matches(
+    candidate_pdf: &[u8],
+    golden_pdf: &[u8],
+    page: usize,
+    glyph_traces: &mut Option<(Vec<PaintedGlyphPage>, Vec<PaintedGlyphPage>)>,
+) -> bool {
+    // PDFium can reconstruct a standalone line from a displaced shadda
+    // glyph whose text represents part of the lam-alef cluster. Poppler
+    // retains every scalar, but the two producers can transport those
+    // three scalars in different orders. Verify the complete page text and
+    // use the existing position and paint proof on the visible glyphs.
+    let (Ok(candidate_text), Ok(golden_text)) = (
+        pdftotext_page(candidate_pdf, page),
+        pdftotext_page(golden_pdf, page),
+    ) else {
+        return false;
+    };
+    if !marked_lam_alef_transport_matches(&candidate_text, &golden_text) {
+        return false;
+    }
+    if glyph_traces.is_none() {
+        let (Ok(candidate), Ok(golden)) = (
+            painted_glyph_pages(candidate_pdf),
+            painted_glyph_pages(golden_pdf),
+        ) else {
+            return false;
+        };
+        *glyph_traces = Some((candidate, golden));
+    }
+    let Some((candidate, golden)) = glyph_traces.as_ref() else {
+        return false;
+    };
+    let (Some(candidate), Some(golden)) = (candidate.get(page), golden.get(page)) else {
+        return false;
+    };
+    compare_painted_glyph_pages(
+        std::slice::from_ref(candidate),
+        std::slice::from_ref(golden),
+    )
+    .is_ok_and(|proof| glyph_backed_text_fidelity(&proof).is_ok())
 }
 
 fn glyph_backed_text_contract(
@@ -1692,6 +1767,7 @@ fn glyph_backed_text_contract(
         masks,
         candidate_lines: Vec::new(),
         golden_lines: Vec::new(),
+        painted_pages: BTreeSet::new(),
         pdftotext_confirmed_pdfium_mismatch: false,
         pdftotext_confirmed_ordered_text: false,
         glyph_backed: true,
@@ -1699,22 +1775,19 @@ fn glyph_backed_text_contract(
 }
 
 fn text_line_topology_differs(
-    candidate: &[Vec<TextLineContract>],
-    golden: &[Vec<TextLineContract>],
+    candidate: &[TextLineContract],
+    golden: &[TextLineContract],
     accept_pdfium_bidi_mirroring: bool,
     accept_pdfium_ordered_text_substitutions: bool,
 ) -> bool {
     candidate.len() != golden.len()
         || candidate.iter().zip(golden).any(|(candidate, golden)| {
-            candidate.len() != golden.len()
-                || candidate.iter().zip(golden).any(|(candidate, golden)| {
-                    !extracted_text_line_content_equivalent(
-                        &candidate.text,
-                        &golden.text,
-                        accept_pdfium_bidi_mirroring,
-                        accept_pdfium_ordered_text_substitutions,
-                    )
-                })
+            !extracted_text_line_content_equivalent(
+                &candidate.text,
+                &golden.text,
+                accept_pdfium_bidi_mirroring,
+                accept_pdfium_ordered_text_substitutions,
+            )
         })
 }
 
@@ -1792,6 +1865,7 @@ struct TextContract {
     masks: Vec<Vec<PdfBounds>>,
     candidate_lines: Vec<Vec<TextLineContract>>,
     golden_lines: Vec<Vec<TextLineContract>>,
+    painted_pages: BTreeSet<usize>,
     pdftotext_confirmed_pdfium_mismatch: bool,
     pdftotext_confirmed_ordered_text: bool,
     glyph_backed: bool,
@@ -2099,17 +2173,26 @@ fn canonical_pdf_base_font_name(font_name: &str) -> String {
 
 fn assert_text_line_geometry(
     case_id: &str,
-    candidate: &PdfSummary,
     golden: &PdfSummary,
     candidate_lines: &[Vec<TextLineContract>],
     golden_lines: &[Vec<TextLineContract>],
+    painted_pages: &BTreeSet<usize>,
     accept_pdfium_bidi_mirroring: bool,
     accept_pdfium_ordered_text_substitutions: bool,
 ) -> DetailedResult<Vec<Vec<PdfBounds>>> {
-    let mut masks = vec![Vec::new(); candidate.page_count];
-    for page_index in 0..candidate.page_count {
+    let mut masks = vec![Vec::new(); candidate_lines.len()];
+    for page_index in 0..candidate_lines.len() {
         let candidate_page = &candidate_lines[page_index];
         let golden_page = &golden_lines[page_index];
+        if painted_pages.contains(&page_index) {
+            masks[page_index].extend(
+                candidate_page
+                    .iter()
+                    .chain(golden_page)
+                    .map(|line| line.bounds),
+            );
+            continue;
+        }
         let golden_page_bounds =
             parse_pdf_rect(&golden.media_boxes[page_index]).map_err(|error| {
                 OfficeGoldenFailure::new(OfficeGoldenComparisonLayer::PdfExtraction, error)
@@ -2239,59 +2322,130 @@ fn assert_text_line_geometry(
 
 fn assert_text_font_assignment_contract(
     case_id: &str,
-    candidate_lines: &[Vec<TextLineContract>],
-    golden_lines: &[Vec<TextLineContract>],
-    accept_pdfium_bidi_mirroring: bool,
-    accept_pdfium_ordered_text_substitutions: bool,
+    candidate: &PdfSummary,
+    golden: &PdfSummary,
+    contract: &TextContract,
 ) -> DetailedResult<()> {
+    if contract.glyph_backed {
+        return Ok(());
+    }
+    let mirror = contract.pdftotext_confirmed_pdfium_mismatch;
+    let ordered = contract.pdftotext_confirmed_ordered_text;
     // MS-OI29500 17.3.2.26 assigns fonts by character class, while PDF
     // producers may split the same run into different text objects. Compare
     // the character-level font assignment after spatial line reconstruction.
-    for (page_index, (candidate_page, golden_page)) in
-        candidate_lines.iter().zip(golden_lines).enumerate()
+    'page: for (page_index, (candidate_page, golden_page)) in contract
+        .candidate_lines
+        .iter()
+        .zip(&contract.golden_lines)
+        .enumerate()
     {
+        if contract.painted_pages.contains(&page_index) {
+            continue;
+        }
         for (line_index, (candidate_line, golden_line)) in
             candidate_page.iter().zip(golden_page).enumerate()
         {
-            let font_runs_match = candidate_line.font_runs.len() == golden_line.font_runs.len()
-                && candidate_line
-                    .font_runs
-                    .iter()
-                    .zip(&golden_line.font_runs)
-                    .all(|(candidate_run, golden_run)| {
-                        canonical_pdf_base_font_name(&candidate_run.font_name)
-                            == canonical_pdf_base_font_name(&golden_run.font_name)
-                            && extracted_text_line_content_equivalent(
-                                &candidate_run.text,
-                                &golden_run.text,
-                                accept_pdfium_bidi_mirroring,
-                                accept_pdfium_ordered_text_substitutions,
-                            )
-                    })
-                || (accept_pdfium_ordered_text_substitutions
-                    && font_assignment_character_bag(
-                        &candidate_line.font_runs,
-                        accept_pdfium_bidi_mirroring,
-                        accept_pdfium_ordered_text_substitutions,
-                    ) == font_assignment_character_bag(
-                        &golden_line.font_runs,
-                        accept_pdfium_bidi_mirroring,
-                        accept_pdfium_ordered_text_substitutions,
-                    ));
-            if !font_runs_match {
-                return Err(OfficeGoldenFailure::diagnostic(
-                    OfficeGoldenComparisonLayer::Font,
-                    OfficeGoldenDiagnosticKind::FontAssignment,
-                    format!(
-                        "case {case_id} page {page_index} line {line_index} font assignment mismatch: candidate={:?}, golden={:?}",
-                        candidate_line.font_runs, golden_line.font_runs
-                    ),
-                )
-                .at(page_index, Some(line_index)));
+            if font_runs_match(
+                &candidate_line.font_runs,
+                &golden_line.font_runs,
+                mirror,
+                ordered,
+            ) {
+                continue;
             }
+            if font_assignment_character_bag(&candidate_line.font_runs, mirror, ordered)
+                == font_assignment_character_bag(&golden_line.font_runs, mirror, ordered)
+            {
+                if ordered {
+                    continue;
+                }
+                if embedded_baseline_font_assignments_match(
+                    case_id, candidate, golden, contract, page_index,
+                ) {
+                    continue 'page;
+                }
+            }
+            return Err(OfficeGoldenFailure::diagnostic(
+                OfficeGoldenComparisonLayer::Font,
+                OfficeGoldenDiagnosticKind::FontAssignment,
+                format!(
+                    "case {case_id} page {page_index} line {line_index} font assignment mismatch: candidate={:?}, golden={:?}",
+                    candidate_line.font_runs, golden_line.font_runs
+                ),
+            )
+            .at(page_index, Some(line_index)));
         }
     }
     Ok(())
+}
+
+fn font_runs_match(
+    candidate: &[TextFontRunContract],
+    golden: &[TextFontRunContract],
+    mirror: bool,
+    ordered: bool,
+) -> bool {
+    candidate.len() == golden.len()
+        && candidate.iter().zip(golden).all(|(candidate, golden)| {
+            canonical_pdf_base_font_name(&candidate.font_name)
+                == canonical_pdf_base_font_name(&golden.font_name)
+                && extracted_text_line_content_equivalent(
+                    &candidate.text,
+                    &golden.text,
+                    mirror,
+                    ordered,
+                )
+        })
+}
+
+fn embedded_baseline_font_assignments_match(
+    case_id: &str,
+    candidate: &PdfSummary,
+    golden: &PdfSummary,
+    contract: &TextContract,
+    page_index: usize,
+) -> bool {
+    // Overlapping font boxes can interleave characters from separate
+    // baselines. Require both reconstructions to separate them and verify
+    // the complete page's line geometry and ordered font runs again.
+    let reconstruct = |pdf| {
+        text_line_contracts_for_pages(pdf, TextLineGeometry::EmbeddedFont, |page| {
+            page == page_index
+        })
+    };
+    let (Ok(candidate_lines), Ok(mut golden_lines)) = (reconstruct(candidate), reconstruct(golden))
+    else {
+        return false;
+    };
+    if candidate_lines[page_index].len() <= contract.candidate_lines[page_index].len()
+        || golden_lines[page_index].len() <= contract.golden_lines[page_index].len()
+    {
+        return false;
+    }
+    let mirror = contract.pdftotext_confirmed_pdfium_mismatch;
+    align_golden_text_lines_by_content_and_position(
+        &candidate_lines,
+        &mut golden_lines,
+        mirror,
+        false,
+    );
+    assert_text_line_geometry(
+        case_id,
+        golden,
+        &candidate_lines,
+        &golden_lines,
+        &contract.painted_pages,
+        mirror,
+        false,
+    )
+    .is_ok()
+        && candidate_lines[page_index]
+            .iter()
+            .zip(&golden_lines[page_index])
+            .all(|(candidate, golden)| {
+                font_runs_match(&candidate.font_runs, &golden.font_runs, mirror, false)
+            })
 }
 
 fn font_assignment_character_bag(
@@ -2334,9 +2488,19 @@ fn text_line_contracts(
     summary: &PdfSummary,
     geometry: TextLineGeometry,
 ) -> Result<Vec<Vec<TextLineContract>>> {
+    text_line_contracts_for_pages(summary, geometry, |_| true)
+}
+
+fn text_line_contracts_for_pages(
+    summary: &PdfSummary,
+    geometry: TextLineGeometry,
+    include_page: impl Fn(usize) -> bool,
+) -> Result<Vec<Vec<TextLineContract>>> {
     let mut characters = vec![Vec::<TextCharacterContract>::new(); summary.page_count];
     for character in &summary.text_chars {
-        if character.text.chars().all(is_extracted_whitespace) {
+        if !include_page(character.page_index)
+            || character.text.chars().all(is_extracted_whitespace)
+        {
             continue;
         }
         let bounds = match geometry {
@@ -4849,7 +5013,7 @@ mod tests {
     use ooxmlsdk_pdf::PdfFontAudit;
 
     use super::{
-        LocalizedGraphicRegion, LocalizedGraphicsComparison, PdfBounds, PixelRect,
+        LocalizedGraphicRegion, LocalizedGraphicsComparison, PdfBounds, PdfTextScope, PixelRect,
         RenderedPageImage, TEXT_MASK_PADDING_PT, TextCharacterContract, TextFontRunContract,
         TextLineContract, TextLineGeometry, TextWritingDirection, VisualTolerance,
         canonical_pdf_base_font_name, describe_text_mismatch, extracted_text_content_key,
@@ -4865,6 +5029,23 @@ mod tests {
         unmatched_image_requires_localized_comparison, unordered_extracted_text_content,
         validate_candidate_font_contract, visual_diff_metrics,
     };
+
+    #[test]
+    fn marked_lam_alef_transport_preserves_the_rest_of_the_page() {
+        let canonical = "فضلا\u{0651} عن العلم";
+        assert!(super::marked_lam_alef_transport_matches(
+            "فض\u{0651}ال عن العلم",
+            "فضل\u{0651}ا عن العلم",
+        ));
+        assert!(!super::marked_lam_alef_transport_matches(
+            canonical,
+            "فضلا عن العلم"
+        ));
+        assert!(!super::marked_lam_alef_transport_matches(
+            canonical,
+            "فضلا\u{0651} العلم عن"
+        ));
+    }
 
     #[test]
     fn text_mismatch_reports_first_page_context_and_bounded_character_delta() {
@@ -4998,7 +5179,62 @@ mod tests {
         );
         let mut bytes = Vec::new();
         document.save_to(&mut bytes).unwrap();
-        crate::PdfSummary::from_bytes_for_golden(&bytes).unwrap()
+        crate::PdfSummary::from_bytes_for_golden(&bytes, PdfTextScope::AllObjects).unwrap()
+    }
+
+    #[test]
+    fn large_page_background_requires_identical_decoded_samples() {
+        let background = |modified| {
+            let mut document = Document::load_mem(&blank_pdf()).unwrap();
+            let dimension = 513;
+            let mut pixels = vec![96; dimension * dimension * 3];
+            if modified {
+                *pixels.last_mut().unwrap() = 95;
+            }
+            let mut image = Stream::new(
+                dictionary! {
+                    "Type" => "XObject", "Subtype" => "Image",
+                    "Width" => dimension as i64, "Height" => dimension as i64,
+                    "ColorSpace" => "DeviceRGB", "BitsPerComponent" => 8,
+                },
+                pixels,
+            );
+            image.compress().unwrap();
+            let image = document.add_object(image);
+            let content = document.add_object(Stream::new(
+                dictionary! {},
+                b"q 200 0 0 100 0 0 cm /Im0 Do Q".to_vec(),
+            ));
+            let page_id = document.get_pages()[&1];
+            let page = document.get_dictionary_mut(page_id).unwrap();
+            page.set("Contents", content);
+            page.set(
+                "Resources",
+                dictionary! { "XObject" => dictionary! { "Im0" => image } },
+            );
+            let mut bytes = Vec::new();
+            document.save_to(&mut bytes).unwrap();
+            crate::PdfSummary::from_bytes_for_golden(&bytes, PdfTextScope::AllObjects).unwrap()
+        };
+        let reference = background(false);
+        let matches = |candidate: &crate::PdfSummary| {
+            super::exact_decoded_image_match(
+                candidate,
+                &reference,
+                &candidate.images[0],
+                &reference.images[0],
+                PdfBounds {
+                    left: 0.0,
+                    bottom: 0.0,
+                    right: 200.0,
+                    top: 100.0,
+                },
+                200,
+                100,
+            )
+        };
+        assert!(matches(&background(false)));
+        assert!(!matches(&background(true)));
     }
 
     #[test]
@@ -5109,7 +5345,7 @@ mod tests {
             );
             let mut bytes = Vec::new();
             document.save_to(&mut bytes).unwrap();
-            crate::PdfSummary::from_bytes_for_golden(&bytes).unwrap()
+            crate::PdfSummary::from_bytes_for_golden(&bytes, PdfTextScope::AllObjects).unwrap()
         }
         let original = summary("20 20 -20 20 50 50", "", [0, 64, 128, 255]);
         let matches = |candidate: &crate::PdfSummary| {
@@ -5554,6 +5790,56 @@ mod tests {
     }
 
     #[test]
+    fn font_assignment_resolves_overlapping_baselines_and_rejects_swapped_faces() {
+        use super::{
+            OfficeGoldenDiagnosticKind, assert_text_contract, assert_text_font_assignment_contract,
+        };
+        use crate::{PdfSummary, pdf_extract::TextCharSummary};
+
+        let pdf = blank_pdf();
+        let character = |x: f32, y: f32, font: &str| TextCharSummary {
+            page_index: 0,
+            text: "i".to_owned(),
+            font_name: font.to_owned(),
+            bounds: format!("[{x} {} {} {}]", y - 2., x + 3., y + 10.),
+            ink_bounds: format!("[{x} {y} {} {}]", x + 2., y + 8.),
+            font_metric_bounds: None,
+            origin_x: x.to_string(),
+            origin_y: y.to_string(),
+            angle_degrees: "0".to_owned(),
+        };
+        let mut golden = PdfSummary::from_bytes_for_golden(&pdf, PdfTextScope::AllObjects).unwrap();
+        golden.text_chars = vec![
+            character(20., 40., "Calibri"),
+            character(20.125, 39.6, "Calibri-Bold"),
+        ];
+        let mut candidate = golden.clone();
+        candidate.text_chars[0] = character(20.25, 40., "Calibri");
+
+        let compare = |candidate: &PdfSummary| {
+            let contract =
+                assert_text_contract("overlapping-fonts", candidate, &golden, &pdf, &pdf).unwrap();
+            assert_eq!(contract.candidate_lines[0].len(), 1);
+            assert_ne!(
+                contract.candidate_lines[0][0].font_runs,
+                contract.golden_lines[0][0].font_runs
+            );
+            assert_text_font_assignment_contract("overlapping-fonts", candidate, &golden, &contract)
+        };
+        compare(&candidate).unwrap();
+
+        candidate.text_chars = vec![
+            character(20., 40., "Calibri-Bold"),
+            character(20.125, 39.6, "Calibri"),
+        ];
+        let failure = compare(&candidate).unwrap_err();
+        assert_eq!(
+            failure.diagnostic_kind,
+            OfficeGoldenDiagnosticKind::FontAssignment
+        );
+    }
+
+    #[test]
     fn independent_ordered_text_confirmation_does_not_relax_line_topology() {
         let line = |text: &str| TextLineContract {
             text: text.to_string(),
@@ -5574,8 +5860,8 @@ mod tests {
             origin_y: 0.0,
             writing_direction: TextWritingDirection::from_degrees(0.0),
         };
-        let candidate = vec![vec![line("[Type text]"), line("next line")]];
-        let golden = vec![vec![line("[Type text] next line")]];
+        let candidate = [line("[Type text]"), line("next line")];
+        let golden = [line("[Type text] next line")];
 
         assert!(legacy_symbol_ordered_text_equivalent(
             "[Type text]\nnext line",
@@ -5686,7 +5972,7 @@ mod tests {
         use crate::PdfSummary;
 
         let pdf = blank_pdf();
-        let mut golden = PdfSummary::from_bytes_for_golden(&pdf).unwrap();
+        let mut golden = PdfSummary::from_bytes_for_golden(&pdf, PdfTextScope::AllObjects).unwrap();
         golden.text_chars.push(crate::pdf_extract::TextCharSummary {
             page_index: 0,
             text: "å".to_owned(),

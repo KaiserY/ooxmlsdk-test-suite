@@ -326,6 +326,96 @@ function Export-WithWord {
     }
 }
 
+# Read the invariant Formula and Value2 arrays together after export. Find
+# searches localized formula text (e.g. ALEA in fr-CA), even with xlFormulas.
+function Set-ExcelCalculationInputs {
+    param($Workbook, $Environment)
+    $snapshot = [ordered]@{}
+    $products = @{}
+    $clock = $null
+    $uniformClock = $true
+    foreach ($sheet in $Workbook.Worksheets) {
+        $used = $sheet.UsedRange
+        $formulas = $null
+        $areas = $null
+        try {
+            # xlCellTypeFormulas, xlNumbers. Excel reports 1004 on an empty selection.
+            try { $formulas = $used.SpecialCells(-4123, 1) }
+            catch [System.Runtime.InteropServices.COMException] {
+                if ($_.Exception.HResult -ne -2146827284) { throw }
+                continue
+            }
+            $areas = $formulas.Areas
+            $values = [ordered]@{}
+            $pending = [ordered]@{}
+            foreach ($area in $areas) {
+                try {
+                    $expressions = $area.Formula
+                    $numbers = $area.Value2
+                    $firstRow = $area.Row
+                    $firstCol = $area.Column
+                    $matrix = $expressions -is [Array]
+                    $rows = if ($matrix) { $expressions.GetLength(0) } else { 1 }
+                    $columns = if ($matrix) { $expressions.GetLength(1) } else { 1 }
+                    for ($c = 0; $c -lt $columns; $c++) {
+                        $n = $firstCol + $c
+                        $columnName = ''
+                        while ($n -gt 0) {
+                            $n--
+                            $columnName = [char](65 + [int]($n % 26)) + $columnName
+                            $n = [Math]::Floor($n / 26)
+                        }
+                        for ($r = 0; $r -lt $rows; $r++) {
+                            if ($matrix) {
+                                $formula = $expressions[($r + 1), ($c + 1)]
+                                $number = $numbers[($r + 1), ($c + 1)]
+                            } else {
+                                $formula = $expressions
+                                $number = $numbers
+                            }
+                            if ($number -isnot [double] -or ![double]::IsFinite($number)) { continue }
+                            if ($formula -match '^=\s*NOW\(\s*\)\s*$') {
+                                if ($null -eq $clock) { $clock = $number }
+                                elseif ($clock -ne $number) { $uniformClock = $false }
+                            } elseif ($formula -match '^=\s*(?:RAND\(\s*\)|(?:_xlfn\.)?RANDBETWEEN\([^()]*\))\s*$') {
+                                $values["$columnName$($firstRow + $r)"] = $number
+                            } elseif ($formula -match '^=\s*(?:RAND\(\s*\)\s*\*\s*NOW\(\s*\)|NOW\(\s*\)\s*\*\s*RAND\(\s*\))\s*$') {
+                                $pending["$columnName$($firstRow + $r)"] = $number
+                            }
+                        }
+                    }
+                } finally { Release-ComObject $area }
+            }
+            if ($values.Count -or $pending.Count) { $snapshot[$sheet.Name] = $values }
+            if ($pending.Count) { $products[$sheet.Name] = $pending }
+        } finally {
+            Release-ComObject $areas
+            Release-ComObject $formulas
+            Release-ComObject $used
+            Release-ComObject $sheet
+        }
+    }
+    if ($uniformClock -and $null -ne $clock) {
+        $Environment.excel_now_serial_millis = [long][Math]::Round($clock * 86400000)
+        if ($clock -ne 0) {
+            # A single RAND factor is recoverable from its product and an
+            # independently observed NOW() in this same calculation.
+            foreach ($sheetName in $products.Keys) {
+                foreach ($cell in $products[$sheetName].GetEnumerator()) {
+                    $draw = $cell.Value / $clock
+                    if ($draw -ge 0 -and $draw -lt 1) {
+                        $snapshot[$sheetName][$cell.Key] = @($draw)
+                    }
+                }
+            }
+        }
+    }
+    foreach ($sheetName in @($snapshot.Keys)) {
+        if (!$snapshot[$sheetName].Count) { $snapshot.Remove($sheetName) }
+    }
+    if ($snapshot.Count) { $Environment.excel_random_values = $snapshot }
+}
+
 function Export-WithExcel {
     param($Application, [string]$InputPath, [string]$OutputPath, $Options, $RenderEnvironment)
 
@@ -334,6 +424,7 @@ function Export-WithExcel {
         if ($null -ne $RenderEnvironment) { $RenderEnvironment.clock = Start-OfficeExportClock }
         $workbook = $Application.Workbooks.Open($InputPath, 0, $true)
         if ($null -ne $RenderEnvironment) {
+            $RenderEnvironment['opened_file_path'] = [string]$workbook.FullName
             $RenderEnvironment.clock.refresh_started_at_utc = [DateTime]::UtcNow.ToString('o')
             $Application.CalculateFull()
             $RenderEnvironment.clock.refresh_completed_at_utc = [DateTime]::UtcNow.ToString('o')
@@ -355,6 +446,9 @@ function Export-WithExcel {
             $false
         )
         if ($null -ne $RenderEnvironment) { $RenderEnvironment.clock.export_completed_at_utc = [DateTime]::UtcNow.ToString('o') }
+        if ($null -ne $RenderEnvironment) {
+            Set-ExcelCalculationInputs $workbook $RenderEnvironment
+        }
     }
     finally {
         if ($null -ne $workbook) {

@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "configuration_id": "4e8e5d19e7e36057b98f6ec8c1ce12bc18ac07d4b8ef925e165deeeb95a2ae94",
+  "corpus": "LibreOffice",
+  "file": "sc/qa/unit/data/xlsx/tdf167019.xlsx",
+  "source_sha256": "298671dfe0882a2fcec106f198db5c17c0beeb96307f5001cc5f99179e773802",
+  "output_sha256": "b8b7befb1305bc414f2a89076d749cde1f0c4eaaffc8b4a7e32d9b3fbe4a5ee3",
+  "opened_file_path": "C:\\Users\\kazeno\\AppData\\Local\\Temp\\ooxmlsdk-pdf-options-probe-77927e4e2e394e40afeab25e6ed742cf\\case-000\\tdf167019.xlsx",
+  "evidence": {
+    "kind": "excel_workbook_full_name",
+    "source_part": "xl/worksheets/sheet1.xml",
+    "source_field": "oddFooter &Z&F",
+    "native_replay": {
+      "receipt": {
+        "schema_version": 2,
+        "file": "tdf167019.xlsx",
+        "application": "Excel",
+        "application_version": "16.0",
+        "application_build": "20625",
+        "options": {
+          "quality": "print",
+          "include_document_properties": true,
+          "page_from": null,
+          "page_to": null,
+          "tagged_pdf": true,
+          "bookmarks": "none",
+          "pdf_a_1": false,
+          "bitmap_missing_fonts": true,
+          "print_hidden_slides": false
+        },
+        "source_sha256": "298671dfe0882a2fcec106f198db5c17c0beeb96307f5001cc5f99179e773802",
+        "output": "case-000.pdf",
+        "output_bytes": 218593,
+        "output_sha256": "8fa27590ea0df1fb9e3163fafe27d4560509951861713e88761b4c62500351a8",
+        "elapsed_ms": 1057,
+        "environment": {
+          "ui_language": "es-MX",
+          "format_locale": "zh-CN",
+          "document_language": "zh-CN",
+          "time_zone": "Asia/Shanghai",
+          "windows_time_zone": "China Standard Time",
+          "clock": {
+            "opened_at_utc": "2026-12-10T02:03:37.5498049Z",
+            "refresh_started_at_utc": "2026-12-10T02:03:37.9886321Z",
+            "refresh_completed_at_utc": "2026-12-10T02:03:37.9949667Z",
+            "export_started_at_utc": "2026-12-10T02:03:38.0106437Z",
+            "export_completed_at_utc": "2026-12-10T02:03:38.3879033Z"
+          },
+          "opened_file_path": "C:\\Users\\kazeno\\AppData\\Local\\Temp\\ooxmlsdk-pdf-options-probe-77927e4e2e394e40afeab25e6ed742cf\\case-000\\tdf167019.xlsx"
+        }
+      },
+      "pages": [
+        {
+          "page": 1,
+          "identical": false,
+          "difference_bounds": [
+            150,
+            1123,
+            195,
+            1140
+          ],
+          "footer_date": {
+            "configured": "2026/9/11",
+            "replay": "2026/12/10",
+            "difference_region": [
+              101,
+              1120,
+              197,
+              1144
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

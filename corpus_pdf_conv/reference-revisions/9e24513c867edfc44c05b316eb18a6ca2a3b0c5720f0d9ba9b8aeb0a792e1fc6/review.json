@@ -1,0 +1,515 @@
+{
+  "configuration_id": "9e24513c867edfc44c05b316eb18a6ca2a3b0c5720f0d9ba9b8aeb0a792e1fc6",
+  "reason": "Three Excel 20625 exports of the exact original source with the configured options are pixel-identical on all 48 pages. They share each conditional-format icon's first sampled bitmap across the exported worksheet pages. The historical Excel 20326 raster differs only at the conditional-format icons on pages 25–28. Extracted text is identical on every page.",
+  "previous_conversion": {
+    "schema_version": 4,
+    "campaign_id": "office-ooxml-pdf-options-v2",
+    "assignment_algorithm": "sha256-balanced-marginals-v1",
+    "file": "test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/spreadsheet/noextdatab4.xlsx",
+    "family": "excel",
+    "source_extension": "xlsx",
+    "source_bytes": 177603,
+    "source_sha256": "55aa0be62321cc6effa77f3dcdbc408e0a9125b91a895ff0771889b73179422c",
+    "configuration_id": "9e24513c867edfc44c05b316eb18a6ca2a3b0c5720f0d9ba9b8aeb0a792e1fc6",
+    "requested": {
+      "standards": [
+        "pdf_a3a"
+      ],
+      "compress_content_streams": false,
+      "ui_language": "zh-TW",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": true,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": false,
+      "open_bookmark_levels": null,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 75,
+        "reduce_resolution": false,
+        "max_resolution_dpi": 600
+      },
+      "link_action": "remove_external_links",
+      "export_form_fields": false,
+      "viewer": {
+        "page_mode": "use_thumbs",
+        "page_layout": "default",
+        "magnification": "fit_visible",
+        "initial_page": 1,
+        "hide_toolbar": true,
+        "hide_menubar": false,
+        "hide_window_controls": false,
+        "fit_window": true,
+        "center_window": false,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": null,
+        "author": null,
+        "subject": null,
+        "keywords": null,
+        "creator": null,
+        "producer": null,
+        "creation_date": {
+          "year": 2026,
+          "month": 8,
+          "day": 18,
+          "hour": 12,
+          "minute": 0,
+          "second": 0,
+          "utc_offset_hour": 8,
+          "utc_offset_minute": 0
+        }
+      },
+      "embed_campaign_attachment": false
+    },
+    "effective": {
+      "standards": [
+        "pdf_a3a"
+      ],
+      "compress_content_streams": false,
+      "ui_language": "zh-TW",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": true,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": false,
+      "open_bookmark_levels": null,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 75,
+        "reduce_resolution": false,
+        "max_resolution_dpi": null
+      },
+      "link_action": "remove_external_links",
+      "export_form_fields": false,
+      "viewer": {
+        "page_mode": "use_thumbs",
+        "page_layout": "default",
+        "magnification": "fit_visible",
+        "initial_page": 1,
+        "hide_toolbar": true,
+        "hide_menubar": false,
+        "hide_window_controls": false,
+        "fit_window": true,
+        "center_window": false,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": null,
+        "author": null,
+        "subject": null,
+        "keywords": null,
+        "creator": null,
+        "producer": null,
+        "creation_date": {
+          "year": 2026,
+          "month": 8,
+          "day": 18,
+          "hour": 12,
+          "minute": 0,
+          "second": 0,
+          "utc_offset_hour": 8,
+          "utc_offset_minute": 0
+        }
+      },
+      "embed_campaign_attachment": false
+    },
+    "adjustments": [
+      {
+        "feature": "image-downsampling",
+        "reason": "maximum image resolution is inactive when downsampling is disabled"
+      }
+    ],
+    "office_options": {
+      "quality": "screen",
+      "include_document_properties": true,
+      "page_from": null,
+      "page_to": null,
+      "tagged_pdf": true,
+      "bookmarks": "none",
+      "pdf_a_1": false,
+      "bitmap_missing_fonts": true,
+      "print_hidden_slides": false
+    },
+    "status": "converted",
+    "reference_engine": "Microsoft Office",
+    "environment_id": "11e66c0c9eadf75fe526c94ebdb71b4a5b69a2139695b0e913ff297876ec121a",
+    "application": "Excel",
+    "application_version": "16.0",
+    "application_build": "20326",
+    "output": "test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/spreadsheet/noextdatab4.xlsx.pdf",
+    "output_bytes": 541920,
+    "output_sha256": "c95f827b21fecb16dd16329cccc35dee44d7842d2133f6142cfa9e9b99f198f9",
+    "observed_pdf": {
+      "header_version": "1.7",
+      "page_count": 48,
+      "tagged_pdf": false,
+      "has_outlines": false,
+      "pdf_a_part": null,
+      "pdf_a_conformance": null
+    },
+    "render_environment": {
+      "ui_language": "zh-TW",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "time_zone": "Asia/Shanghai",
+      "windows_time_zone": "China Standard Time",
+      "clock": {
+        "opened_at_utc": "2026-09-11T16:05:41.2761676Z",
+        "refresh_started_at_utc": "2026-09-11T16:05:41.7242173Z",
+        "refresh_completed_at_utc": "2026-09-11T16:05:41.8508985Z",
+        "export_started_at_utc": "2026-09-11T16:05:41.8668755Z",
+        "export_completed_at_utc": "2026-09-11T16:05:42.9728524Z"
+      }
+    },
+    "converted_at_utc": "2026-09-11T16:05:45.601458433Z",
+    "elapsed_ms": 5708,
+    "attempts": 1,
+    "annotations": [],
+    "failure_class": "",
+    "error_code": "",
+    "error": ""
+  },
+  "revised_conversion": {
+    "schema_version": 4,
+    "campaign_id": "office-ooxml-pdf-options-v2",
+    "assignment_algorithm": "sha256-balanced-marginals-v1",
+    "file": "test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/spreadsheet/noextdatab4.xlsx",
+    "family": "excel",
+    "source_extension": "xlsx",
+    "source_bytes": 177603,
+    "source_sha256": "55aa0be62321cc6effa77f3dcdbc408e0a9125b91a895ff0771889b73179422c",
+    "configuration_id": "9e24513c867edfc44c05b316eb18a6ca2a3b0c5720f0d9ba9b8aeb0a792e1fc6",
+    "requested": {
+      "standards": [
+        "pdf_a3a"
+      ],
+      "compress_content_streams": false,
+      "ui_language": "zh-TW",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": true,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": false,
+      "open_bookmark_levels": null,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 75,
+        "reduce_resolution": false,
+        "max_resolution_dpi": 600
+      },
+      "link_action": "remove_external_links",
+      "export_form_fields": false,
+      "viewer": {
+        "page_mode": "use_thumbs",
+        "page_layout": "default",
+        "magnification": "fit_visible",
+        "initial_page": 1,
+        "hide_toolbar": true,
+        "hide_menubar": false,
+        "hide_window_controls": false,
+        "fit_window": true,
+        "center_window": false,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": null,
+        "author": null,
+        "subject": null,
+        "keywords": null,
+        "creator": null,
+        "producer": null,
+        "creation_date": {
+          "year": 2026,
+          "month": 8,
+          "day": 18,
+          "hour": 12,
+          "minute": 0,
+          "second": 0,
+          "utc_offset_hour": 8,
+          "utc_offset_minute": 0
+        }
+      },
+      "embed_campaign_attachment": false
+    },
+    "effective": {
+      "standards": [
+        "pdf_a3a"
+      ],
+      "compress_content_streams": false,
+      "ui_language": "zh-TW",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": true,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": false,
+      "open_bookmark_levels": null,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 75,
+        "reduce_resolution": false,
+        "max_resolution_dpi": null
+      },
+      "link_action": "remove_external_links",
+      "export_form_fields": false,
+      "viewer": {
+        "page_mode": "use_thumbs",
+        "page_layout": "default",
+        "magnification": "fit_visible",
+        "initial_page": 1,
+        "hide_toolbar": true,
+        "hide_menubar": false,
+        "hide_window_controls": false,
+        "fit_window": true,
+        "center_window": false,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": null,
+        "author": null,
+        "subject": null,
+        "keywords": null,
+        "creator": null,
+        "producer": null,
+        "creation_date": {
+          "year": 2026,
+          "month": 8,
+          "day": 18,
+          "hour": 12,
+          "minute": 0,
+          "second": 0,
+          "utc_offset_hour": 8,
+          "utc_offset_minute": 0
+        }
+      },
+      "embed_campaign_attachment": false
+    },
+    "adjustments": [
+      {
+        "feature": "image-downsampling",
+        "reason": "maximum image resolution is inactive when downsampling is disabled"
+      }
+    ],
+    "office_options": {
+      "quality": "screen",
+      "include_document_properties": true,
+      "page_from": null,
+      "page_to": null,
+      "tagged_pdf": true,
+      "bookmarks": "none",
+      "pdf_a_1": false,
+      "bitmap_missing_fonts": true,
+      "print_hidden_slides": false
+    },
+    "status": "converted",
+    "reference_engine": "Microsoft Office",
+    "environment_id": "bce569e9b46871a50a76d7efe2d3df3399933a2f11f5e3e13b238e30ccd8037b",
+    "application": "Excel",
+    "application_version": "16.0",
+    "application_build": "20625",
+    "output": "test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/spreadsheet/noextdatab4.xlsx.pdf",
+    "output_bytes": 539688,
+    "output_sha256": "bd3d4857dc6fd291ac8284b2a6d119a605fd4ade82c31e88d6fdba87fdca76c9",
+    "observed_pdf": {
+      "header_version": "1.7",
+      "page_count": 48,
+      "tagged_pdf": false,
+      "has_outlines": false,
+      "pdf_a_part": null,
+      "pdf_a_conformance": null
+    },
+    "render_environment": {
+      "ui_language": "zh-TW",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "time_zone": "Asia/Shanghai",
+      "windows_time_zone": "China Standard Time",
+      "clock": {
+        "opened_at_utc": "2026-12-04T04:56:47.2251572Z",
+        "refresh_started_at_utc": "2026-12-04T04:56:47.7098648Z",
+        "refresh_completed_at_utc": "2026-12-04T04:56:47.8497512Z",
+        "export_started_at_utc": "2026-12-04T04:56:47.8674583Z",
+        "export_completed_at_utc": "2026-12-04T04:56:49.0772611Z"
+      }
+    },
+    "converted_at_utc": "2026-12-04T04:56:49.0772611Z",
+    "elapsed_ms": 2095,
+    "attempts": 1,
+    "annotations": [
+      {
+        "kind": "reference-revision",
+        "configuration_id": "9e24513c867edfc44c05b316eb18a6ca2a3b0c5720f0d9ba9b8aeb0a792e1fc6",
+        "source_sha256": "55aa0be62321cc6effa77f3dcdbc408e0a9125b91a895ff0771889b73179422c",
+        "output_sha256": "bd3d4857dc6fd291ac8284b2a6d119a605fd4ade82c31e88d6fdba87fdca76c9",
+        "previous_environment_id": "11e66c0c9eadf75fe526c94ebdb71b4a5b69a2139695b0e913ff297876ec121a",
+        "environment_id": "bce569e9b46871a50a76d7efe2d3df3399933a2f11f5e3e13b238e30ccd8037b",
+        "previous_output_sha256": "c95f827b21fecb16dd16329cccc35dee44d7842d2133f6142cfa9e9b99f198f9",
+        "reason": "Three Excel 20625 exports of the exact original source with the configured options are pixel-identical on all 48 pages. They share each conditional-format icon's first sampled bitmap across the exported worksheet pages. The historical Excel 20326 raster differs only at the conditional-format icons on pages 25–28. Extracted text is identical on every page.",
+        "review_basis": "standing single-case reference procedure"
+      }
+    ],
+    "failure_class": "",
+    "error_code": "",
+    "error": ""
+  },
+  "verified": {
+    "configuration_id": "9e24513c867edfc44c05b316eb18a6ca2a3b0c5720f0d9ba9b8aeb0a792e1fc6",
+    "exact_source_sha256": "55aa0be62321cc6effa77f3dcdbc408e0a9125b91a895ff0771889b73179422c",
+    "reference_output_sha256": "c95f827b21fecb16dd16329cccc35dee44d7842d2133f6142cfa9e9b99f198f9",
+    "exact_exports": [
+      {
+        "build": "20625",
+        "output_sha256": "bd3d4857dc6fd291ac8284b2a6d119a605fd4ade82c31e88d6fdba87fdca76c9",
+        "receipt_sha256": "ffae5363abcae10610e491d400b21494ce00c80b2e5985bce8b51ddfb0d3c48c"
+      },
+      {
+        "build": "20625",
+        "output_sha256": "3eb20b32838bc21dfee1bf0ad552f705234222e8fe5bf5d7338df692331cb353",
+        "receipt_sha256": "f3f8b8f15fe88c5533d24f62a2205e3a6b47dbbf9db4f7af4f813d5c9906a46f"
+      },
+      {
+        "build": "20625",
+        "output_sha256": "e1e8c965b29f1dfb8fa7d4dd489dcf2cee84c86f326d6071619200ed999ee1f6",
+        "receipt_sha256": "ca422460849f87d95559cd670aac7bc17d213f53375a105075b6d93ab119fb42"
+      }
+    ],
+    "matched_repeat_pages": 48,
+    "reference_text_extraction_differences": [],
+    "reference_raster_changes": [
+      {
+        "page": 25,
+        "raster_bounds": [
+          393,
+          321,
+          417,
+          1612
+        ],
+        "changed_pixels": 7021
+      },
+      {
+        "page": 26,
+        "raster_bounds": [
+          393,
+          255,
+          417,
+          1610
+        ],
+        "changed_pixels": 14176
+      },
+      {
+        "page": 27,
+        "raster_bounds": [
+          393,
+          255,
+          417,
+          1610
+        ],
+        "changed_pixels": 13885
+      },
+      {
+        "page": 28,
+        "raster_bounds": [
+          393,
+          255,
+          417,
+          912
+        ],
+        "changed_pixels": 6855
+      }
+    ],
+    "second_print_band_icons": [
+      {
+        "page": 25,
+        "old": {
+          "13": 41
+        },
+        "repeat_exports": [
+          {
+            "15": 41
+          },
+          {
+            "15": 41
+          },
+          {
+            "15": 41
+          }
+        ]
+      },
+      {
+        "page": 26,
+        "old": {
+          "13": 42,
+          "15": 1
+        },
+        "repeat_exports": [
+          {
+            "15": 43
+          },
+          {
+            "15": 43
+          },
+          {
+            "15": 43
+          }
+        ]
+      },
+      {
+        "page": 27,
+        "old": {
+          "13": 42,
+          "15": 1
+        },
+        "repeat_exports": [
+          {
+            "15": 43
+          },
+          {
+            "15": 43
+          },
+          {
+            "15": 43
+          }
+        ]
+      },
+      {
+        "page": 28,
+        "old": {
+          "13": 21
+        },
+        "repeat_exports": [
+          {
+            "15": 21
+          },
+          {
+            "15": 21
+          },
+          {
+            "15": 21
+          }
+        ]
+      }
+    ],
+    "debug_audit": {
+      "binary_sha256": "8135715e8d5cfa67021336a299484ecacba57cba29821086ebf664e53f68fdc5",
+      "candidate_pdf_sha256": "30c487105f7efe652954c56da38a873fbec503d43ae0c7bdae8eb23fd9721811",
+      "audit_sha256": "5509e36d0ad820060204645845c3ef548b21acd022ce62c4bea837b883d13c70"
+    }
+  }
+}

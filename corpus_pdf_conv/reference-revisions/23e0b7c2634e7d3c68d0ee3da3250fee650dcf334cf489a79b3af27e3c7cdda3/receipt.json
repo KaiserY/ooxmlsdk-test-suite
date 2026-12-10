@@ -1,0 +1,48 @@
+{
+  "file": "ClosedXML.Tests/Resource/Other/Charts/PreserveCharts/outputfile.xlsx",
+  "application": "Excel",
+  "application_version": "16.0",
+  "application_build": "20326",
+  "source_sha256": "1fe0836cc215656478f3620127d57a30c1c1ca2d41334827242ace95e5bfa6aa",
+  "output": "ClosedXML.Tests/Resource/Other/Charts/PreserveCharts/outputfile.xlsx.pdf",
+  "output_bytes": 99826,
+  "output_sha256": "0462676939630bfa2e35c82cb918d308bd82ffb480e892e05787e299e2c38e2e",
+  "elapsed_ms": 5106,
+  "schema_version": 2,
+  "options": {
+    "quality": "print",
+    "include_document_properties": true,
+    "page_from": null,
+    "page_to": null,
+    "tagged_pdf": true,
+    "bookmarks": "none",
+    "pdf_a_1": false,
+    "bitmap_missing_fonts": true,
+    "print_hidden_slides": false
+  },
+  "environment": {
+    "ui_language": "ja-JP",
+    "format_locale": "zh-CN",
+    "document_language": "zh-CN",
+    "time_zone": "Asia/Shanghai",
+    "windows_time_zone": "China Standard Time",
+    "clock": {
+      "opened_at_utc": "2026-09-11T14:53:34.0369124Z",
+      "refresh_started_at_utc": "2026-09-11T14:53:34.3230408Z",
+      "refresh_completed_at_utc": "2026-09-11T14:53:34.3266081Z",
+      "export_started_at_utc": "2026-09-11T14:53:34.3420969Z",
+      "export_completed_at_utc": "2026-09-11T14:53:35.2011129Z"
+    },
+    "excel_random_values": {
+      "Sheet1": {
+        "B2": 10,
+        "B3": 2,
+        "B4": 6,
+        "B5": 4,
+        "B6": 10,
+        "B7": 9,
+        "B8": 8
+      }
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "schema_version": 2,
+  "file": "noextdatab4.xlsx",
+  "application": "Excel",
+  "application_version": "16.0",
+  "application_build": "20625",
+  "options": {
+    "quality": "screen",
+    "include_document_properties": true,
+    "page_from": null,
+    "page_to": null,
+    "tagged_pdf": true,
+    "bookmarks": "none",
+    "pdf_a_1": false,
+    "bitmap_missing_fonts": true,
+    "print_hidden_slides": false
+  },
+  "source_sha256": "55aa0be62321cc6effa77f3dcdbc408e0a9125b91a895ff0771889b73179422c",
+  "output": "case-000.pdf",
+  "output_bytes": 539688,
+  "output_sha256": "e1e8c965b29f1dfb8fa7d4dd489dcf2cee84c86f326d6071619200ed999ee1f6",
+  "elapsed_ms": 2092,
+  "environment": {
+    "ui_language": "zh-TW",
+    "format_locale": "zh-CN",
+    "document_language": "zh-CN",
+    "time_zone": "Asia/Shanghai",
+    "windows_time_zone": "China Standard Time",
+    "clock": {
+      "opened_at_utc": "2026-12-04T04:56:59.0865334Z",
+      "refresh_started_at_utc": "2026-12-04T04:56:59.5780688Z",
+      "refresh_completed_at_utc": "2026-12-04T04:56:59.7256444Z",
+      "export_started_at_utc": "2026-12-04T04:56:59.7443360Z",
+      "export_completed_at_utc": "2026-12-04T04:57:00.9286242Z"
+    }
+  }
+}

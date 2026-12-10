@@ -198,7 +198,7 @@ pub fn glyph_backed_text_fidelity(report: &PaintedGlyphComparison) -> Result<(),
     Ok(())
 }
 
-fn compare_painted_glyph_pages(
+pub(crate) fn compare_painted_glyph_pages(
     candidate: &[PaintedGlyphPage],
     golden: &[PaintedGlyphPage],
 ) -> Result<PaintedGlyphComparison, String> {

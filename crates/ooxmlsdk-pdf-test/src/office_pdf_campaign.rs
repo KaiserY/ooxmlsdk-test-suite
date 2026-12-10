@@ -638,6 +638,15 @@ impl CampaignAssignment {
         })?;
         observed.validate(&self.environment_request())?;
         let mut options = self.requested_pdf_options()?;
+        let reference_environment =
+            crate::office_reference_environment::ReferenceEnvironments::registered()?.get(
+                &record.environment_id,
+                &record.configuration_id,
+                &record.source_sha256,
+                &record.output_sha256,
+            )?;
+        options.windows_ansi_code_page = reference_environment.windows_ansi_code_page;
+        apply_reference_excel_calculation(&mut options, self.family, record, observed)?;
         if self.office.update_fields_at_print.is_some()
             && observed.update_fields_at_print != self.office.update_fields_at_print
         {
@@ -675,8 +684,10 @@ impl CampaignAssignment {
             );
         }
         options.include_hidden_slides = self.office.print_hidden_slides;
-        if let Some(name) = reference_opened_file_name(&crate::workspace_root(), self, record)? {
-            options.source_file_name = Some(name);
+        if let Some(input) = reference_opened_input(&crate::workspace_root(), self, record)? {
+            options.source_file_name = Some(input.file_name);
+            options.excel_repair_pivot_captions =
+                self.family == OfficeFamily::Excel && input.open_and_repair;
         }
         options.source_file_path = reference_opened_file_path(
             &crate::workspace_root(),
@@ -693,8 +704,85 @@ impl CampaignAssignment {
             reference_linked_styles_template(&crate::workspace_root(), self, record)?;
         options.english_hyphenation_dictionary =
             reference_english_hyphenation_dictionary(&crate::workspace_root(), self, record)?;
+        if let Some(context) = reference_input_context(
+            &crate::workspace_root(),
+            self,
+            record,
+            "reference-powerpoint-font-substitutions",
+        )? {
+            let substitutions: BTreeMap<String, String> =
+                serde_json::from_value(context["powerpoint_shape_font_substitutions"].clone())
+                    .map_err(|error| format!("invalid PowerPoint font substitutions: {error}"))?;
+            if self.family != OfficeFamily::PowerPoint
+                || substitutions.is_empty()
+                || substitutions.iter().any(|(requested, resolved)| {
+                    requested.trim().is_empty() || resolved.trim().is_empty()
+                })
+            {
+                return Err("invalid reference PowerPoint font substitutions".into());
+            }
+            options.powerpoint_shape_font_substitutions = Some(Arc::new(substitutions));
+        }
         Ok(options)
     }
+}
+
+fn apply_reference_excel_calculation(
+    options: &mut PdfOptions,
+    family: OfficeFamily,
+    record: &CampaignConversionRecord,
+    observed: &OfficeRenderEnvironment,
+) -> Result<(), String> {
+    // A single-case revision keeps large snapshots in its native receipt.
+    // Its manifest stays readable by the earlier binary used for paired timing.
+    let archived;
+    let (cells_by_sheet, clock_millis) = if let Some(hash) = record
+        .annotations
+        .iter()
+        .find_map(|a| a.get("random_values_receipt_sha256"))
+    {
+        let path = crate::workspace_root()
+            .join("corpus_pdf_conv/reference-revisions")
+            .join(&record.configuration_id)
+            .join("receipt.json");
+        let bytes = fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+        let mut receipt: ProbeResult = serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
+        archived = std::mem::take(&mut receipt.environment.excel_random_values);
+        let clock = receipt.environment.excel_now_serial_millis.take();
+        if hash.as_str() != Some(sha256_bytes(&bytes).as_str())
+            || (archived.is_empty() && clock.is_none())
+            || receipt.source_sha256 != record.source_sha256
+            || receipt.output_sha256 != record.output_sha256
+            || receipt.options != record.office_options
+            || &receipt.environment != observed
+        {
+            return Err("Excel random draws differ from their native export receipt".into());
+        }
+        (&archived, clock)
+    } else {
+        (
+            &observed.excel_random_values,
+            observed.excel_now_serial_millis,
+        )
+    };
+    if cells_by_sheet.is_empty() && clock_millis.is_none() {
+        return Ok(());
+    }
+    if family != OfficeFamily::Excel {
+        return Err("Excel calculation inputs require an Excel reference".into());
+    }
+    let mut draws = ooxmlsdk_layout::options::RecordedRandomValues::default();
+    for (sheet, cells) in cells_by_sheet {
+        for (address, value) in cells {
+            match value {
+                ExcelRandomDraws::Scalar(value) => draws.insert(sheet, address, *value)?,
+                ExcelRandomDraws::Calls(calls) => draws.insert_calls(sheet, address, calls)?,
+            }
+        }
+    }
+    options.excel_now_serial_millis = clock_millis;
+    options.excel_random_values = (!cells_by_sheet.is_empty()).then(|| Arc::new(draws));
+    Ok(())
 }
 
 // Storage location is input context, like the observed refresh clock. Replay
@@ -913,11 +1001,17 @@ struct ReferenceRecoveryHistory {
     stages: String,
 }
 
-fn reference_opened_file_name(
+#[derive(Debug, PartialEq, Eq)]
+struct ReferenceOpenedInput {
+    file_name: String,
+    open_and_repair: bool,
+}
+
+fn reference_opened_input(
     root: &Path,
     assignment: &CampaignAssignment,
     record: &CampaignConversionRecord,
-) -> Result<Option<String>, String> {
+) -> Result<Option<ReferenceOpenedInput>, String> {
     let mut recovery_ids = record
         .annotations
         .iter()
@@ -953,15 +1047,15 @@ fn reference_opened_file_name(
     })?;
     let history: ReferenceRecoveryHistory = serde_json::from_slice(&bytes)
         .map_err(|error| format!("invalid reference recovery {}: {error}", path.display()))?;
-    validate_recovery_opened_file_name(assignment, record, previous_id, &history).map(Some)
+    validate_recovery_opened_input(assignment, record, previous_id, &history).map(Some)
 }
 
-fn validate_recovery_opened_file_name(
+fn validate_recovery_opened_input(
     assignment: &CampaignAssignment,
     record: &CampaignConversionRecord,
     previous_id: &str,
     history: &ReferenceRecoveryHistory,
-) -> Result<String, String> {
+) -> Result<ReferenceOpenedInput, String> {
     let original = &history.original_assignment;
     let probe = &history.probe_receipt;
     if original.configuration_id != previous_id
@@ -986,7 +1080,7 @@ fn validate_recovery_opened_file_name(
             assignment.source_key()
         ));
     }
-    let mut opened_name = None;
+    let mut opened_input = None;
     for line in history
         .stages
         .lines()
@@ -1004,7 +1098,7 @@ fn validate_recovery_opened_file_name(
             .pointer("/detail/staged")
             .and_then(serde_json::Value::as_str)
             .ok_or("reference recovery input stage has no opened filename")?;
-        if opened_name.is_some()
+        if opened_input.is_some()
             || original_name
                 != Path::new(&assignment.file)
                     .file_name()
@@ -1016,9 +1110,21 @@ fn validate_recovery_opened_file_name(
         {
             return Err("invalid or ambiguous reference recovery opened filename".into());
         }
-        opened_name = Some(staged_name.to_string());
+        let open_and_repair = stage
+            .pointer("/detail/open_and_repair")
+            .map(|value| {
+                value
+                    .as_bool()
+                    .ok_or("reference recovery input has an invalid repair flag")
+            })
+            .transpose()?
+            .unwrap_or(false);
+        opened_input = Some(ReferenceOpenedInput {
+            file_name: staged_name.to_string(),
+            open_and_repair,
+        });
     }
-    opened_name.ok_or_else(|| "reference recovery has no input stage".into())
+    opened_input.ok_or_else(|| "reference recovery has no input stage".into())
 }
 
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
@@ -1030,7 +1136,7 @@ struct OfficeEnvironmentRequest {
     time_zone: String,
 }
 
-#[derive(Clone, Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct OfficeReferenceClock {
     opened_at_utc: String,
@@ -1040,9 +1146,20 @@ pub struct OfficeReferenceClock {
     export_completed_at_utc: String,
 }
 
-#[derive(Clone, Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(untagged)]
+enum ExcelRandomDraws {
+    Scalar(f64),
+    Calls(Vec<Option<f64>>),
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct OfficeRenderEnvironment {
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    excel_random_values: BTreeMap<String, BTreeMap<String, ExcelRandomDraws>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    excel_now_serial_millis: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     update_fields_at_print: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -4586,6 +4703,8 @@ mod tests {
             time_zone: "Asia/Shanghai".into(),
         };
         let observed = OfficeRenderEnvironment {
+            excel_random_values: BTreeMap::new(),
+            excel_now_serial_millis: None,
             update_fields_at_print: None,
             print_hidden_text: None,
             ui_language: request.ui_language.clone(),
@@ -4624,6 +4743,43 @@ mod tests {
             .unwrap()
             .remove("refresh_started_at_utc");
         assert!(serde_json::from_value::<OfficeRenderEnvironment>(missing).is_err());
+    }
+
+    #[test]
+    fn excel_random_draws_replay_only_from_the_recorded_export() {
+        let root = crate::workspace_root()
+            .join("corpus_pdf_conv/reference-revisions")
+            .join("b755dd67509ce487353065e407b9b4cf858d801096d2eb9c34941920e21ef9ee");
+        let previous: AuditTask =
+            serde_json::from_slice(&fs::read(root.join("previous-task.json")).unwrap()).unwrap();
+        let old = &previous.conversion;
+        let mut options = PdfOptions::default();
+        apply_reference_excel_calculation(
+            &mut options,
+            OfficeFamily::Excel,
+            old,
+            old.render_environment.as_ref().unwrap(),
+        )
+        .unwrap();
+        assert!(options.excel_random_values.is_none());
+        let review: serde_json::Value =
+            serde_json::from_slice(&fs::read(root.join("review.json")).unwrap()).unwrap();
+        let mut record: CampaignConversionRecord =
+            serde_json::from_value(review["revised_conversion"].clone()).unwrap();
+        let observed = record.render_environment.as_ref().unwrap();
+        apply_reference_excel_calculation(&mut options, OfficeFamily::Excel, &record, observed)
+            .unwrap();
+        assert!(options.excel_random_values.is_some());
+        record.output_sha256 = "0".repeat(64);
+        assert!(
+            apply_reference_excel_calculation(
+                &mut options,
+                OfficeFamily::Excel,
+                &record,
+                record.render_environment.as_ref().unwrap()
+            )
+            .is_err()
+        );
     }
 
     #[test]
@@ -4836,11 +4992,14 @@ mod tests {
                 continue;
             }
             validate_conversion_record(&assignment, record).unwrap();
-            let opened = reference_opened_file_name(&root, &assignment, record)
+            let opened = reference_opened_input(&root, &assignment, record)
                 .unwrap_or_else(|error| panic!("{}: {error}", assignment.source_key()));
             recovery_count += usize::from(opened.is_some());
             if assignment.source_key() == "Apache-POI/test-data/integration/stress002.xlsx" {
-                assert_eq!(opened.as_deref(), Some("stress002.xlsm"));
+                assert_eq!(
+                    opened.as_ref().map(|input| input.file_name.as_str()),
+                    Some("stress002.xlsm")
+                );
                 assert_eq!(
                     assignment
                         .reference_pdf_options(record)
@@ -4856,6 +5015,15 @@ mod tests {
                         .source_file_name
                         .as_deref(),
                     Some("stress002.xlsx")
+                );
+            }
+            if assignment.configuration_id.starts_with("0bf19e0b") {
+                assert!(opened.as_ref().is_some_and(|input| input.open_and_repair));
+                assert!(
+                    assignment
+                        .reference_pdf_options(record)
+                        .unwrap()
+                        .excel_repair_pivot_captions
                 );
             }
         }
@@ -4887,8 +5055,11 @@ mod tests {
             serde_json::from_value(history_value.clone()).unwrap();
         let assignment = &history.recovered_assignment;
         assert_eq!(
-            validate_recovery_opened_file_name(assignment, record, previous_id, &history).unwrap(),
-            "stress002.xlsm"
+            validate_recovery_opened_input(assignment, record, previous_id, &history).unwrap(),
+            ReferenceOpenedInput {
+                file_name: "stress002.xlsm".into(),
+                open_and_repair: true,
+            }
         );
         for pointer in [
             "/original_assignment/configuration_id",
@@ -4902,8 +5073,7 @@ mod tests {
             *changed.pointer_mut(pointer).unwrap() = serde_json::json!("drift");
             let changed: ReferenceRecoveryHistory = serde_json::from_value(changed).unwrap();
             assert!(
-                validate_recovery_opened_file_name(assignment, record, previous_id, &changed)
-                    .is_err(),
+                validate_recovery_opened_input(assignment, record, previous_id, &changed).is_err(),
                 "{pointer}"
             );
         }
@@ -4918,8 +5088,7 @@ mod tests {
             changed["stages"] = serde_json::json!(serde_json::json!({"stage":"stage-input", "detail":{"original":"stress002.xlsx", "staged":staged}}).to_string());
             let changed: ReferenceRecoveryHistory = serde_json::from_value(changed).unwrap();
             assert!(
-                validate_recovery_opened_file_name(assignment, record, previous_id, &changed)
-                    .is_err(),
+                validate_recovery_opened_input(assignment, record, previous_id, &changed).is_err(),
                 "{staged:?}"
             );
         }
@@ -4928,24 +5097,23 @@ mod tests {
             changed["stages"] = serde_json::json!(stages);
             let changed: ReferenceRecoveryHistory = serde_json::from_value(changed).unwrap();
             assert!(
-                validate_recovery_opened_file_name(assignment, record, previous_id, &changed)
-                    .is_err()
+                validate_recovery_opened_input(assignment, record, previous_id, &changed).is_err()
             );
         }
         let mut ordinary = record.clone();
         ordinary.annotations.clear();
         assert_eq!(
-            reference_opened_file_name(&root, assignment, &ordinary).unwrap(),
+            reference_opened_input(&root, assignment, &ordinary).unwrap(),
             None
         );
         for id in ["", "../outside", &"A".repeat(64)] {
             ordinary.annotations = vec![
                 serde_json::json!({"kind":"reference-recovery", "previous_configuration_id":id}),
             ];
-            assert!(reference_opened_file_name(&root, assignment, &ordinary).is_err());
+            assert!(reference_opened_input(&root, assignment, &ordinary).is_err());
         }
         ordinary.annotations = vec![record.annotations[0].clone(), record.annotations[0].clone()];
-        assert!(reference_opened_file_name(&root, assignment, &ordinary).is_err());
+        assert!(reference_opened_input(&root, assignment, &ordinary).is_err());
     }
 
     #[test]

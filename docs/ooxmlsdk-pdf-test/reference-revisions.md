@@ -82,7 +82,7 @@ Evidence: `/tmp/ooxmlsdk-word-print-field-update-20261029/verification-current.j
 
 ## Word hidden text printing, 2026-11-21
 
-The original Word 16.0.20326 receipt for Open-XML-SDK `AcademicReport_TP10067036.dotx` (`9a62dea3`) omits `Options.PrintHiddenText`. With the original source and exporter, Word 16.0.20527 reproduces both stored pages pixel-for-pixel with the option on. The SDK defaults to off for records without a value. The original configuration and reference PDF remain authoritative. New Word receipts capture the observed setting. [Controlled Word exports](/tmp/ooxmlsdk-academic-report-9a62dea3-20261121/native-proof.json) · [SDK option verification](/tmp/ooxmlsdk-academic-report-9a62dea3-20261121/print-option-summary.json).
+The original Word 16.0.20326 receipt for Open-XML-SDK `AcademicReport_TP10067036.dotx` (`9a62dea3`) omits `Options.PrintHiddenText`. Word builds 16.0.20527 and 16.0.20625 reproduce both stored pages pixel for pixel with the option enabled. Build 20625 places the page 2 title baseline at 167.30 pt with the option enabled and 114.50 pt with it disabled. The historical record now supplies the observed value for the original source and PDF hashes. The SDK defaults to off for records without a value. [Native replay and prior receipt](../../corpus_pdf_conv/reference-revisions/9a62dea3a012ec484183d1300a53ffbed64352cfb9b4e77b9b74199bbc18c7bf) · [SDK option verification](/tmp/ooxmlsdk-academic-report-9a62dea3-20261121/print-option-summary.json).
 
 ## Terminal floating anchors, 2026-10-30
 
@@ -299,3 +299,113 @@ The single-case revision records the prior PDF, both new PDFs, print settings,
 the source and output hashes, and the previous environment registration.
 [Revision record](../../corpus_pdf_conv/reference-revisions/2be808a03aef087d240714779aaaf703c5aaef93d5443ea907d0a4a0c93ab9fa/review.json) ·
 [Page comparison](/tmp/ooxmlsdk-column2-2be808a0-20261119/exact-native-pixels.json)
+
+## Excel random quantities, 2026-12-03
+
+The original configured export of `PerformanceEng.xlsx` refreshed 2,500
+`RANDBETWEEN` formulas. Repeated Excel exports produced different quantities.
+The approved revision captures the scalar draws from the same open workbook
+that produced the new 135-page PDF. All 2,500 quantities match the printed
+values. The SDK uses recorded draws when present and generates fresh draws
+for unrecorded cells. It recalculates dependent amounts, summaries and dates
+from the source workbook and the recorded refresh clock.
+[Native export receipt](../../corpus_pdf_conv/reference-revisions/b755dd67509ce487353065e407b9b4cf858d801096d2eb9c34941920e21ef9ee/receipt.json) ·
+[Previous and revised conversion](../../corpus_pdf_conv/reference-revisions/b755dd67509ce487353065e407b9b4cf858d801096d2eb9c34941920e21ef9ee/review.json)
+
+## Excel random factors and calculation clock, 2026-12-03
+
+The 110-page `NoExtDataA1.xlsx` revision records 1,249 direct RAND draws,
+1,249 factors in RAND()*NOW(), and the workbook's NOW serial in milliseconds.
+The adapter reads invariant formulas from Excel under the configured French
+UI. Each product has one unknown factor and an independently observed clock
+from the same calculation. All 2,498 replayed results agree at printed
+precision. The original workbook, options and previous export are archived.
+[Native receipt](../../corpus_pdf_conv/reference-revisions/c5201420ca53abe46ddb89d28a62e68be2700a4936bcf57e17ab8123b7304a1a/receipt.json) ·
+[Revision and independent checks](../../corpus_pdf_conv/reference-revisions/c5201420ca53abe46ddb89d28a62e68be2700a4936bcf57e17ab8123b7304a1a/review.json)
+
+The 60-page `NoExtDataA2.xlsx` revision uses the same adapter. Two exports
+each captured all 1,494 RAND values and the workbook clock. The SDK reproduced
+the printed draws and their dependent product in both runs. Against the earlier
+PDF, all 19,756 unaffected text runs retained their glyph positions and all
+4,174 drawing paths matched. [Native receipt](../../corpus_pdf_conv/reference-revisions/bb747bdba49a6f69784839b3a7988a134cd3c62834891429786d4085f956824c/receipt.json) ·
+[Revision record](../../corpus_pdf_conv/reference-revisions/bb747bdba49a6f69784839b3a7988a134cd3c62834891429786d4085f956824c/review.json)
+
+## Excel quantities recovered from the configured PDF, 2026-12-04
+
+The original `PerformanceArabic.xlsx` PDF prints all 2,500 scalar
+`RANDBETWEEN` draws. The workbook's unit prices verify every printed amount,
+and the amounts independently reproduce the three summary cells. A fixed-input
+Excel export reproduces all 135 historical page rasters at 1,333 px. The
+calculation receipt binds the recovered draws to the existing workbook, PDF and
+export environment. [Calculation receipt](../../corpus_pdf_conv/reference-revisions/b238c2a688e5515fadacdf9f5d9b42a108a633afc3152c31fe292f589a6e9a04/receipt.json) ·
+[Verification record](../../corpus_pdf_conv/reference-revisions/b238c2a688e5515fadacdf9f5d9b42a108a633afc3152c31fe292f589a6e9a04/review.json)
+
+The spreadsheet `PerformanceEng.xlsx` configuration uses the same procedure
+with its own draw list and export settings. The fixed-input export reproduces
+all 135 historical pages at the same raster width. A fresh Excel export
+independently confirms that the printed quantities match its captured draws.
+[Calculation receipt](../../corpus_pdf_conv/reference-revisions/13e510afff6eca1b2b5197306fc03e8102074fdd2a390d2db798600d1a9f2990/receipt.json) ·
+[Verification record](../../corpus_pdf_conv/reference-revisions/13e510afff6eca1b2b5197306fc03e8102074fdd2a390d2db798600d1a9f2990/review.json)
+
+## Excel conditional-format icon reuse, 2026-12-04
+
+Open-XML-SDK `spreadsheet/noextdatab4.xlsx` (`9e24513c`) has 48 pages in all three
+Excel 20625 exports of the original source with its configured options. The three
+rasters match on every page. The stored Excel 20326 output differs only at the
+conditional-format icons on pages 25–28. Text extraction matches on all 48 pages.
+The current exports reuse the first sampled icon bitmap across the exported pages.
+The selected native export passes the unchanged comparison with the chart layout,
+Windows vector fonts, shadows and icon cache implemented in the SDK.
+[Revision and original PDF](../../corpus_pdf_conv/reference-revisions/9e24513c867edfc44c05b316eb18a6ca2a3b0c5720f0d9ba9b8aeb0a792e1fc6/review.json)
+
+## PowerPoint Arabic character maps, 2026-12-05
+
+Apache-POI `test-data/integration/stress022.pptx` (`fd095c20`) has
+incorrect Arabic Unicode mappings in its PowerPoint 16.0.20326.20144 PDF.
+Two archived-adapter exports from PowerPoint 16.0.20625.20142 agree
+pixel-for-pixel on all 45 pages with the assigned source, Print settings
+and locales. Both pass the complete release comparison. An initial export
+with a different font inventory on pages 42 and 43 is recorded in the
+review. The selected pair shares the historical font inventory on those
+pages. The prior recovery receipt remains bound to the archived PDF.
+The scoped environment authorizes the exact configuration, source and
+selected PDF hashes. [Revision and original PDF](../../corpus_pdf_conv/reference-revisions/fd095c20e867e8f686a2ce9b396dac6ddb829ff382d4347311c6b16d7a05b3ee/review.json)
+
+## PowerPoint shape text typeface, 2026-12-06
+
+The source `tdf149588_transparentSolidFill.pptx` (`014993ce`) requests Poppins.
+The configured PDF embeds Nirmala UI Bold. A new PowerPoint control changing
+only the shape text font names to Nirmala UI reproduced the historical page
+content stream byte-for-byte and the page raster pixel-for-pixel. The campaign
+replays this typeface through the recorded layout input bound to the original
+source and PDF. [Typeface and verification record](../../corpus_pdf_conv/reference-input-context/014993ce751779d09de3567d6bd6b27646c499c42050e8de2967432d5e8f9c11.json)
+
+## Excel random draws underlying a chart, 2026-12-08
+
+The configured ClosedXML `PreserveCharts/inputfile.xlsx` PDF prints seven
+uncached RANDBETWEEN draws. The dates beside those values identify their cells.
+An Excel export with the draws pinned reproduced all three historical page
+rasters, including the two parts of the printed chart. The receipt binds those
+draws to the original source, PDF and environment.
+[Calculation receipt](../../corpus_pdf_conv/reference-revisions/ffaff1ade32ff0517d53739ba170a705da482e289c61426a07d9d4b9aca4d0cb/receipt.json) ·
+[Verification record](../../corpus_pdf_conv/reference-revisions/ffaff1ade32ff0517d53739ba170a705da482e289c61426a07d9d4b9aca4d0cb/review.json)
+
+The separate `PreserveCharts/outputfile.xlsx` Print configuration has its own
+seven historical draws. An independent pinned export also reproduced all three
+historical page rasters for this workbook.
+[Calculation receipt](../../corpus_pdf_conv/reference-revisions/23e0b7c2634e7d3c68d0ee3da3250fee650dcf334cf489a79b3af27e3c7cdda3/receipt.json) ·
+[Verification record](../../corpus_pdf_conv/reference-revisions/23e0b7c2634e7d3c68d0ee3da3250fee650dcf334cf489a79b3af27e3c7cdda3/review.json)
+
+## Excel CELL filename storage path, 2026-12-10
+
+The configured `tdf155402.xlsx` export continues the result of
+`CELL("filename",A1)` on a second page. With the original source and configured
+options, Excel 16.0.20625 reproduced both stored page rasters at the historical
+staging path. The same source at a shorter path printed one page. The campaign
+replays the observed workbook location from the input context bound to the
+source and PDF hashes. [Native receipt and page verification](../../corpus_pdf_conv/reference-input-context/09a166ec8b544ddfffa1db516468d8f80bf43fe34e4a9befc73bcf47189dc6b3.json)
+
+The configured `tdf167019.xlsx` export prints the historical directory and
+filename in its `&Z&F` footer. Excel replayed at that path reproduces the stored
+page raster outside the date footer. The campaign uses the observed location
+with the original export clock. [Native receipt and page verification](../../corpus_pdf_conv/reference-input-context/4e8e5d19e7e36057b98f6ec8c1ce12bc18ac07d4b8ef925e165deeeb95a2ae94.json)

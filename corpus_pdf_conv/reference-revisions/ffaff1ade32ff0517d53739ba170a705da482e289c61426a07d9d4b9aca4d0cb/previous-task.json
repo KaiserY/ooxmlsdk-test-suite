@@ -1,0 +1,317 @@
+{
+  "assignment": {
+    "schema_version": 2,
+    "campaign_id": "office-ooxml-pdf-options-v2",
+    "assignment_algorithm": "sha256-balanced-marginals-v1",
+    "seed": "ooxmlsdk-office-pdf-environments-2026-09-11-v2",
+    "corpus": "ClosedXML",
+    "file": "ClosedXML.Tests/Resource/Other/Charts/PreserveCharts/inputfile.xlsx",
+    "family": "excel",
+    "source_extension": "xlsx",
+    "source_bytes": 14252,
+    "source_sha256": "49579d7dc231a863a87e985d7c202116bfe85279fb6123f2688065e8fffa524b",
+    "configuration_id": "ffaff1ade32ff0517d53739ba170a705da482e289c61426a07d9d4b9aca4d0cb",
+    "reference_environment_id": "11e66c0c9eadf75fe526c94ebdb71b4a5b69a2139695b0e913ff297876ec121a",
+    "reference_time_zone": "Asia/Shanghai",
+    "pilot_300": false,
+    "requested": {
+      "standards": [
+        "pdf17",
+        "pdf_ua1"
+      ],
+      "compress_content_streams": false,
+      "ui_language": "de-DE",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": false,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": true,
+      "open_bookmark_levels": 0,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": true,
+        "jpeg_quality": 90,
+        "reduce_resolution": true,
+        "max_resolution_dpi": 150
+      },
+      "link_action": "remove_external_links",
+      "export_form_fields": false,
+      "viewer": {
+        "page_mode": "use_thumbs",
+        "page_layout": "continuous_facing",
+        "magnification": "fit_width",
+        "initial_page": 1,
+        "hide_toolbar": true,
+        "hide_menubar": false,
+        "hide_window_controls": false,
+        "fit_window": false,
+        "center_window": true,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": true
+      },
+      "metadata": {
+        "title": null,
+        "author": null,
+        "subject": null,
+        "keywords": null,
+        "creator": "ooxmlsdk-pdf",
+        "producer": "ooxmlsdk-pdf configured campaign",
+        "creation_date": null
+      },
+      "embed_campaign_attachment": false
+    },
+    "effective": {
+      "standards": [
+        "pdf17",
+        "pdf_ua1"
+      ],
+      "compress_content_streams": false,
+      "ui_language": "de-DE",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": true,
+      "pdf_ua_compliance": true,
+      "export_bookmarks": true,
+      "open_bookmark_levels": 0,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": true,
+        "jpeg_quality": null,
+        "reduce_resolution": true,
+        "max_resolution_dpi": 150
+      },
+      "link_action": "remove_external_links",
+      "export_form_fields": false,
+      "viewer": {
+        "page_mode": "use_thumbs",
+        "page_layout": "continuous_facing",
+        "magnification": "fit_width",
+        "initial_page": 1,
+        "hide_toolbar": true,
+        "hide_menubar": false,
+        "hide_window_controls": false,
+        "fit_window": false,
+        "center_window": true,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": true
+      },
+      "metadata": {
+        "title": null,
+        "author": null,
+        "subject": null,
+        "keywords": null,
+        "creator": "ooxmlsdk-pdf",
+        "producer": "ooxmlsdk-pdf configured campaign",
+        "creation_date": null
+      },
+      "embed_campaign_attachment": false
+    },
+    "adjustments": [
+      {
+        "feature": "ui-language",
+        "reason": "application-generated UI strings currently fall back to English outside English and Chinese resource packs"
+      },
+      {
+        "feature": "pdf-ua",
+        "reason": "PdfUa1 and pdf_ua_compliance are canonicalized to one effective request"
+      },
+      {
+        "feature": "tagged-pdf",
+        "reason": "PDF/UA requires tagged PDF"
+      },
+      {
+        "feature": "image-compression",
+        "reason": "lossless image compression makes JPEG quality inapplicable"
+      }
+    ],
+    "office": {
+      "quality": "screen",
+      "include_document_properties": false,
+      "page_from": null,
+      "page_to": null,
+      "tagged_pdf": true,
+      "bookmarks": "none",
+      "pdf_a_1": false,
+      "bitmap_missing_fonts": true,
+      "print_hidden_slides": false
+    }
+  },
+  "conversion": {
+    "schema_version": 4,
+    "campaign_id": "office-ooxml-pdf-options-v2",
+    "assignment_algorithm": "sha256-balanced-marginals-v1",
+    "file": "ClosedXML.Tests/Resource/Other/Charts/PreserveCharts/inputfile.xlsx",
+    "family": "excel",
+    "source_extension": "xlsx",
+    "source_bytes": 14252,
+    "source_sha256": "49579d7dc231a863a87e985d7c202116bfe85279fb6123f2688065e8fffa524b",
+    "configuration_id": "ffaff1ade32ff0517d53739ba170a705da482e289c61426a07d9d4b9aca4d0cb",
+    "requested": {
+      "standards": [
+        "pdf17",
+        "pdf_ua1"
+      ],
+      "compress_content_streams": false,
+      "ui_language": "de-DE",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": false,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": true,
+      "open_bookmark_levels": 0,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": true,
+        "jpeg_quality": 90,
+        "reduce_resolution": true,
+        "max_resolution_dpi": 150
+      },
+      "link_action": "remove_external_links",
+      "export_form_fields": false,
+      "viewer": {
+        "page_mode": "use_thumbs",
+        "page_layout": "continuous_facing",
+        "magnification": "fit_width",
+        "initial_page": 1,
+        "hide_toolbar": true,
+        "hide_menubar": false,
+        "hide_window_controls": false,
+        "fit_window": false,
+        "center_window": true,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": true
+      },
+      "metadata": {
+        "title": null,
+        "author": null,
+        "subject": null,
+        "keywords": null,
+        "creator": "ooxmlsdk-pdf",
+        "producer": "ooxmlsdk-pdf configured campaign",
+        "creation_date": null
+      },
+      "embed_campaign_attachment": false
+    },
+    "effective": {
+      "standards": [
+        "pdf17",
+        "pdf_ua1"
+      ],
+      "compress_content_streams": false,
+      "ui_language": "de-DE",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": true,
+      "pdf_ua_compliance": true,
+      "export_bookmarks": true,
+      "open_bookmark_levels": 0,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": true,
+        "jpeg_quality": null,
+        "reduce_resolution": true,
+        "max_resolution_dpi": 150
+      },
+      "link_action": "remove_external_links",
+      "export_form_fields": false,
+      "viewer": {
+        "page_mode": "use_thumbs",
+        "page_layout": "continuous_facing",
+        "magnification": "fit_width",
+        "initial_page": 1,
+        "hide_toolbar": true,
+        "hide_menubar": false,
+        "hide_window_controls": false,
+        "fit_window": false,
+        "center_window": true,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": true
+      },
+      "metadata": {
+        "title": null,
+        "author": null,
+        "subject": null,
+        "keywords": null,
+        "creator": "ooxmlsdk-pdf",
+        "producer": "ooxmlsdk-pdf configured campaign",
+        "creation_date": null
+      },
+      "embed_campaign_attachment": false
+    },
+    "adjustments": [
+      {
+        "feature": "ui-language",
+        "reason": "application-generated UI strings currently fall back to English outside English and Chinese resource packs"
+      },
+      {
+        "feature": "pdf-ua",
+        "reason": "PdfUa1 and pdf_ua_compliance are canonicalized to one effective request"
+      },
+      {
+        "feature": "tagged-pdf",
+        "reason": "PDF/UA requires tagged PDF"
+      },
+      {
+        "feature": "image-compression",
+        "reason": "lossless image compression makes JPEG quality inapplicable"
+      }
+    ],
+    "office_options": {
+      "quality": "screen",
+      "include_document_properties": false,
+      "page_from": null,
+      "page_to": null,
+      "tagged_pdf": true,
+      "bookmarks": "none",
+      "pdf_a_1": false,
+      "bitmap_missing_fonts": true,
+      "print_hidden_slides": false
+    },
+    "status": "converted",
+    "reference_engine": "Microsoft Office",
+    "environment_id": "11e66c0c9eadf75fe526c94ebdb71b4a5b69a2139695b0e913ff297876ec121a",
+    "application": "Excel",
+    "application_version": "16.0",
+    "application_build": "20326",
+    "output": "ClosedXML.Tests/Resource/Other/Charts/PreserveCharts/inputfile.xlsx.pdf",
+    "output_bytes": 96792,
+    "output_sha256": "024d77e1615e8b4a8dd3de9111767000ffa5bcb370e69d2167232a0278ccca88",
+    "observed_pdf": {
+      "header_version": "1.7",
+      "page_count": 3,
+      "tagged_pdf": false,
+      "has_outlines": false,
+      "pdf_a_part": null,
+      "pdf_a_conformance": null
+    },
+    "render_environment": {
+      "ui_language": "de-DE",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "time_zone": "Asia/Shanghai",
+      "windows_time_zone": "China Standard Time",
+      "clock": {
+        "opened_at_utc": "2026-09-11T14:53:28.5920924Z",
+        "refresh_started_at_utc": "2026-09-11T14:53:28.9307609Z",
+        "refresh_completed_at_utc": "2026-09-11T14:53:28.9345840Z",
+        "export_started_at_utc": "2026-09-11T14:53:28.9501916Z",
+        "export_completed_at_utc": "2026-09-11T14:53:29.8438974Z"
+      }
+    },
+    "converted_at_utc": "2026-09-11T14:53:32.48568948Z",
+    "elapsed_ms": 5307,
+    "attempts": 1,
+    "annotations": [],
+    "failure_class": "",
+    "error_code": "",
+    "error": ""
+  }
+}

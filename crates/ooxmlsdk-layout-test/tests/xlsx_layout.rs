@@ -33,6 +33,46 @@ fn tdf118668_prints_the_tractor_report_on_the_third_page() {
 }
 
 #[test]
+fn chart_svg_picture_follows_the_pie_chart_across_a_page_break() {
+    use ooxmlsdk::parts::spreadsheet_document::SpreadsheetDocument;
+    use ooxmlsdk_layout::LayoutOptions;
+
+    let package = SpreadsheetDocument::new_from_file(ooxmlsdk_layout_test::corpus_file(
+        "chart2/qa/extras/data/xlsx/tdf143127.xlsx",
+    ))
+    .unwrap();
+    let document = ooxmlsdk_layout::xlsx::layout_document(
+        &package,
+        &LayoutOptions {
+            ui_language: Some("de-DE".into()),
+            format_locale: Some("zh-CN".into()),
+            default_document_language: Some("zh-CN".into()),
+            ..LayoutOptions::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(document.pages.len(), 2);
+    // Excel emits the chart drawing's SVG at the same size on both sides of
+    // the horizontal page break. The comparison accepts a missing small
+    // picture, so check the image itself and its uncut destination.
+    for (page, left) in [(0, 461.53), (1, 16.45)] {
+        assert_page_image_count(&document, page, 1);
+        let image = page_display_items(&document, page)
+            .into_iter()
+            .find_map(|item| match item {
+                DisplayItem::Image(image) => Some(image),
+                _ => None,
+            })
+            .unwrap();
+        assert_eq!(image.content_type, "image/svg+xml");
+        assert_eq!(image.alt_text.as_deref(), Some("Hinzufügen körvonalas"));
+        assert!((image.bounds.origin.x.0 - left).abs() < 0.1);
+        assert!((image.bounds.size.width.0 - 71.46).abs() < 0.1);
+        assert!((image.bounds.size.height.0 - 64.09).abs() < 0.1);
+    }
+}
+
+#[test]
 fn serial_zero_formula_dates_fit_the_original_excel_cells() {
     use ooxmlsdk::parts::spreadsheet_document::SpreadsheetDocument;
     use ooxmlsdk_layout::LayoutOptions;
@@ -948,10 +988,7 @@ fn boolean_cells_follow_office_ui_language_without_translating_strings() {
             _ => None,
         })
         .collect::<String>();
-    assert!(
-        !hashes.is_empty() && hashes.chars().all(|ch| ch == '#'),
-        "C4: {hashes}"
-    );
+    assert_eq!(hashes, "#########", "C4");
     let strings = (0..document.pages.len())
         .map(|page| all_page_text(&document, page).matches("TRUE").count())
         .sum::<usize>();
@@ -1360,6 +1397,66 @@ fn manual_excel_legend_insets_preserve_visible_entries_and_positions() {
             original = Some(entries);
         }
     }
+}
+
+#[test]
+fn chart_title_gradient_keeps_its_frame_across_the_worksheet_page_break() {
+    let document =
+        xlsx_layout("chart2/qa/extras/data/xlsx/testChartTitlePropertiesGradientFill.xlsx")
+            .unwrap();
+    assert_eq!(document.pages.len(), 2);
+    let bounds = [0, 1].map(|page| {
+        page_display_items(&document, page)
+            .into_iter()
+            .find_map(|item| match item {
+                DisplayItem::Path(path) => match &path.fill {
+                    Fill::Gradient(gradient)
+                        if gradient.angle_degrees == Some(60.0)
+                            && gradient
+                                .stops
+                                .iter()
+                                .map(|stop| stop.color.r)
+                                .eq([204, 102]) =>
+                    {
+                        gradient.definition_bounds
+                    }
+                    _ => None,
+                },
+                _ => None,
+            })
+            .expect("the title gradient appears on both pages")
+    });
+    assert!(bounds[0].size.width.0 > 150.0);
+    assert!((bounds[0].size.width.0 - bounds[1].size.width.0).abs() < 0.01);
+    assert!((bounds[0].origin.y.0 - bounds[1].origin.y.0).abs() < 0.01);
+    assert!(bounds[0].origin.x.0 - bounds[1].origin.x.0 > bounds[0].size.width.0);
+}
+
+#[test]
+fn chart_title_bitmap_keeps_its_physical_tile_across_the_worksheet_page_break() {
+    let document =
+        xlsx_layout("chart2/qa/extras/data/xlsx/testChartTitlePropertiesBitmapFill.xlsx").unwrap();
+    assert_eq!(document.pages.len(), 2);
+    let tiles = [0, 1].map(|page| {
+        page_display_items(&document, page)
+            .into_iter()
+            .find_map(|item| match item {
+                DisplayItem::Path(path) => match &path.fill {
+                    Fill::Texture(texture) => Some(texture),
+                    _ => None,
+                },
+                _ => None,
+            })
+            .expect("the title texture appears on both pages")
+    });
+    for tile in tiles {
+        assert!((tile.tile_size.width.0 - 122.88).abs() < 0.01);
+        assert!((tile.tile_size.height.0 - 122.88).abs() < 0.01);
+        assert_eq!(tile.raster_sample_size, Some((341, 341)));
+    }
+    assert_eq!(tiles[0].bytes, tiles[1].bytes);
+    assert!((tiles[0].origin.y.0 - tiles[1].origin.y.0).abs() < 0.01);
+    assert!(tiles[0].origin.x.0 - tiles[1].origin.x.0 > tiles[0].tile_size.width.0);
 }
 
 #[test]
@@ -3511,6 +3608,47 @@ fn xlsx_light_up_fill_preserves_office_bitmap_brush() {
 }
 
 #[test]
+fn cached_pivot_prints_saved_grand_total_fills() {
+    use ooxmlsdk::parts::spreadsheet_document::SpreadsheetDocument;
+    use ooxmlsdk_layout::LayoutOptions;
+
+    let package = SpreadsheetDocument::new_from_file(ooxmlsdk_layout_test::corpus_file(
+        "sc/qa/unit/data/xlsx/pivot-table/PivotTableFormatsGrandTotal.xlsx",
+    ))
+    .unwrap();
+    let document = ooxmlsdk_layout::xlsx::layout_document(
+        &package,
+        &LayoutOptions {
+            ui_language: Some("de-DE".into()),
+            format_locale: Some("zh-CN".into()),
+            default_document_language: Some("zh-CN".into()),
+            ..LayoutOptions::default()
+        },
+    )
+    .unwrap();
+    let green = Fill::Solid(Color {
+        r: 146,
+        g: 208,
+        b: 80,
+        a: 255,
+    });
+    let mut fills = page_display_items(&document, 0)
+        .iter()
+        .filter_map(|item| match item {
+            DisplayItem::Rect(rect) if rect.fill == green => Some(rect.bounds.origin.y.0),
+            _ => None,
+        })
+        .collect::<Vec<_>>();
+    fills.sort_by(f32::total_cmp);
+    // Office prints the saved green fill on E14 and on the plain-cell copy E27.
+    // Reapplying the grand-total DXF to the cached report spills into E5:E13.
+    assert_eq!(fills.len(), 2, "{fills:?}");
+    for (actual, expected) in fills.into_iter().zip([216.74, 379.01]) {
+        assert!((actual - expected).abs() < 0.2, "{actual} vs {expected}");
+    }
+}
+
+#[test]
 fn xlsx_conditional_statistics_paint_office_top_and_bottom_ties() {
     let red = Color {
         r: 255,
@@ -4294,6 +4432,72 @@ fn xlsx_singlecontrol_retains_header_footer_pages_before_the_row_517_control() {
     assert_page_contains(&document, 9, "form control inside cell b517");
     assert_page_contains(&document, 10, "adfa");
     assert_page_contains(&document, 11, "adfad");
+}
+
+#[test]
+fn landscape_print_uses_the_font_grid_for_listed_automatic_rows() {
+    use ooxmlsdk::parts::spreadsheet_document::SpreadsheetDocument;
+    use ooxmlsdk_layout::LayoutOptions;
+
+    // Office prints the seven automatic rows at 13.68 pt with a manual row
+    // elsewhere on the sheet. A uniform 30 pt custom default prints at 28.8 pt.
+    for (paper_size, keep_manual_rows, expected_pitch) in [
+        (None, true, 13.68),
+        (Some(1), true, 13.68),
+        (None, false, 28.8),
+    ] {
+        let mut package = SpreadsheetDocument::new_from_file(ooxmlsdk_layout_test::corpus_file(
+            "../Apache-POI/test-data/spreadsheet/64750.xlsx",
+        ))
+        .unwrap();
+        let workbook = package.workbook_part().unwrap();
+        let id = workbook.root_element(&package).unwrap().sheets.sheet[1]
+            .id
+            .clone();
+        let Some(ooxmlsdk::parts::PartRef::WorksheetPart(part)) =
+            workbook.get_part_by_id(&package, &id)
+        else {
+            panic!("missing validations worksheet");
+        };
+        let sheet = part.root_element_mut(&mut package).unwrap();
+        sheet.page_setup.as_mut().unwrap().paper_size = paper_size;
+        sheet
+            .sheet_format_properties
+            .as_mut()
+            .unwrap()
+            .default_row_height = 30.0;
+        if !keep_manual_rows {
+            sheet
+                .sheet_data
+                .row
+                .retain(|row| !row.custom_height.is_some_and(|value| value.as_bool()));
+        }
+        let document = ooxmlsdk_layout::xlsx::layout_document(
+            &package,
+            &LayoutOptions {
+                ui_language: Some("ko-KR".into()),
+                format_locale: Some("zh-CN".into()),
+                default_document_language: Some("zh-CN".into()),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(document.pages.len(), 2);
+        let baselines: Vec<_> = page_display_items(&document, 1)
+            .iter()
+            .filter_map(|item| match item {
+                DisplayItem::Text(text) => Some(text.origin.y.0),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(baselines.len(), 7);
+        for pair in baselines.windows(2) {
+            assert!(
+                (pair[1] - pair[0] - expected_pitch).abs() < 0.025,
+                "{baselines:?}"
+            );
+        }
+    }
 }
 
 #[test]

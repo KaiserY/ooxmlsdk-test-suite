@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "environment_id": "bce569e9b46871a50a76d7efe2d3df3399933a2f11f5e3e13b238e30ccd8037b",
+  "observed_at_utc": "2026-12-03T03:46:45.4112684Z",
+  "environment": {
+    "schema_version": 1,
+    "campaign_id": "office-ooxml-pdf-options-v2",
+    "converter_version": 2,
+    "probe_script_sha256": "8157b176ad55e49954707945e9ed60a89f0de670e87fd24d9e4bdb65c201427e",
+    "controller_script_sha256": "4defe65afeae06fa42170d913c5f5ab768aa11c9714f9bc73975974f87f9e9f0",
+    "environment_helper_sha256": "16f0694a8b9c0c11223263f16c3158fa96d312eaf9affe6dc3d312671eb9dcc2",
+    "reference_engine": "Microsoft Office",
+    "windows": {
+      "product_name": "Windows 10 Pro",
+      "display_version": "26H2",
+      "full_build": "26300.9974"
+    },
+    "office": {
+      "ui_languages": [
+        "de-DE",
+        "en-US",
+        "es-MX",
+        "fr-CA",
+        "ja-JP",
+        "ko-KR",
+        "zh-CN",
+        "zh-TW"
+      ],
+      "applications": [
+        {
+          "name": "Word",
+          "ui_language": "zh-TW",
+          "version": "16.0"
+        },
+        {
+          "name": "Excel",
+          "ui_language": "zh-TW",
+          "version": "16.0"
+        },
+        {
+          "name": "PowerPoint",
+          "ui_language": "zh-TW",
+          "version": "16.0"
+        }
+      ],
+      "platform": "x64",
+      "product_release_ids": "O365ProPlusRetail",
+      "version_to_report": "16.0.20625.20142"
+    },
+    "locale": {
+      "culture": "zh-CN",
+      "ui_culture": "zh-TW",
+      "document_language": "zh-CN",
+      "windows_ansi_code_page": 936,
+      "iana_time_zone": "Asia/Shanghai",
+      "time_zone": "China Standard Time"
+    },
+    "default_paper": {
+      "name": "A4",
+      "width_hundredths_inch": 827,
+      "height_hundredths_inch": 1169,
+      "landscape": false
+    },
+    "fonts": {
+      "file_count": 932,
+      "fingerprint_kind": "name-size-mtime",
+      "sha256": "661dfbc1d8318252200cf5af9d95aecb739cd2ed0300437163de88308572c012"
+    },
+    "dependencies": [
+      "probe-script",
+      "environment-controller",
+      "office-build",
+      "windows-build",
+      "installed-font-files",
+      "locale-and-time-zone",
+      "default-paper",
+      "per-source-office-export-configuration"
+    ]
+  },
+  "approved_references": [
+    {
+      "configuration_id": "c5201420ca53abe46ddb89d28a62e68be2700a4936bcf57e17ab8123b7304a1a",
+      "source_sha256": "2bdfa50c9158dcafd0a5a6c4412628706b4872e183d84213532039c0157aee7c",
+      "output_sha256": "3c2729f354b36fdab175158d5be61dc9ab3558126f1dd52014c51153d38d2ddb"
+    },
+    {
+      "configuration_id": "bb747bdba49a6f69784839b3a7988a134cd3c62834891429786d4085f956824c",
+      "source_sha256": "17c4392685a9b667bfeb0c2f5ee51ba0cc6db25348d6a0284fee46683313ac89",
+      "output_sha256": "7e2c51338c16676f10ac6459610e8d06edfd0bf9bbc156a17f5117511b339091"
+    },
+    {
+      "configuration_id": "9e24513c867edfc44c05b316eb18a6ca2a3b0c5720f0d9ba9b8aeb0a792e1fc6",
+      "source_sha256": "55aa0be62321cc6effa77f3dcdbc408e0a9125b91a895ff0771889b73179422c",
+      "output_sha256": "bd3d4857dc6fd291ac8284b2a6d119a605fd4ade82c31e88d6fdba87fdca76c9"
+    },
+    {
+      "configuration_id": "fd095c20e867e8f686a2ce9b396dac6ddb829ff382d4347311c6b16d7a05b3ee",
+      "source_sha256": "0bd000a429c378fe2ac933665527407f9b5d2155e3bf110911c8985f20e32c36",
+      "output_sha256": "22d635f6b68075cf4cd5f624b663476c91d5f5ccb03d98414b3d9d9028e4539f"
+    }
+  ]
+}

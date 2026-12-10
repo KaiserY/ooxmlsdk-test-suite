@@ -1,0 +1,418 @@
+{
+  "configuration_id": "c5201420ca53abe46ddb89d28a62e68be2700a4936bcf57e17ab8123b7304a1a",
+  "reason": "The historical Excel export did not record the volatile calculation inputs. Two exports of the same workbook produce different RAND values and RAND()*NOW() products. This export captures the direct draws and the unique RAND factor recovered from each product using the independently observed NOW value in the same calculation. All 2,498 results agree with the printed values. The SDK recalculates the original formulas with this clock and these draws.",
+  "previous_conversion": {
+    "schema_version": 4,
+    "campaign_id": "office-ooxml-pdf-options-v2",
+    "assignment_algorithm": "sha256-balanced-marginals-v1",
+    "file": "test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/spreadsheet/NoExtDataA1.xlsx",
+    "family": "excel",
+    "source_extension": "xlsx",
+    "source_bytes": 228900,
+    "source_sha256": "2bdfa50c9158dcafd0a5a6c4412628706b4872e183d84213532039c0157aee7c",
+    "configuration_id": "c5201420ca53abe46ddb89d28a62e68be2700a4936bcf57e17ab8123b7304a1a",
+    "requested": {
+      "standards": [
+        "pdf_a3a",
+        "pdf_ua1"
+      ],
+      "compress_content_streams": true,
+      "ui_language": "fr-CA",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": false,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": true,
+      "open_bookmark_levels": null,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": true,
+        "jpeg_quality": 90,
+        "reduce_resolution": false,
+        "max_resolution_dpi": 600
+      },
+      "link_action": "uri",
+      "export_form_fields": false,
+      "viewer": {
+        "page_mode": "use_outlines",
+        "page_layout": "continuous",
+        "magnification": "fit_width",
+        "initial_page": 1,
+        "hide_toolbar": true,
+        "hide_menubar": false,
+        "hide_window_controls": false,
+        "fit_window": true,
+        "center_window": false,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": null,
+        "author": null,
+        "subject": null,
+        "keywords": null,
+        "creator": null,
+        "producer": null,
+        "creation_date": {
+          "year": 2026,
+          "month": 8,
+          "day": 18,
+          "hour": 12,
+          "minute": 0,
+          "second": 0,
+          "utc_offset_hour": 8,
+          "utc_offset_minute": 0
+        }
+      },
+      "embed_campaign_attachment": true
+    },
+    "effective": {
+      "standards": [
+        "pdf_a3a",
+        "pdf_ua1"
+      ],
+      "compress_content_streams": true,
+      "ui_language": "fr-CA",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": true,
+      "pdf_ua_compliance": true,
+      "export_bookmarks": true,
+      "open_bookmark_levels": null,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": true,
+        "jpeg_quality": null,
+        "reduce_resolution": false,
+        "max_resolution_dpi": null
+      },
+      "link_action": "uri",
+      "export_form_fields": false,
+      "viewer": {
+        "page_mode": "use_outlines",
+        "page_layout": "continuous",
+        "magnification": "fit_width",
+        "initial_page": 1,
+        "hide_toolbar": true,
+        "hide_menubar": false,
+        "hide_window_controls": false,
+        "fit_window": true,
+        "center_window": false,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": null,
+        "author": null,
+        "subject": null,
+        "keywords": null,
+        "creator": null,
+        "producer": null,
+        "creation_date": {
+          "year": 2026,
+          "month": 8,
+          "day": 18,
+          "hour": 12,
+          "minute": 0,
+          "second": 0,
+          "utc_offset_hour": 8,
+          "utc_offset_minute": 0
+        }
+      },
+      "embed_campaign_attachment": true
+    },
+    "adjustments": [
+      {
+        "feature": "ui-language",
+        "reason": "application-generated UI strings currently fall back to English outside English and Chinese resource packs"
+      },
+      {
+        "feature": "tagged-pdf",
+        "reason": "the requested PDF/A conformance requires tagged PDF"
+      },
+      {
+        "feature": "pdf-ua",
+        "reason": "PdfUa1 and pdf_ua_compliance are canonicalized to one effective request"
+      },
+      {
+        "feature": "image-compression",
+        "reason": "lossless image compression makes JPEG quality inapplicable"
+      },
+      {
+        "feature": "image-downsampling",
+        "reason": "maximum image resolution is inactive when downsampling is disabled"
+      }
+    ],
+    "office_options": {
+      "quality": "print",
+      "include_document_properties": false,
+      "page_from": null,
+      "page_to": null,
+      "tagged_pdf": true,
+      "bookmarks": "none",
+      "pdf_a_1": false,
+      "bitmap_missing_fonts": true,
+      "print_hidden_slides": false
+    },
+    "status": "converted",
+    "reference_engine": "Microsoft Office",
+    "environment_id": "11e66c0c9eadf75fe526c94ebdb71b4a5b69a2139695b0e913ff297876ec121a",
+    "application": "Excel",
+    "application_version": "16.0",
+    "application_build": "20326",
+    "output": "test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/spreadsheet/NoExtDataA1.xlsx.pdf",
+    "output_bytes": 2347018,
+    "output_sha256": "250b335aebf173f382b20d31fe45b4eeda238febf2bcffe56af4b19b2e230d0f",
+    "observed_pdf": {
+      "header_version": "1.7",
+      "page_count": 110,
+      "tagged_pdf": true,
+      "has_outlines": false,
+      "pdf_a_part": null,
+      "pdf_a_conformance": null
+    },
+    "render_environment": {
+      "ui_language": "fr-CA",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "time_zone": "Asia/Shanghai",
+      "windows_time_zone": "China Standard Time",
+      "clock": {
+        "opened_at_utc": "2026-09-11T08:12:37.7427781Z",
+        "refresh_started_at_utc": "2026-09-11T08:12:38.2552433Z",
+        "refresh_completed_at_utc": "2026-09-11T08:12:38.2743085Z",
+        "export_started_at_utc": "2026-09-11T08:12:38.2916989Z",
+        "export_completed_at_utc": "2026-09-11T08:12:40.0315032Z"
+      }
+    },
+    "converted_at_utc": "2026-09-11T08:12:42.794469818Z",
+    "elapsed_ms": 6307,
+    "attempts": 1,
+    "annotations": [],
+    "failure_class": "",
+    "error_code": "",
+    "error": ""
+  },
+  "revised_conversion": {
+    "schema_version": 4,
+    "campaign_id": "office-ooxml-pdf-options-v2",
+    "assignment_algorithm": "sha256-balanced-marginals-v1",
+    "file": "test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/spreadsheet/NoExtDataA1.xlsx",
+    "family": "excel",
+    "source_extension": "xlsx",
+    "source_bytes": 228900,
+    "source_sha256": "2bdfa50c9158dcafd0a5a6c4412628706b4872e183d84213532039c0157aee7c",
+    "configuration_id": "c5201420ca53abe46ddb89d28a62e68be2700a4936bcf57e17ab8123b7304a1a",
+    "requested": {
+      "standards": [
+        "pdf_a3a",
+        "pdf_ua1"
+      ],
+      "compress_content_streams": true,
+      "ui_language": "fr-CA",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": false,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": true,
+      "open_bookmark_levels": null,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": true,
+        "jpeg_quality": 90,
+        "reduce_resolution": false,
+        "max_resolution_dpi": 600
+      },
+      "link_action": "uri",
+      "export_form_fields": false,
+      "viewer": {
+        "page_mode": "use_outlines",
+        "page_layout": "continuous",
+        "magnification": "fit_width",
+        "initial_page": 1,
+        "hide_toolbar": true,
+        "hide_menubar": false,
+        "hide_window_controls": false,
+        "fit_window": true,
+        "center_window": false,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": null,
+        "author": null,
+        "subject": null,
+        "keywords": null,
+        "creator": null,
+        "producer": null,
+        "creation_date": {
+          "year": 2026,
+          "month": 8,
+          "day": 18,
+          "hour": 12,
+          "minute": 0,
+          "second": 0,
+          "utc_offset_hour": 8,
+          "utc_offset_minute": 0
+        }
+      },
+      "embed_campaign_attachment": true
+    },
+    "effective": {
+      "standards": [
+        "pdf_a3a",
+        "pdf_ua1"
+      ],
+      "compress_content_streams": true,
+      "ui_language": "fr-CA",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": true,
+      "pdf_ua_compliance": true,
+      "export_bookmarks": true,
+      "open_bookmark_levels": null,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": true,
+        "jpeg_quality": null,
+        "reduce_resolution": false,
+        "max_resolution_dpi": null
+      },
+      "link_action": "uri",
+      "export_form_fields": false,
+      "viewer": {
+        "page_mode": "use_outlines",
+        "page_layout": "continuous",
+        "magnification": "fit_width",
+        "initial_page": 1,
+        "hide_toolbar": true,
+        "hide_menubar": false,
+        "hide_window_controls": false,
+        "fit_window": true,
+        "center_window": false,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": null,
+        "author": null,
+        "subject": null,
+        "keywords": null,
+        "creator": null,
+        "producer": null,
+        "creation_date": {
+          "year": 2026,
+          "month": 8,
+          "day": 18,
+          "hour": 12,
+          "minute": 0,
+          "second": 0,
+          "utc_offset_hour": 8,
+          "utc_offset_minute": 0
+        }
+      },
+      "embed_campaign_attachment": true
+    },
+    "adjustments": [
+      {
+        "feature": "ui-language",
+        "reason": "application-generated UI strings currently fall back to English outside English and Chinese resource packs"
+      },
+      {
+        "feature": "tagged-pdf",
+        "reason": "the requested PDF/A conformance requires tagged PDF"
+      },
+      {
+        "feature": "pdf-ua",
+        "reason": "PdfUa1 and pdf_ua_compliance are canonicalized to one effective request"
+      },
+      {
+        "feature": "image-compression",
+        "reason": "lossless image compression makes JPEG quality inapplicable"
+      },
+      {
+        "feature": "image-downsampling",
+        "reason": "maximum image resolution is inactive when downsampling is disabled"
+      }
+    ],
+    "office_options": {
+      "quality": "print",
+      "include_document_properties": false,
+      "page_from": null,
+      "page_to": null,
+      "tagged_pdf": true,
+      "bookmarks": "none",
+      "pdf_a_1": false,
+      "bitmap_missing_fonts": true,
+      "print_hidden_slides": false
+    },
+    "status": "converted",
+    "reference_engine": "Microsoft Office",
+    "environment_id": "bce569e9b46871a50a76d7efe2d3df3399933a2f11f5e3e13b238e30ccd8037b",
+    "application": "Excel",
+    "application_version": "16.0",
+    "application_build": "20625",
+    "output": "test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/v2FxTestFiles/spreadsheet/NoExtDataA1.xlsx.pdf",
+    "output_bytes": 2346982,
+    "output_sha256": "3c2729f354b36fdab175158d5be61dc9ab3558126f1dd52014c51153d38d2ddb",
+    "observed_pdf": {
+      "header_version": "1.7",
+      "page_count": 110,
+      "tagged_pdf": true,
+      "has_outlines": false,
+      "pdf_a_part": null,
+      "pdf_a_conformance": null
+    },
+    "render_environment": {
+      "ui_language": "fr-CA",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "time_zone": "Asia/Shanghai",
+      "windows_time_zone": "China Standard Time",
+      "clock": {
+        "opened_at_utc": "2026-12-03T03:45:57.9617493Z",
+        "refresh_started_at_utc": "2026-12-03T03:45:58.4334098Z",
+        "refresh_completed_at_utc": "2026-12-03T03:45:58.4657789Z",
+        "export_started_at_utc": "2026-12-03T03:45:58.4839820Z",
+        "export_completed_at_utc": "2026-12-03T03:46:00.3964221Z"
+      }
+    },
+    "converted_at_utc": "2026-12-03T03:46:00.3964221Z",
+    "elapsed_ms": 2902,
+    "attempts": 1,
+    "annotations": [
+      {
+        "kind": "reference-revision",
+        "configuration_id": "c5201420ca53abe46ddb89d28a62e68be2700a4936bcf57e17ab8123b7304a1a",
+        "source_sha256": "2bdfa50c9158dcafd0a5a6c4412628706b4872e183d84213532039c0157aee7c",
+        "output_sha256": "3c2729f354b36fdab175158d5be61dc9ab3558126f1dd52014c51153d38d2ddb",
+        "previous_environment_id": "11e66c0c9eadf75fe526c94ebdb71b4a5b69a2139695b0e913ff297876ec121a",
+        "environment_id": "bce569e9b46871a50a76d7efe2d3df3399933a2f11f5e3e13b238e30ccd8037b",
+        "previous_output_sha256": "250b335aebf173f382b20d31fe45b4eeda238febf2bcffe56af4b19b2e230d0f",
+        "reason": "The historical Excel export did not record the volatile calculation inputs. Two exports of the same workbook produce different RAND values and RAND()*NOW() products. This export captures the direct draws and the unique RAND factor recovered from each product using the independently observed NOW value in the same calculation. All 2,498 results agree with the printed values. The SDK recalculates the original formulas with this clock and these draws.",
+        "approved_by": "user",
+        "random_values_receipt_sha256": "586dd85aabb0f7d54d66c6f2b9a91fa8c7ffc0e312bedeaa48b5fae044bf0ee6"
+      }
+    ],
+    "failure_class": "",
+    "error_code": "",
+    "error": ""
+  },
+  "verified": {
+    "pages": 110,
+    "scalar_rand": 1249,
+    "verified_products": 1249,
+    "overflow_hash_cells": 1250,
+    "excel_now_serial_millis": 4005459958440,
+    "fixed_input_matching_pages": 110,
+    "replay_matching_pages": 110
+  }
+}

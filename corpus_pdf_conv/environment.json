@@ -2,6 +2,7 @@
   "schema_version": 1,
   "environment_id": "11e66c0c9eadf75fe526c94ebdb71b4a5b69a2139695b0e913ff297876ec121a",
   "observed_at_utc": "2026-09-11T07:51:53.0345494Z",
+  "windows_ansi_code_page": 936,
   "environment": {
     "schema_version": 1,
     "campaign_id": "office-ooxml-pdf-options-v2",

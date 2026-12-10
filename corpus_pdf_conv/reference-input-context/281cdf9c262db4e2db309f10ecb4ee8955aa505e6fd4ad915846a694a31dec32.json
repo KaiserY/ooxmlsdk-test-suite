@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "configuration_id": "281cdf9c262db4e2db309f10ecb4ee8955aa505e6fd4ad915846a694a31dec32",
+  "corpus": "LibreOffice",
+  "file": "sc/qa/unit/data/xlsm/tdf111974.xlsm",
+  "source_sha256": "ca3fb186081eb2ac8768e17971e1e44b1a7c5b87fbde86077258aca6f9dd794a",
+  "output_sha256": "846a3e5f5f1f1c197b7c121c763c08a4c31ee5ea88153269ed345528db1832e1",
+  "opened_file_path": "C:\\Users\\kazeno\\AppData\\Local\\Temp\\ooxmlsdk-pdf-options-probe-aea34fe2b8ac4d3796817806df0929c7\\case-000\\tdf111974.xlsm",
+  "evidence": {
+    "kind": "excel_workbook_full_name",
+    "description": "Office reopened the original workbook with its configured locale and options at the historical staging path. All five published page rasters matched.",
+    "source_part": [
+      "xl/worksheets/sheet2.xml",
+      "xl/worksheets/sheet7.xml",
+      "xl/worksheets/sheet8.xml"
+    ],
+    "source_field": "oddFooter &Z&F",
+    "observed_pdf_pages": [
+      4,
+      5
+    ],
+    "native_replay": {
+      "receipt": {
+        "schema_version": 2,
+        "file": "tdf111974.xlsm",
+        "application": "Excel",
+        "application_version": "16.0",
+        "application_build": "20625",
+        "options": {
+          "quality": "screen",
+          "include_document_properties": true,
+          "page_from": null,
+          "page_to": null,
+          "tagged_pdf": true,
+          "bookmarks": "none",
+          "pdf_a_1": false,
+          "bitmap_missing_fonts": true,
+          "print_hidden_slides": false
+        },
+        "source_sha256": "ca3fb186081eb2ac8768e17971e1e44b1a7c5b87fbde86077258aca6f9dd794a",
+        "output": "case-000.pdf",
+        "output_bytes": 387308,
+        "output_sha256": "f8b6eab078bbe648a27a7719ac211f786c019afa1021a8de7d32d50fd7ee04b0",
+        "elapsed_ms": 5950,
+        "environment": {
+          "ui_language": "ko-KR",
+          "format_locale": "zh-CN",
+          "document_language": "zh-CN",
+          "time_zone": "Asia/Shanghai",
+          "windows_time_zone": "China Standard Time",
+          "clock": {
+            "opened_at_utc": "2026-12-09T09:56:38.7650120Z",
+            "refresh_started_at_utc": "2026-12-09T09:56:40.1703979Z",
+            "refresh_completed_at_utc": "2026-12-09T09:56:40.2280955Z",
+            "export_started_at_utc": "2026-12-09T09:56:40.2435277Z",
+            "export_completed_at_utc": "2026-12-09T09:56:43.8143789Z"
+          },
+          "opened_file_path": "C:\\Users\\kazeno\\AppData\\Local\\Temp\\ooxmlsdk-pdf-options-probe-aea34fe2b8ac4d3796817806df0929c7\\case-000\\tdf111974.xlsm"
+        }
+      },
+      "pages": [
+        {
+          "page": 1,
+          "identical": true,
+          "difference_bounds": null
+        },
+        {
+          "page": 2,
+          "identical": true,
+          "difference_bounds": null
+        },
+        {
+          "page": 3,
+          "identical": true,
+          "difference_bounds": null
+        },
+        {
+          "page": 4,
+          "identical": true,
+          "difference_bounds": null
+        },
+        {
+          "page": 5,
+          "identical": true,
+          "difference_bounds": null
+        }
+      ]
+    }
+  }
+}

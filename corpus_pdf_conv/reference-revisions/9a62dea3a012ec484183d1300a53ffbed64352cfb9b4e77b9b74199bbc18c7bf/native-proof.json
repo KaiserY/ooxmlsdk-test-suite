@@ -1,0 +1,127 @@
+{
+  "configuration_id": "9a62dea3a012ec484183d1300a53ffbed64352cfb9b4e77b9b74199bbc18c7bf",
+  "source_sha256": "8e30f48c9d92ff0bf3f6a7cab7c815aa69482594de40d3a28ad104f8a6e9456b",
+  "golden_sha256": "140f248b6238102d5791547192b2e3f2fa96ab00463b9ed787b12d66b3346dc9",
+  "dpi": 144,
+  "replays": {
+    "off": {
+      "receipt": {
+        "schema_version": 2,
+        "file": "off/AcademicReport_TP10067036.dotx",
+        "application": "Word",
+        "application_version": "16.0",
+        "application_build": "16.0.20625",
+        "options": {
+          "quality": "print",
+          "include_document_properties": true,
+          "page_from": null,
+          "page_to": null,
+          "tagged_pdf": true,
+          "bookmarks": "none",
+          "pdf_a_1": false,
+          "bitmap_missing_fonts": true,
+          "print_hidden_slides": false,
+          "print_hidden_text": false
+        },
+        "source_sha256": "8e30f48c9d92ff0bf3f6a7cab7c815aa69482594de40d3a28ad104f8a6e9456b",
+        "output": "case-000.pdf",
+        "output_bytes": 156543,
+        "output_sha256": "2484102e2827ec7b0fa7c004b96b7c598b021526445c21ab8c84f9644a529133",
+        "elapsed_ms": 1094,
+        "environment": {
+          "ui_language": "zh-TW",
+          "format_locale": "zh-CN",
+          "document_language": "zh-CN",
+          "time_zone": "Asia/Shanghai",
+          "windows_time_zone": "China Standard Time",
+          "clock": {
+            "opened_at_utc": "2026-12-10T06:18:52.7551658Z",
+            "refresh_started_at_utc": "2026-12-10T06:18:53.1000373Z",
+            "refresh_completed_at_utc": "2026-12-10T06:18:53.1542888Z",
+            "export_started_at_utc": "2026-12-10T06:18:53.1881662Z",
+            "export_completed_at_utc": "2026-12-10T06:18:53.6311116Z"
+          },
+          "update_fields_at_print": false,
+          "print_hidden_text": false,
+          "user_name": "yang yue",
+          "user_initials": "yy",
+          "opened_file_path": "C:\\Users\\kazeno\\AppData\\Local\\Temp\\ooxmlsdk-pdf-options-probe-3aecb534fd55477ca02de1676981f736\\case-000\\AcademicReport_TP10067036.dotx",
+          "attached_template_path": "C:\\Users\\kazeno\\AppData\\Local\\Temp\\ooxmlsdk-pdf-options-probe-3aecb534fd55477ca02de1676981f736\\case-000\\AcademicReport_TP10067036.dotx"
+        }
+      },
+      "title_baseline_pt": 114.5,
+      "pages": [
+        {
+          "page": 1,
+          "differing_pixels": 0,
+          "above_sixteen": 0
+        },
+        {
+          "page": 2,
+          "differing_pixels": 132748,
+          "above_sixteen": 121925
+        }
+      ]
+    },
+    "on": {
+      "receipt": {
+        "schema_version": 2,
+        "file": "on/AcademicReport_TP10067036.dotx",
+        "application": "Word",
+        "application_version": "16.0",
+        "application_build": "16.0.20625",
+        "options": {
+          "quality": "print",
+          "include_document_properties": true,
+          "page_from": null,
+          "page_to": null,
+          "tagged_pdf": true,
+          "bookmarks": "none",
+          "pdf_a_1": false,
+          "bitmap_missing_fonts": true,
+          "print_hidden_slides": false,
+          "print_hidden_text": true
+        },
+        "source_sha256": "8e30f48c9d92ff0bf3f6a7cab7c815aa69482594de40d3a28ad104f8a6e9456b",
+        "output": "case-001.pdf",
+        "output_bytes": 156607,
+        "output_sha256": "2065bca30023b06544b6c3f54ba0714a8ab0913d9b1b2e6ca9516c2b819e6ef1",
+        "elapsed_ms": 230,
+        "environment": {
+          "ui_language": "zh-TW",
+          "format_locale": "zh-CN",
+          "document_language": "zh-CN",
+          "time_zone": "Asia/Shanghai",
+          "windows_time_zone": "China Standard Time",
+          "clock": {
+            "opened_at_utc": "2026-12-10T06:18:53.7750309Z",
+            "refresh_started_at_utc": "2026-12-10T06:18:53.8431912Z",
+            "refresh_completed_at_utc": "2026-12-10T06:18:53.8552085Z",
+            "export_started_at_utc": "2026-12-10T06:18:53.8597392Z",
+            "export_completed_at_utc": "2026-12-10T06:18:53.9344071Z"
+          },
+          "update_fields_at_print": false,
+          "print_hidden_text": true,
+          "user_name": "yang yue",
+          "user_initials": "yy",
+          "opened_file_path": "C:\\Users\\kazeno\\AppData\\Local\\Temp\\ooxmlsdk-pdf-options-probe-3aecb534fd55477ca02de1676981f736\\case-001\\AcademicReport_TP10067036.dotx",
+          "attached_template_path": "C:\\Users\\kazeno\\AppData\\Local\\Temp\\ooxmlsdk-pdf-options-probe-3aecb534fd55477ca02de1676981f736\\case-001\\AcademicReport_TP10067036.dotx"
+        }
+      },
+      "title_baseline_pt": 167.29998779296875,
+      "pages": [
+        {
+          "page": 1,
+          "differing_pixels": 0,
+          "above_sixteen": 0
+        },
+        {
+          "page": 2,
+          "differing_pixels": 0,
+          "above_sixteen": 0
+        }
+      ]
+    }
+  },
+  "golden_title_baseline_pt": 167.29998779296875
+}

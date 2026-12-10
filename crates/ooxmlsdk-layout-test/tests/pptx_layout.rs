@@ -1891,6 +1891,53 @@ fn pptx_tdf105517_automatic_marker_size_tracks_the_explicit_series_line() {
 }
 
 #[test]
+fn custom_column_label_paints_its_saved_outline() {
+    let document = pptx_debug("chart2/qa/extras/data/pptx/tdf135366_CustomLabelText.pptx");
+    let items = page_display_items(&document, 0);
+    let yellow = Color {
+        r: 255,
+        g: 255,
+        b: 0,
+        a: 255,
+    };
+    let outlines: Vec<_> = items
+        .iter()
+        .filter_map(|item| match item {
+            DisplayItem::Path(path)
+                if path
+                    .stroke
+                    .as_ref()
+                    .is_some_and(|stroke| stroke.color == yellow) =>
+            {
+                Some(path)
+            }
+            _ => None,
+        })
+        .collect();
+    assert_eq!(
+        outlines.len(),
+        1,
+        "expected the point label's yellow outline"
+    );
+    let outline = outlines[0];
+    assert_eq!(outline.fill, Fill::None);
+    // The configured PowerPoint PDF paints the c15:layout bounds and the
+    // authored 22,860 EMU pen without adding text padding a second time.
+    for (actual, expected) in [
+        (outline.bounds.origin.x.0, 367.68),
+        (outline.bounds.origin.y.0, 281.435),
+        (outline.bounds.size.width.0, 71.50),
+        (outline.bounds.size.height.0, 37.245),
+    ] {
+        assert!(
+            (actual - expected).abs() < 0.15,
+            "{actual} differs from {expected}"
+        );
+    }
+    assert!((outline.stroke.as_ref().unwrap().width.0 - 1.80).abs() < 0.001);
+}
+
+#[test]
 // Sources:
 // - ISO/IEC 29500-1:2016 §21.2.2.210 (title) and §21.2.2.197 (spPr)
 // - immutable Microsoft Office fixed-format output for the LibreOffice fixture

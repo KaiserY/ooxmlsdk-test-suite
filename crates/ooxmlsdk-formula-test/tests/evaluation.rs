@@ -1471,6 +1471,17 @@ fn evaluates_apache_poi_xlookup_cases() {
     assert_number(&tax, "XLOOKUP(39475,C2:C7,B2:B7,0,0,2)", 0.22);
     assert_number(&tax, "XLOOKUP(39474,C2:C7,B2:B7,0,0,2)", 0.0);
 
+    let mut mixed_tax = tax.clone();
+    mixed_tax
+        .cells
+        .insert((SHEET, address("C3")), string("xyz"));
+    mixed_tax
+        .cells
+        .insert((SHEET, address("C4")), string("xyz"));
+    assert_number(&mixed_tax, "XLOOKUP(E2,C2:C7,B2:B7,0,1,2)", 0.22);
+    assert_number(&mixed_tax, "XMATCH(E2,C2:C7,1,2)", 2.0);
+    assert_number(&mixed_tax, "XLOOKUP(E2,C2:C7,B2:B7,0,1,1)", 0.32);
+
     let reverse_tax = evaluation_book(&[
         ("B2", number_value(0.37)),
         ("C2", number_value(510300.0)),
@@ -1508,7 +1519,7 @@ fn evaluates_apache_poi_xlookup_cases() {
     assert_number(
         &reverse_tax_with_invalid_incomes,
         "XLOOKUP(E2,C2:C7,B2:B7,0,1,-2)",
-        0.37,
+        0.22,
     );
     assert_number(
         &reverse_tax_with_invalid_incomes,
@@ -1733,6 +1744,43 @@ fn evaluates_apache_poi_xmatch_cases() {
     let empty = evaluation_book(&[]);
     assert_number(&empty, "XMATCH(4,{5,4,3,2,1})", 2.0);
     assert_number(&empty, "XMATCH(4.5,{5,4,3,2,1},1)", 1.0);
+}
+
+#[test]
+fn modern_lookup_respects_type_order_and_search_direction() {
+    let book = evaluation_book(&[
+        ("A1", number_value(1.0)),
+        ("A2", number_value(2.0)),
+        ("A3", number_value(2.0)),
+        ("A4", number_value(4.0)),
+        ("B1", number_value(4.0)),
+        ("B2", number_value(2.0)),
+        ("B3", number_value(2.0)),
+        ("B4", number_value(1.0)),
+        ("C1", number_value(0.0)),
+        ("C2", string("")),
+        ("C3", FormulaValue::Boolean(false)),
+    ]);
+    assert_number(&book, "XMATCH(2,A1:A4,0,2)", 2.0);
+    assert_number(&book, "XMATCH(2,B1:B4,0,-2)", 3.0);
+    assert_number(&book, "XMATCH(3,A1:A4,-1,1)", 2.0);
+    assert_number(&book, "XMATCH(3,A1:A4,-1,-1)", 3.0);
+    assert_number(&book, "XMATCH(FALSE,C1:C4,0,2)", 3.0);
+    assert_number(&book, "XMATCH(1,C1:C4,1,2)", 2.0);
+    assert_number(&book, "XMATCH(TRUE,C1:C4,1,-1)", 4.0);
+    assert_error(
+        &book,
+        "XMATCH(1,ISNUMBER(A1:A4),0,-1)",
+        FormulaErrorValue::NA,
+    );
+    assert_number_at_sheet_with_grammar(
+        &book,
+        SHEET,
+        "XMATCH(1;ISNUMBER(A1:A4);0;-1)",
+        FormulaGrammar::CalcA1,
+        4.0,
+    );
+    assert_error(&book, "XLOOKUP(1/0,A1:A4,A1:A4,0)", FormulaErrorValue::Div0);
 }
 
 #[test]
@@ -3408,8 +3456,9 @@ fn evaluates_apache_poi_statistical_function_cases() {
         None,
         "MODE.MULT({1,2,2;3,1,3})",
         FormulaGrammar::ExcelA1,
-        &[&[1.0], &[3.0], &[2.0]],
+        &[&[1.0], &[2.0], &[3.0]],
     );
+    assert_number(&book, "MODE.SNGL({9,1,2;2,1,2;1,8,3})", 1.0);
     assert_number(&book, "PROB({0,1,2,3},{0.2,0.3,0.1,0.4},2)", 0.1);
     assert_number(&book, "PROB({0,1,2,3},{0.2,0.3,0.1,0.4},1,3)", 0.8);
     assert_number(&book, "PROB({3;4;5;6},{0.2;0.4;0.3;0.1},4)", 0.4);
@@ -4563,7 +4612,7 @@ fn evaluates_apache_poi_date_and_time_function_cases() {
 
 #[test]
 fn text_uses_excel_1900_display_dates() {
-    // Office's numeric date cells and TEXT formulas agree at serial 0 and 60.
+    // Excel cells and TEXT share the calendar limits and the 1900 leap day.
     let book = evaluation_book(&[]);
     for (serial, expected) in [
         ("0", "1900-01-00 00:00:00"),
@@ -4574,6 +4623,7 @@ fn text_uses_excel_1900_display_dates() {
         ("60.5", "1900-02-29 12:00:00"),
         ("61", "1900-03-01 00:00:00"),
         ("1462", "1904-01-01 00:00:00"),
+        ("2958465.5", "9999-12-31 12:00:00"),
     ] {
         assert_text(
             &book,
@@ -4581,6 +4631,14 @@ fn text_uses_excel_1900_display_dates() {
             expected,
         );
     }
+    for formula in [
+        r#"TEXT(2958465.999999,"yyyy-mm-dd")"#,
+        r#"TEXT(2958466,"hh:mm:ss")"#,
+        r#"TEXT(123456789,"[h]:mm:ss")"#,
+    ] {
+        assert_error(&book, formula, FormulaErrorValue::Value);
+    }
+    assert_text(&book, r#"TEXT(123456789,"[h]")"#, "2962962936");
 }
 
 #[test]
@@ -4828,7 +4886,8 @@ fn evaluates_apache_poi_lookup_reference_function_cases() {
         ("ADDRESS(2,3,2,,\"EXCEL SHEET\")", "'EXCEL SHEET'!C$2"),
         (
             "ADDRESS(2,3,3,TRUE,\"[Book1]Sheet1\")",
-            "'[Book1]Sheet1'!$C2",
+            // Both the archived PDF and native Excel return the simple external name as-is.
+            "[Book1]Sheet1!$C2",
         ),
     ] {
         assert_text(&book, formula, expected);
@@ -5369,6 +5428,98 @@ fn evaluates_matrix_operator_cases() {
 }
 
 #[test]
+fn excel_arithmetic_checks_each_operand_in_order() {
+    let book = evaluation_book(&[("A1", string("bad")), ("A2", string("2"))]);
+    for op in ['+', '-', '*', '/', '^'] {
+        assert_error(&book, &format!("A1{op}NA()"), FormulaErrorValue::Value);
+        assert_eq!(
+            raw_formula_value(
+                &book,
+                SHEET,
+                None,
+                &format!("A1:A2{op}NA()"),
+                FormulaGrammar::ExcelA1,
+                true,
+            ),
+            Some(FormulaValue::Matrix(vec![
+                vec![FormulaValue::Error(FormulaErrorValue::Value)],
+                vec![FormulaValue::Error(FormulaErrorValue::NA)],
+            ])),
+        );
+    }
+    assert_error(&book, "A1/0", FormulaErrorValue::Value);
+    assert_error(&book, "A2/0", FormulaErrorValue::Div0);
+    assert_eq!(
+        raw_formula_value(
+            &book,
+            SHEET,
+            None,
+            r#"{1,2,"bad"}/{1,2}"#,
+            FormulaGrammar::ExcelA1,
+            true,
+        ),
+        Some(FormulaValue::Matrix(vec![vec![
+            number_value(1.0),
+            number_value(1.0),
+            FormulaValue::Error(FormulaErrorValue::NA),
+        ]])),
+    );
+}
+
+#[test]
+fn excel_numeric_functions_preserve_native_errors_and_text_rules() {
+    let mut book = evaluation_book(&[("A1", string("bad")), ("A2", number_value(2.0))]);
+    book.format_locale = Some(Cow::Borrowed("zh-CN"));
+    for (formula, error) in [
+        ("ASIN(2)", FormulaErrorValue::Num),
+        ("LOG(100,1)", FormulaErrorValue::Div0),
+        ("AVEDEV(A1:A1)", FormulaErrorValue::Num),
+        ("SMALL(A1:A2,2)", FormulaErrorValue::Num),
+        ("MONTH(NA())", FormulaErrorValue::NA),
+        ("SUMPRODUCT(A2,A3)", FormulaErrorValue::Value),
+        ("MODE(A1,1,2)", FormulaErrorValue::NA),
+        ("MODE(A3,2,2)", FormulaErrorValue::Value),
+        (r#"AVERAGEA("x",1)"#, FormulaErrorValue::Value),
+    ] {
+        assert_error(&book, formula, error);
+    }
+    assert_number(&book, "MODE(3,1,1,3)", 3.0);
+    assert_number(&book, r#"MODE("1",2,2)"#, 2.0);
+    assert_number(&book, "MODE(A1,2,2)", 2.0);
+    assert_number(&book, "SUMPRODUCT(A1:A1,A2:A2)", 0.0);
+    assert_text(&book, "DOLLAR(-1234.55,0)", "¥-1,235");
+    assert_text(&book, "DOLLAR(DOLLAR(-1))", "¥-1.00");
+    assert_number(&book, r#""¥1.00"+1"#, 2.0);
+    assert_text(
+        &book,
+        r#"ADDRESS(2,3,3,TRUE,"[Book1.xlsx]Sheet1")"#,
+        "[Book1.xlsx]Sheet1!$C2",
+    );
+}
+
+#[test]
+fn excel_numeric_literals_use_fifteen_significant_digits() {
+    let book = evaluation_book(&[]);
+    for (formula, expected) in [
+        ("347.99232604148267", 347.992326041482),
+        (".0000012345678901234567", 0.00000123456789012345),
+        ("1.2345678901234567E+25", 1.23456789012345e25),
+        ("SUM({1.2345678901234567,-1.23456789012345})", 0.0),
+    ] {
+        assert_eq!(
+            book.evaluate_formula_text(SHEET, None, formula),
+            Some(number_value(expected)),
+            "{formula}"
+        );
+    }
+    assert_text(
+        &book,
+        r#"TEXT(347.99232604148267,"0.000000000000000")"#,
+        "347.992326041482000",
+    );
+}
+
+#[test]
 fn evaluates_matrix_concatenation_cases() {
     // Source: LibreOffice sc/qa/unit/ucalc_formula2.cxx::testMatConcat and
     // testMatConcatReplication.
@@ -5658,6 +5809,8 @@ fn evaluates_subtotal_and_aggregate_cases() {
 
     assert_number(&book, "SUBTOTAL(109,A1:A6)", 63.0);
     assert_number(&book, "AGGREGATE(9,5,A1:A6)", 63.0);
+    assert_number(&book, "AGGREGATE(13,4,A4,A2,A2,A4)", 8.0);
+    assert_error(&book, "AGGREGATE(13,4,A1:A6)", FormulaErrorValue::NA);
     assert_number(&book, "SUM(A1:A6)", 63.0);
 
     book.row_states.insert(

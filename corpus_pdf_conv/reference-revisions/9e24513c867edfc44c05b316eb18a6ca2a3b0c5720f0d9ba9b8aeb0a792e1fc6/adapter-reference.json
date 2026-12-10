@@ -1,0 +1,11 @@
+{
+  "environment_id": "bce569e9b46871a50a76d7efe2d3df3399933a2f11f5e3e13b238e30ccd8037b",
+  "path": "reference-adapters/fd806b05cf3b414fd5d372f597beeb187b3bbb65a2d5d9c0e5dbbd1942c4ad02",
+  "files": {
+    "invoke_office_pdf_worker.ps1": "4defe65afeae06fa42170d913c5f5ab768aa11c9714f9bc73975974f87f9e9f0",
+    "office_pdf_environment.ps1": "16f0694a8b9c0c11223263f16c3158fa96d312eaf9affe6dc3d312671eb9dcc2",
+    "probe_office_pdf_campaign_environment.ps1": "319c18de7fd45db5570329c464873653dab2b8385188e442773f28f078170d3c",
+    "probe_office_pdf_options.ps1": "8157b176ad55e49954707945e9ed60a89f0de670e87fd24d9e4bdb65c201427e"
+  },
+  "reproduction": "Run the archived worker on the original workbook with its recorded Screen export options and locales."
+}

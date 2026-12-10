@@ -16,6 +16,11 @@ $converterVersion = 2
 . (Join-Path $PSScriptRoot "office_pdf_environment.ps1")
 $utf8NoBom = New-Object Text.UTF8Encoding($false)
 
+Add-Type -Namespace OfficePdfCampaign -Name NativeLocale -MemberDefinition @'
+[DllImport("kernel32.dll")]
+public static extern uint GetACP();
+'@
+
 function Get-TextSha256 {
     param([string]$Text)
 
@@ -133,6 +138,7 @@ $environment = [ordered]@{
         culture = [Globalization.CultureInfo]::CurrentCulture.Name
         ui_culture = $applications[0].ui_language
         document_language = Get-OfficeAuthoringLanguage
+        windows_ansi_code_page = [OfficePdfCampaign.NativeLocale]::GetACP()
         iana_time_zone = $observed.time_zone
         time_zone = [TimeZoneInfo]::Local.Id
     }

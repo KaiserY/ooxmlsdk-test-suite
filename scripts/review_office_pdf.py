@@ -115,6 +115,8 @@ def comparison(golden, candidate, page, labels, conversion_error=None):
     except OSError:
         font = ImageFont.load_default()
     for index, (label, panel) in enumerate(zip(labels, panels)):
+        while draw.textlength(label, font=font) > WIDTH - 20:
+            label = label.removesuffix("…")[:-1] + "…"
         draw.text((index * WIDTH + 10, 14), label, font=font, fill="black")
         result.paste(panel, (index * WIDTH, 56))
     if candidate is None:
@@ -141,7 +143,7 @@ def replace_copy(path, destination):
 def default_page(audit, latest_receipt):
     if audit.get("page_index") is not None:
         return audit["page_index"] + 1
-    if audit["verdict"] == "PASS" and latest_receipt is not None:
+    if latest_receipt is not None:
         try:
             last = json.loads(latest_receipt.read_text())
         except (FileNotFoundError, ValueError):
@@ -178,11 +180,23 @@ def update_current_configuration(audit, receipt, task):
         page = audit.get("page_index")
         location = "" if page is None else f" on page {page + 1}"
         action = f"Investigate the {audit['diagnostic_kind']} difference{location} in {case}"
-    elif audit["verdict"] == "PASS" and receipt["profile"] == "release":
-        action = f"Visually review the passing release for {case}"
+        counts = re.search(r"failing pages=[\d,-]+ \((\d+) of (\d+)\)", audit.get("message", ""))
+        if audit["diagnostic_kind"] == "visible-output" and counts:
+            failed, total = map(int, counts.groups())
+            if total > 1:
+                action = f"{total - failed} of {total} pages meet the visual gate. {action}"
+    elif audit["verdict"] == "PASS":
+        action = (
+            f"Visually review the passing release for {case}"
+            if receipt["profile"] == "release"
+            else f"Verify the passing debug build in release for {case}"
+        )
     if action:
-        generated = (r"^(\| Next action \| )(?:(?:Reproduce the recorded|Investigate the) "
-                     r"[\w-]+ difference(?: on page \d+)? in|Visually review the passing release for) "
+        generated = (r"^(\| Next action \| )(?:\d+ of \d+ pages meet the visual gate\. )?"
+                     r"(?:(?:Reproduce the recorded|Investigate the) "
+                     r"[\w-]+ (?:difference|mismatch)(?: on page \d+)? in|Inspect the next queued failure in|"
+                     r"Visually review the passing release for|"
+                     r"Verify the passing debug build in release for) "
                      + re.escape(case) + r"(?=\. \[Repair queue\]\()")
         updated = re.sub(generated, lambda match: match[1] + action, updated, flags=re.MULTILINE)
     if previous != updated:
@@ -203,7 +217,7 @@ def main():
     parser.add_argument("--update-progress", action=argparse.BooleanOptionalAction, default=True,
                         help="publish the case, build and comparison together (default: enabled)")
     parser.add_argument("--profile", choices=("debug", "release"), default="release")
-    parser.add_argument("--page", type=int, help="one-based page, defaults to the failing page or the last reviewed page of the same passing case")
+    parser.add_argument("--page", type=int, help="one-based page, defaults to the reported page, then the last reviewed page of this configuration")
     args = parser.parse_args()
     if args.page is not None and args.page < 1:
         parser.error("--page must be at least 1")
@@ -231,7 +245,7 @@ def main():
 
     def render(selected_page):
         return comparison(golden, candidate, selected_page, [
-            f'Office | {source.name} | page {selected_page}',
+            f'Office | page {selected_page} | {source.name}',
             f'SDK | {args.profile} | {audit["verdict"]} | {generated_at:%Y-%m-%d %H:%M:%S UTC}',
             'Raw difference x6',
         ], conversion_error)
@@ -239,7 +253,7 @@ def main():
     try:
         image, stats = render(page)
     except MissingPageError:
-        if args.page is not None or audit["verdict"] != "PASS" or page == 1:
+        if args.page is not None or audit.get("page_index") is not None or page == 1:
             raise
         # A pagination repair can remove the extra page shown by the previous audit.
         page = 1

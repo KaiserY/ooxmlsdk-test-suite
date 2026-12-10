@@ -1,0 +1,378 @@
+{
+  "configuration_id": "fd095c20e867e8f686a2ce9b396dac6ddb829ff382d4347311c6b16d7a05b3ee",
+  "reason": "The stored Office output has incorrect Arabic Unicode mappings beginning on page 25. Two configured exports of the exact source with the archived PowerPoint adapter are pixel-identical on all 45 pages and pass the complete release comparator. The earlier export with a different font inventory on pages 42 and 43 is retained as diagnostic evidence. The selected pair shares the historical font inventory on those pages.",
+  "previous_conversion": {
+    "schema_version": 4,
+    "campaign_id": "office-ooxml-pdf-options-v2",
+    "assignment_algorithm": "sha256-balanced-marginals-v1",
+    "file": "test-data/integration/stress022.pptx",
+    "family": "power_point",
+    "source_extension": "pptx",
+    "source_bytes": 866381,
+    "source_sha256": "0bd000a429c378fe2ac933665527407f9b5d2155e3bf110911c8985f20e32c36",
+    "configuration_id": "fd095c20e867e8f686a2ce9b396dac6ddb829ff382d4347311c6b16d7a05b3ee",
+    "requested": {
+      "standards": [
+        "pdf16"
+      ],
+      "compress_content_streams": false,
+      "ui_language": "zh-CN",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": false,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": false,
+      "open_bookmark_levels": null,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 60,
+        "reduce_resolution": true,
+        "max_resolution_dpi": 150
+      },
+      "link_action": "uri",
+      "export_form_fields": false,
+      "viewer": {
+        "page_mode": "use_thumbs",
+        "page_layout": "continuous_facing",
+        "magnification": "fit_in_window",
+        "initial_page": 1,
+        "hide_toolbar": false,
+        "hide_menubar": true,
+        "hide_window_controls": false,
+        "fit_window": false,
+        "center_window": false,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": true
+      },
+      "metadata": {
+        "title": null,
+        "author": null,
+        "subject": null,
+        "keywords": null,
+        "creator": null,
+        "producer": null,
+        "creation_date": null
+      },
+      "embed_campaign_attachment": true
+    },
+    "effective": {
+      "standards": [
+        "pdf16"
+      ],
+      "compress_content_streams": false,
+      "ui_language": "zh-CN",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": false,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": false,
+      "open_bookmark_levels": null,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 60,
+        "reduce_resolution": true,
+        "max_resolution_dpi": 150
+      },
+      "link_action": "uri",
+      "export_form_fields": false,
+      "viewer": {
+        "page_mode": "use_thumbs",
+        "page_layout": "continuous_facing",
+        "magnification": "fit_in_window",
+        "initial_page": 1,
+        "hide_toolbar": false,
+        "hide_menubar": true,
+        "hide_window_controls": false,
+        "fit_window": false,
+        "center_window": false,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": true
+      },
+      "metadata": {
+        "title": null,
+        "author": null,
+        "subject": null,
+        "keywords": null,
+        "creator": null,
+        "producer": null,
+        "creation_date": null
+      },
+      "embed_campaign_attachment": true
+    },
+    "adjustments": [],
+    "office_options": {
+      "quality": "print",
+      "include_document_properties": false,
+      "page_from": null,
+      "page_to": null,
+      "tagged_pdf": false,
+      "bookmarks": "none",
+      "pdf_a_1": false,
+      "bitmap_missing_fonts": true,
+      "print_hidden_slides": true
+    },
+    "status": "converted",
+    "reference_engine": "Microsoft Office",
+    "environment_id": "896d3a3e77cd3e86922192044a2784d17a253c71a13d3364f48e79cf71053d6b",
+    "application": "PowerPoint",
+    "application_version": "16.0",
+    "application_build": "20326",
+    "output": "test-data/integration/stress022.pptx.pdf",
+    "output_bytes": 1989705,
+    "output_sha256": "a9f35d51b7847dabcd8401c19c9ec5f90db42969dd67e9add02477bbf1a4aa4e",
+    "observed_pdf": {
+      "header_version": "1.7",
+      "page_count": 45,
+      "tagged_pdf": false,
+      "has_outlines": false,
+      "pdf_a_part": null,
+      "pdf_a_conformance": null
+    },
+    "render_environment": {
+      "ui_language": "zh-CN",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "time_zone": "Asia/Shanghai",
+      "windows_time_zone": "China Standard Time",
+      "clock": {
+        "opened_at_utc": "2026-09-12T04:06:53.4380996Z",
+        "refresh_started_at_utc": "2026-09-12T04:06:53.4410505Z",
+        "refresh_completed_at_utc": "2026-09-12T04:06:53.8885773Z",
+        "export_started_at_utc": "2026-09-12T04:06:53.9843544Z",
+        "export_completed_at_utc": "2026-09-12T04:07:00.5349366Z"
+      }
+    },
+    "converted_at_utc": "2026-09-12T04:34:10.249804526Z",
+    "elapsed_ms": 11316,
+    "attempts": 1,
+    "annotations": [
+      {
+        "kind": "reference-recovery",
+        "previous_configuration_id": "86ab184ebedb3ae2981614fd240c19d1cbc50314fe4edf38969fab5d09132874",
+        "reason": "Authorized failed-reference recovery: print quality, zh-CN UI, optional export features disabled, repair-mode open on a byte-identical temporary copy; all pages and hidden slides included where applicable."
+      }
+    ],
+    "failure_class": "",
+    "error_code": "",
+    "error": ""
+  },
+  "revised_conversion": {
+    "schema_version": 4,
+    "campaign_id": "office-ooxml-pdf-options-v2",
+    "assignment_algorithm": "sha256-balanced-marginals-v1",
+    "file": "test-data/integration/stress022.pptx",
+    "family": "power_point",
+    "source_extension": "pptx",
+    "source_bytes": 866381,
+    "source_sha256": "0bd000a429c378fe2ac933665527407f9b5d2155e3bf110911c8985f20e32c36",
+    "configuration_id": "fd095c20e867e8f686a2ce9b396dac6ddb829ff382d4347311c6b16d7a05b3ee",
+    "requested": {
+      "standards": [
+        "pdf16"
+      ],
+      "compress_content_streams": false,
+      "ui_language": "zh-CN",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": false,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": false,
+      "open_bookmark_levels": null,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 60,
+        "reduce_resolution": true,
+        "max_resolution_dpi": 150
+      },
+      "link_action": "uri",
+      "export_form_fields": false,
+      "viewer": {
+        "page_mode": "use_thumbs",
+        "page_layout": "continuous_facing",
+        "magnification": "fit_in_window",
+        "initial_page": 1,
+        "hide_toolbar": false,
+        "hide_menubar": true,
+        "hide_window_controls": false,
+        "fit_window": false,
+        "center_window": false,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": true
+      },
+      "metadata": {
+        "title": null,
+        "author": null,
+        "subject": null,
+        "keywords": null,
+        "creator": null,
+        "producer": null,
+        "creation_date": null
+      },
+      "embed_campaign_attachment": true
+    },
+    "effective": {
+      "standards": [
+        "pdf16"
+      ],
+      "compress_content_streams": false,
+      "ui_language": "zh-CN",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": false,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": false,
+      "open_bookmark_levels": null,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 60,
+        "reduce_resolution": true,
+        "max_resolution_dpi": 150
+      },
+      "link_action": "uri",
+      "export_form_fields": false,
+      "viewer": {
+        "page_mode": "use_thumbs",
+        "page_layout": "continuous_facing",
+        "magnification": "fit_in_window",
+        "initial_page": 1,
+        "hide_toolbar": false,
+        "hide_menubar": true,
+        "hide_window_controls": false,
+        "fit_window": false,
+        "center_window": false,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": true
+      },
+      "metadata": {
+        "title": null,
+        "author": null,
+        "subject": null,
+        "keywords": null,
+        "creator": null,
+        "producer": null,
+        "creation_date": null
+      },
+      "embed_campaign_attachment": true
+    },
+    "adjustments": [],
+    "office_options": {
+      "quality": "print",
+      "include_document_properties": false,
+      "page_from": null,
+      "page_to": null,
+      "tagged_pdf": false,
+      "bookmarks": "none",
+      "pdf_a_1": false,
+      "bitmap_missing_fonts": true,
+      "print_hidden_slides": true
+    },
+    "status": "converted",
+    "reference_engine": "Microsoft Office",
+    "environment_id": "bce569e9b46871a50a76d7efe2d3df3399933a2f11f5e3e13b238e30ccd8037b",
+    "application": "PowerPoint",
+    "application_version": "16.0",
+    "application_build": "20625",
+    "output": "test-data/integration/stress022.pptx.pdf",
+    "output_bytes": 1948782,
+    "output_sha256": "22d635f6b68075cf4cd5f624b663476c91d5f5ccb03d98414b3d9d9028e4539f",
+    "observed_pdf": {
+      "header_version": "1.7",
+      "page_count": 45,
+      "tagged_pdf": false,
+      "has_outlines": false,
+      "pdf_a_part": null,
+      "pdf_a_conformance": null
+    },
+    "render_environment": {
+      "ui_language": "zh-CN",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "time_zone": "Asia/Shanghai",
+      "windows_time_zone": "China Standard Time",
+      "clock": {
+        "opened_at_utc": "2026-12-05T03:14:52.8174757Z",
+        "refresh_started_at_utc": "2026-12-05T03:14:52.8204884Z",
+        "refresh_completed_at_utc": "2026-12-05T03:14:53.1797974Z",
+        "export_started_at_utc": "2026-12-05T03:14:53.2968533Z",
+        "export_completed_at_utc": "2026-12-05T03:14:59.1452650Z"
+      }
+    },
+    "converted_at_utc": "2026-12-05T03:14:59.1452650Z",
+    "elapsed_ms": 6522,
+    "attempts": 1,
+    "annotations": [
+      {
+        "kind": "reference-revision",
+        "configuration_id": "fd095c20e867e8f686a2ce9b396dac6ddb829ff382d4347311c6b16d7a05b3ee",
+        "source_sha256": "0bd000a429c378fe2ac933665527407f9b5d2155e3bf110911c8985f20e32c36",
+        "output_sha256": "22d635f6b68075cf4cd5f624b663476c91d5f5ccb03d98414b3d9d9028e4539f",
+        "previous_environment_id": "896d3a3e77cd3e86922192044a2784d17a253c71a13d3364f48e79cf71053d6b",
+        "previous_output_sha256": "a9f35d51b7847dabcd8401c19c9ec5f90db42969dd67e9add02477bbf1a4aa4e",
+        "environment_id": "bce569e9b46871a50a76d7efe2d3df3399933a2f11f5e3e13b238e30ccd8037b",
+        "previous_recovery_configuration_id": "86ab184ebedb3ae2981614fd240c19d1cbc50314fe4edf38969fab5d09132874",
+        "reason": "The stored Office output has incorrect Arabic Unicode mappings beginning on page 25. Two configured exports of the exact source with the archived PowerPoint adapter are pixel-identical on all 45 pages and pass the complete release comparator. The earlier export with a different font inventory on pages 42 and 43 is retained as diagnostic evidence. The selected pair shares the historical font inventory on those pages.",
+        "review_basis": "standing single-case reference procedure"
+      }
+    ],
+    "failure_class": "",
+    "error_code": "",
+    "error": ""
+  },
+  "matching_pages": 45,
+  "exports": [
+    {
+      "export": "second",
+      "output_sha256": "22d635f6b68075cf4cd5f624b663476c91d5f5ccb03d98414b3d9d9028e4539f",
+      "strict_release_result": {
+        "pages": 45,
+        "verdict": "PASS"
+      },
+      "candidate_sha256": "8d2b0cb5ef7a3b53d432945759f8227b3f72a247eb3bbf109c5a213ea996c009"
+    },
+    {
+      "export": "third",
+      "output_sha256": "54c808b00f42f2a4788ac5667733519e6f9becb3cd1df6562c2703abd2f55e34",
+      "strict_release_result": {
+        "pages": 45,
+        "verdict": "PASS"
+      },
+      "candidate_sha256": "8d2b0cb5ef7a3b53d432945759f8227b3f72a247eb3bbf109c5a213ea996c009"
+    }
+  ],
+  "initial_replay_output_sha256": "e2bb2ff3c8d3f9cda009ac92792dcbd48c673ad11447b089292c661436593a15",
+  "initial_replay_raster_difference_pages": [
+    42,
+    43
+  ],
+  "release_comparator_sha256": "1c94a0f16ae7e7c6799330c71b360dcffd23fdc6907b833cc9a3c6d75059212c",
+  "canonical_release": {
+    "binary_sha256": "063c391c30de1c16adbc1cbece39ec90c271f29b70da5f6cf68628481bfde84f",
+    "audit": {
+      "corpus": "Apache-POI",
+      "file": "test-data/integration/stress022.pptx",
+      "family": "power_point",
+      "configuration_id": "fd095c20e867e8f686a2ce9b396dac6ddb829ff382d4347311c6b16d7a05b3ee",
+      "reference_status": "converted",
+      "verdict": "PASS",
+      "layer": null,
+      "diagnostic_kind": null,
+      "page_index": null,
+      "line_index": null,
+      "elapsed_ms": 12313,
+      "message": ""
+    },
+    "candidate_sha256": "8d2b0cb5ef7a3b53d432945759f8227b3f72a247eb3bbf109c5a213ea996c009"
+  }
+}

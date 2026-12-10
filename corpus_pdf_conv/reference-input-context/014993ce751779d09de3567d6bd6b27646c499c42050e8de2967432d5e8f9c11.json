@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "configuration_id": "014993ce751779d09de3567d6bd6b27646c499c42050e8de2967432d5e8f9c11",
+  "source_sha256": "d5a9b9da840042d8fa3dcdaf18ecbe8fe3f348bff67438c7c6ca3d07e43fea35",
+  "output_sha256": "9dd3782aea0076f94dc931fa73e787fdc7016a9349b80eb4d3a07b8a0f5257ab",
+  "powerpoint_shape_font_substitutions": {
+    "Poppins": "Nirmala UI"
+  },
+  "evidence": {
+    "description": "The recovered typeface reflects the saved Office output. The explicit font control replaces only the Poppins typeface name in the Latin and complex-script shape text font slots.",
+    "reference_application_build": "20326",
+    "reference_environment_id": "11e66c0c9eadf75fe526c94ebdb71b4a5b69a2139695b0e913ff297876ec121a",
+    "office_control_build": "20625",
+    "office_control_environment": {
+      "ui_language": "ko-KR",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "time_zone": "Asia/Shanghai",
+      "windows_time_zone": "China Standard Time",
+      "clock": {
+        "opened_at_utc": "2026-12-06T03:29:11.6561332Z",
+        "refresh_started_at_utc": "2026-12-06T03:29:11.6592696Z",
+        "refresh_completed_at_utc": "2026-12-06T03:29:11.7574055Z",
+        "export_started_at_utc": "2026-12-06T03:29:11.8335329Z",
+        "export_completed_at_utc": "2026-12-06T03:29:12.1579009Z"
+      }
+    },
+    "office_control_options": {
+      "quality": "print",
+      "include_document_properties": false,
+      "page_from": 1,
+      "page_to": 1,
+      "tagged_pdf": true,
+      "bookmarks": "none",
+      "pdf_a_1": true,
+      "bitmap_missing_fonts": false,
+      "print_hidden_slides": true
+    },
+    "control_source_sha256": "d4d54a83f1ef6dde9d6db7cff6698a5bc7fe97b9e481e06928440b353cc88e96",
+    "control_output_sha256": "189c7bde10825bf88d0b43af78c3f4ea06813b713f636cd16bc2c0d1672cf8cb",
+    "unchanged_source_control_output_sha256": "1c80b4c82788f05d6bb45529ad9865a4b9fb8234541f8d1b97d750b653cdf633",
+    "reference_page_content_sha256": "acd4d9e1f522f0757295cfa76dc9dc802babed6d44f814711d0f063867cf6a12",
+    "explicit_control_page_content_sha256": "acd4d9e1f522f0757295cfa76dc9dc802babed6d44f814711d0f063867cf6a12",
+    "pdfium_rgb_width": 1333,
+    "pdfium_flags": 17,
+    "page_rgb_sha256": {
+      "golden": "22f6191e390c0e4216359f04e5681f21b7382d0c638d0623c0086b320d6e6a7a",
+      "with_nirmala_ui": "22f6191e390c0e4216359f04e5681f21b7382d0c638d0623c0086b320d6e6a7a",
+      "unchanged_current": "091ae6161610171005bc0bfac357882d5e536962d2b5e9a546f3778cccee87ff"
+    },
+    "physical_text_faces": {
+      "golden": [
+        "NirmalaUI-Bold"
+      ],
+      "with_nirmala_ui": [
+        "NirmalaUI-Bold"
+      ],
+      "unchanged_current": [
+        "Poppins,Bold"
+      ]
+    }
+  }
+}

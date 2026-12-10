@@ -1,0 +1,469 @@
+{
+  "configuration_id": "23e0b7c2634e7d3c68d0ee3da3250fee650dcf334cf489a79b3af27e3c7cdda3",
+  "provenance": "historical-office-pdf-printed-scalar-draws",
+  "previous_conversion": {
+    "schema_version": 4,
+    "campaign_id": "office-ooxml-pdf-options-v2",
+    "assignment_algorithm": "sha256-balanced-marginals-v1",
+    "file": "ClosedXML.Tests/Resource/Other/Charts/PreserveCharts/outputfile.xlsx",
+    "family": "excel",
+    "source_extension": "xlsx",
+    "source_bytes": 13963,
+    "source_sha256": "1fe0836cc215656478f3620127d57a30c1c1ca2d41334827242ace95e5bfa6aa",
+    "configuration_id": "23e0b7c2634e7d3c68d0ee3da3250fee650dcf334cf489a79b3af27e3c7cdda3",
+    "requested": {
+      "standards": [
+        "pdf16"
+      ],
+      "compress_content_streams": false,
+      "ui_language": "ja-JP",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": false,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": false,
+      "open_bookmark_levels": null,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 75,
+        "reduce_resolution": false,
+        "max_resolution_dpi": 600
+      },
+      "link_action": "uri",
+      "export_form_fields": false,
+      "viewer": {
+        "page_mode": "use_outlines",
+        "page_layout": "single_page",
+        "magnification": "default",
+        "initial_page": 1,
+        "hide_toolbar": true,
+        "hide_menubar": true,
+        "hide_window_controls": false,
+        "fit_window": true,
+        "center_window": true,
+        "display_document_title": true,
+        "full_screen": true,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": "OOXMLSDK configured golden: ClosedXML/ClosedXML.Tests/Resource/Other/Charts/PreserveCharts/outputfile.xlsx",
+        "author": "ooxmlsdk-test-suite",
+        "subject": "Configured Office PDF fidelity",
+        "keywords": "ooxmlsdk,office,golden",
+        "creator": null,
+        "producer": null,
+        "creation_date": null
+      },
+      "embed_campaign_attachment": true
+    },
+    "effective": {
+      "standards": [
+        "pdf16"
+      ],
+      "compress_content_streams": false,
+      "ui_language": "ja-JP",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": false,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": false,
+      "open_bookmark_levels": null,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 75,
+        "reduce_resolution": false,
+        "max_resolution_dpi": null
+      },
+      "link_action": "uri",
+      "export_form_fields": false,
+      "viewer": {
+        "page_mode": "use_outlines",
+        "page_layout": "single_page",
+        "magnification": "default",
+        "initial_page": 1,
+        "hide_toolbar": true,
+        "hide_menubar": true,
+        "hide_window_controls": false,
+        "fit_window": true,
+        "center_window": true,
+        "display_document_title": true,
+        "full_screen": true,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": "OOXMLSDK configured golden: ClosedXML/ClosedXML.Tests/Resource/Other/Charts/PreserveCharts/outputfile.xlsx",
+        "author": "ooxmlsdk-test-suite",
+        "subject": "Configured Office PDF fidelity",
+        "keywords": "ooxmlsdk,office,golden",
+        "creator": null,
+        "producer": null,
+        "creation_date": null
+      },
+      "embed_campaign_attachment": true
+    },
+    "adjustments": [
+      {
+        "feature": "ui-language",
+        "reason": "application-generated UI strings currently fall back to English outside English and Chinese resource packs"
+      },
+      {
+        "feature": "image-downsampling",
+        "reason": "maximum image resolution is inactive when downsampling is disabled"
+      }
+    ],
+    "office_options": {
+      "quality": "print",
+      "include_document_properties": true,
+      "page_from": null,
+      "page_to": null,
+      "tagged_pdf": true,
+      "bookmarks": "none",
+      "pdf_a_1": false,
+      "bitmap_missing_fonts": true,
+      "print_hidden_slides": false
+    },
+    "status": "converted",
+    "reference_engine": "Microsoft Office",
+    "environment_id": "11e66c0c9eadf75fe526c94ebdb71b4a5b69a2139695b0e913ff297876ec121a",
+    "application": "Excel",
+    "application_version": "16.0",
+    "application_build": "20326",
+    "output": "ClosedXML.Tests/Resource/Other/Charts/PreserveCharts/outputfile.xlsx.pdf",
+    "output_bytes": 99826,
+    "output_sha256": "0462676939630bfa2e35c82cb918d308bd82ffb480e892e05787e299e2c38e2e",
+    "observed_pdf": {
+      "header_version": "1.7",
+      "page_count": 3,
+      "tagged_pdf": true,
+      "has_outlines": false,
+      "pdf_a_part": null,
+      "pdf_a_conformance": null
+    },
+    "render_environment": {
+      "ui_language": "ja-JP",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "time_zone": "Asia/Shanghai",
+      "windows_time_zone": "China Standard Time",
+      "clock": {
+        "opened_at_utc": "2026-09-11T14:53:34.0369124Z",
+        "refresh_started_at_utc": "2026-09-11T14:53:34.3230408Z",
+        "refresh_completed_at_utc": "2026-09-11T14:53:34.3266081Z",
+        "export_started_at_utc": "2026-09-11T14:53:34.3420969Z",
+        "export_completed_at_utc": "2026-09-11T14:53:35.2011129Z"
+      }
+    },
+    "converted_at_utc": "2026-09-11T14:53:37.727289809Z",
+    "elapsed_ms": 5106,
+    "attempts": 1,
+    "annotations": [],
+    "failure_class": "",
+    "error_code": "",
+    "error": ""
+  },
+  "revised_conversion": {
+    "schema_version": 4,
+    "campaign_id": "office-ooxml-pdf-options-v2",
+    "assignment_algorithm": "sha256-balanced-marginals-v1",
+    "file": "ClosedXML.Tests/Resource/Other/Charts/PreserveCharts/outputfile.xlsx",
+    "family": "excel",
+    "source_extension": "xlsx",
+    "source_bytes": 13963,
+    "source_sha256": "1fe0836cc215656478f3620127d57a30c1c1ca2d41334827242ace95e5bfa6aa",
+    "configuration_id": "23e0b7c2634e7d3c68d0ee3da3250fee650dcf334cf489a79b3af27e3c7cdda3",
+    "requested": {
+      "standards": [
+        "pdf16"
+      ],
+      "compress_content_streams": false,
+      "ui_language": "ja-JP",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": false,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": false,
+      "open_bookmark_levels": null,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 75,
+        "reduce_resolution": false,
+        "max_resolution_dpi": 600
+      },
+      "link_action": "uri",
+      "export_form_fields": false,
+      "viewer": {
+        "page_mode": "use_outlines",
+        "page_layout": "single_page",
+        "magnification": "default",
+        "initial_page": 1,
+        "hide_toolbar": true,
+        "hide_menubar": true,
+        "hide_window_controls": false,
+        "fit_window": true,
+        "center_window": true,
+        "display_document_title": true,
+        "full_screen": true,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": "OOXMLSDK configured golden: ClosedXML/ClosedXML.Tests/Resource/Other/Charts/PreserveCharts/outputfile.xlsx",
+        "author": "ooxmlsdk-test-suite",
+        "subject": "Configured Office PDF fidelity",
+        "keywords": "ooxmlsdk,office,golden",
+        "creator": null,
+        "producer": null,
+        "creation_date": null
+      },
+      "embed_campaign_attachment": true
+    },
+    "effective": {
+      "standards": [
+        "pdf16"
+      ],
+      "compress_content_streams": false,
+      "ui_language": "ja-JP",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": false,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": false,
+      "open_bookmark_levels": null,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 75,
+        "reduce_resolution": false,
+        "max_resolution_dpi": null
+      },
+      "link_action": "uri",
+      "export_form_fields": false,
+      "viewer": {
+        "page_mode": "use_outlines",
+        "page_layout": "single_page",
+        "magnification": "default",
+        "initial_page": 1,
+        "hide_toolbar": true,
+        "hide_menubar": true,
+        "hide_window_controls": false,
+        "fit_window": true,
+        "center_window": true,
+        "display_document_title": true,
+        "full_screen": true,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": "OOXMLSDK configured golden: ClosedXML/ClosedXML.Tests/Resource/Other/Charts/PreserveCharts/outputfile.xlsx",
+        "author": "ooxmlsdk-test-suite",
+        "subject": "Configured Office PDF fidelity",
+        "keywords": "ooxmlsdk,office,golden",
+        "creator": null,
+        "producer": null,
+        "creation_date": null
+      },
+      "embed_campaign_attachment": true
+    },
+    "adjustments": [
+      {
+        "feature": "ui-language",
+        "reason": "application-generated UI strings currently fall back to English outside English and Chinese resource packs"
+      },
+      {
+        "feature": "image-downsampling",
+        "reason": "maximum image resolution is inactive when downsampling is disabled"
+      }
+    ],
+    "office_options": {
+      "quality": "print",
+      "include_document_properties": true,
+      "page_from": null,
+      "page_to": null,
+      "tagged_pdf": true,
+      "bookmarks": "none",
+      "pdf_a_1": false,
+      "bitmap_missing_fonts": true,
+      "print_hidden_slides": false
+    },
+    "status": "converted",
+    "reference_engine": "Microsoft Office",
+    "environment_id": "11e66c0c9eadf75fe526c94ebdb71b4a5b69a2139695b0e913ff297876ec121a",
+    "application": "Excel",
+    "application_version": "16.0",
+    "application_build": "20326",
+    "output": "ClosedXML.Tests/Resource/Other/Charts/PreserveCharts/outputfile.xlsx.pdf",
+    "output_bytes": 99826,
+    "output_sha256": "0462676939630bfa2e35c82cb918d308bd82ffb480e892e05787e299e2c38e2e",
+    "observed_pdf": {
+      "header_version": "1.7",
+      "page_count": 3,
+      "tagged_pdf": true,
+      "has_outlines": false,
+      "pdf_a_part": null,
+      "pdf_a_conformance": null
+    },
+    "render_environment": {
+      "ui_language": "ja-JP",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "time_zone": "Asia/Shanghai",
+      "windows_time_zone": "China Standard Time",
+      "clock": {
+        "opened_at_utc": "2026-09-11T14:53:34.0369124Z",
+        "refresh_started_at_utc": "2026-09-11T14:53:34.3230408Z",
+        "refresh_completed_at_utc": "2026-09-11T14:53:34.3266081Z",
+        "export_started_at_utc": "2026-09-11T14:53:34.3420969Z",
+        "export_completed_at_utc": "2026-09-11T14:53:35.2011129Z"
+      }
+    },
+    "converted_at_utc": "2026-09-11T14:53:37.727289809Z",
+    "elapsed_ms": 5106,
+    "attempts": 1,
+    "annotations": [
+      {
+        "kind": "reference-calculation-backfill",
+        "configuration_id": "23e0b7c2634e7d3c68d0ee3da3250fee650dcf334cf489a79b3af27e3c7cdda3",
+        "source_sha256": "1fe0836cc215656478f3620127d57a30c1c1ca2d41334827242ace95e5bfa6aa",
+        "output_sha256": "0462676939630bfa2e35c82cb918d308bd82ffb480e892e05787e299e2c38e2e",
+        "environment_id": "11e66c0c9eadf75fe526c94ebdb71b4a5b69a2139695b0e913ff297876ec121a",
+        "random_values_receipt_sha256": "2b8c9f8f9636ec6d74a2d40b3aa6d979d05e23c79149a33210b6998a7e5c310b",
+        "reason": "The historical worksheet prints all seven scalar RANDBETWEEN draws beside their dates. Excel with these bounds reproduces this configuration and its two printed chart slices at 1,333 pixels. The original workbook and configured PDF retain their hashes."
+      }
+    ],
+    "failure_class": "",
+    "error_code": "",
+    "error": ""
+  },
+  "verified": {
+    "source": "1fe0836cc215656478f3620127d57a30c1c1ca2d41334827242ace95e5bfa6aa",
+    "historical_pdf": "0462676939630bfa2e35c82cb918d308bd82ffb480e892e05787e299e2c38e2e",
+    "native_pinned": "93520c3a70a8bc523a32588275a29f9d25e6e21b1ad0cc3bded2fb3bc0088879",
+    "pages": [
+      {
+        "page": 1,
+        "bbox": null,
+        "width": 1333
+      },
+      {
+        "page": 2,
+        "bbox": null,
+        "width": 1333
+      },
+      {
+        "page": 3,
+        "bbox": null,
+        "width": 1333
+      }
+    ],
+    "fresh_draws_changed": 6,
+    "replay_binary_sha256": "8e2d6f712a0ed280d148cc128ccd9e7654ef5cdd19f6327a7fed6ea711efe288",
+    "replay_candidate_sha256": "11f21b25d4dfe78fc05b5ceaa697870f20eb45eaa37a4e495f0a39496efe3c7b"
+  },
+  "office_controls": {
+    "fresh": {
+      "schema_version": 2,
+      "file": "fresh.xlsx",
+      "application": "Excel",
+      "application_version": "16.0",
+      "application_build": "20625",
+      "options": {
+        "quality": "print",
+        "include_document_properties": true,
+        "page_from": null,
+        "page_to": null,
+        "tagged_pdf": true,
+        "bookmarks": "none",
+        "pdf_a_1": false,
+        "bitmap_missing_fonts": true,
+        "print_hidden_slides": false
+      },
+      "source_sha256": "1fe0836cc215656478f3620127d57a30c1c1ca2d41334827242ace95e5bfa6aa",
+      "output": "case-000.pdf",
+      "output_bytes": 99526,
+      "output_sha256": "db5888c3a420b6e86ac0eba4351d63dcfca600966f0e41592aa48a3fe60a20c6",
+      "elapsed_ms": 2076,
+      "environment": {
+        "ui_language": "ja-JP",
+        "format_locale": "zh-CN",
+        "document_language": "zh-CN",
+        "time_zone": "Asia/Shanghai",
+        "windows_time_zone": "China Standard Time",
+        "clock": {
+          "opened_at_utc": "2026-12-08T03:46:17.2500387Z",
+          "refresh_started_at_utc": "2026-12-08T03:46:17.6558369Z",
+          "refresh_completed_at_utc": "2026-12-08T03:46:17.6595488Z",
+          "export_started_at_utc": "2026-12-08T03:46:17.6772409Z",
+          "export_completed_at_utc": "2026-12-08T03:46:18.9784296Z"
+        },
+        "opened_file_path": "C:\\Users\\kazeno\\AppData\\Local\\Temp\\ooxmlsdk-pdf-options-probe-d2409eb72a654afcbb699a6030925aaf\\case-000\\fresh.xlsx",
+        "excel_random_values": {
+          "Sheet1": {
+            "B2": 8.0,
+            "B3": 10.0,
+            "B4": 7.0,
+            "B5": 4.0,
+            "B6": 2.0,
+            "B7": 2.0,
+            "B8": 5.0
+          }
+        }
+      },
+      "receipt_sha256": "97b93f8dc9b9e83a147b84b91894849106a075324b21a9b1457175c38aa8e454"
+    },
+    "pinned": {
+      "schema_version": 2,
+      "file": "pinned.xlsx",
+      "application": "Excel",
+      "application_version": "16.0",
+      "application_build": "20625",
+      "options": {
+        "quality": "print",
+        "include_document_properties": true,
+        "page_from": null,
+        "page_to": null,
+        "tagged_pdf": true,
+        "bookmarks": "none",
+        "pdf_a_1": false,
+        "bitmap_missing_fonts": true,
+        "print_hidden_slides": false
+      },
+      "source_sha256": "f8688221c2e238e372e2b5f77cd800e0ac2a71dc3dd1e9747cec1b3adca3e34c",
+      "output": "case-001.pdf",
+      "output_bytes": 99826,
+      "output_sha256": "93520c3a70a8bc523a32588275a29f9d25e6e21b1ad0cc3bded2fb3bc0088879",
+      "elapsed_ms": 1085,
+      "environment": {
+        "ui_language": "ja-JP",
+        "format_locale": "zh-CN",
+        "document_language": "zh-CN",
+        "time_zone": "Asia/Shanghai",
+        "windows_time_zone": "China Standard Time",
+        "clock": {
+          "opened_at_utc": "2026-12-08T03:46:19.3537657Z",
+          "refresh_started_at_utc": "2026-12-08T03:46:19.4073712Z",
+          "refresh_completed_at_utc": "2026-12-08T03:46:19.4083487Z",
+          "export_started_at_utc": "2026-12-08T03:46:19.4093875Z",
+          "export_completed_at_utc": "2026-12-08T03:46:20.1372578Z"
+        },
+        "opened_file_path": "C:\\Users\\kazeno\\AppData\\Local\\Temp\\ooxmlsdk-pdf-options-probe-d2409eb72a654afcbb699a6030925aaf\\case-001\\pinned.xlsx",
+        "excel_random_values": {
+          "Sheet1": {
+            "B2": 10.0,
+            "B3": 2.0,
+            "B4": 6.0,
+            "B5": 4.0,
+            "B6": 10.0,
+            "B7": 9.0,
+            "B8": 8.0
+          }
+        }
+      },
+      "receipt_sha256": "74f9e2b9332f345f1e5ccc7b9241cce4b1c7c934be4027dd9ef860782654317d"
+    }
+  }
+}

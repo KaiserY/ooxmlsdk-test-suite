@@ -4,6 +4,7 @@
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
+use std::sync::OnceLock;
 
 use serde::Deserialize;
 use serde_json::Value;
@@ -22,6 +23,7 @@ pub(crate) struct ReferenceEnvironment {
     pub ui_culture: String,
     pub time_zone: String,
     pub office_version: String,
+    pub windows_ansi_code_page: Option<u16>,
     approved_references: Option<Vec<ApprovedReference>>,
 }
 
@@ -42,6 +44,14 @@ fn is_sha256(value: &str) -> bool {
 }
 
 impl ReferenceEnvironments {
+    pub(crate) fn registered() -> Result<&'static Self, String> {
+        static ENVIRONMENTS: OnceLock<Result<ReferenceEnvironments, String>> = OnceLock::new();
+        ENVIRONMENTS
+            .get_or_init(|| Self::load(&crate::workspace_root()))
+            .as_ref()
+            .map_err(Clone::clone)
+    }
+
     pub(crate) fn load(root: &Path) -> Result<Self, String> {
         let conversion_root = root.join("corpus_pdf_conv");
         let mut result = Self::default();
@@ -128,6 +138,17 @@ impl ReferenceEnvironments {
             ui_culture: string("/environment/locale/ui_culture")?,
             time_zone: string("/environment/locale/time_zone")?,
             office_version: string("/environment/office/version_to_report")?,
+            windows_ansi_code_page: value
+                .pointer("/environment/locale/windows_ansi_code_page")
+                .or_else(|| value.get("windows_ansi_code_page"))
+                .map(|value| {
+                    value
+                        .as_u64()
+                        .and_then(|number| u16::try_from(number).ok())
+                        .filter(|code_page| *code_page != 0)
+                        .ok_or_else(|| "invalid windows_ansi_code_page".to_string())
+                })
+                .transpose()?,
             approved_references,
         };
         if self.0.contains_key(&id) {
@@ -229,6 +250,7 @@ mod tests {
     fn original_environment_does_not_require_revision_approvals() {
         let mut value = document();
         value.as_object_mut().unwrap().remove("approved_references");
+        value["windows_ansi_code_page"] = json!(936);
         let mut environments = ReferenceEnvironments::default();
         environments.insert_document(&value, true).unwrap();
         let environment = environments
@@ -241,5 +263,6 @@ mod tests {
             .unwrap();
         assert_eq!(environment.culture, "zh-CN");
         assert_eq!(environment.time_zone, "China Standard Time");
+        assert_eq!(environment.windows_ansi_code_page, Some(936));
     }
 }
