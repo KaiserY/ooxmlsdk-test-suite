@@ -411,8 +411,8 @@ fn legacy_office_workbook_streams_round_trip() {
         };
         checked += 1;
         let result = (|| {
-            let outcome = XlsFile::from_compound_file_compatible(compound.clone())?;
-            for diagnostic in &outcome.diagnostics {
+            let outcome = XlsFile::from_compound_file(compound.clone())?;
+            for diagnostic in outcome.diagnostics() {
                 match diagnostic.code {
                     ParseDiagnosticCode::TruncatedRecord => {
                         root_truncated_diagnostics += 1;
@@ -479,7 +479,7 @@ fn legacy_office_workbook_streams_round_trip() {
                     }
                 }
             }
-            let file = outcome.value;
+            let file = outcome;
             root_parsed_files += 1;
             let workbook = file
                 .workbooks
@@ -580,7 +580,7 @@ fn legacy_office_workbook_streams_round_trip() {
                     *drawing_graph_errors.entry(error.to_string()).or_default() += 1;
                 }
             }
-            let rebuilt = file.to_compound_file_preserving_compatibility()?;
+            let rebuilt = file.to_compound_file()?;
             if rebuilt.stream(workbook.name.path()) != Some(entry.data.as_slice()) {
                 return Err(olecfsdk::Error::invalid(
                     0,
@@ -2419,8 +2419,8 @@ fn legacy_office_workbook_streams_round_trip() {
             } else {
                 legacy += 1;
             }
-            let saved = file.to_bytes_preserving_compatibility()?;
-            let reopened = XlsFile::from_bytes_compatible(&saved)?.value;
+            let saved = file.to_bytes()?;
+            let reopened = XlsFile::from_bytes(&saved)?;
             if reopened.workbooks != file.workbooks || reopened.revision_log != file.revision_log {
                 return Err(olecfsdk::Error::invalid(
                     0,
@@ -2473,8 +2473,8 @@ fn legacy_office_workbook_streams_round_trip() {
                     }
                 }
                 if let Some((workbook_index, record_index, old_lengths, logical_len)) = selected {
-                    let saved = edited.to_bytes_preserving_compatibility()?;
-                    let reopened = XlsFile::from_bytes_compatible(&saved)?.value;
+                    let saved = edited.to_bytes()?;
+                    let reopened = XlsFile::from_bytes(&saved)?;
                     let BiffRecordData::Pls(pls) =
                         &reopened.workbooks[workbook_index].tree.stream.records[record_index].data
                     else {
@@ -2530,8 +2530,8 @@ fn legacy_office_workbook_streams_round_trip() {
                     }
                 }
                 if let Some((workbook_index, record_index, old_lengths, logical_len)) = selected {
-                    let saved = edited.to_bytes_preserving_compatibility()?;
-                    let reopened = XlsFile::from_bytes_compatible(&saved)?.value;
+                    let saved = edited.to_bytes()?;
+                    let reopened = XlsFile::from_bytes(&saved)?;
                     let BiffRecordData::BkHim(value) =
                         &reopened.workbooks[workbook_index].tree.stream.records[record_index].data
                     else {
@@ -2630,8 +2630,8 @@ fn legacy_office_workbook_streams_round_trip() {
                     expected_hosts,
                 )) = selected
                 {
-                    let saved = edited.to_bytes_preserving_compatibility()?;
-                    let reopened = XlsFile::from_bytes_compatible(&saved)?.value;
+                    let saved = edited.to_bytes()?;
+                    let reopened = XlsFile::from_bytes(&saved)?;
                     let BiffRecordData::MsoDrawing(drawing) =
                         &reopened.workbooks[workbook_index].tree.stream.records[record_index].data
                     else {
@@ -2714,8 +2714,8 @@ fn legacy_office_workbook_streams_round_trip() {
                     old_formatting_lengths,
                 )) = selected
                 {
-                    let saved = edited.to_bytes_preserving_compatibility()?;
-                    let reopened = XlsFile::from_bytes_compatible(&saved)?.value;
+                    let saved = edited.to_bytes()?;
+                    let reopened = XlsFile::from_bytes(&saved)?;
                     let BiffRecordData::MsoDrawing(drawing) =
                         &reopened.workbooks[workbook_index].tree.stream.records[record_index].data
                     else {
@@ -2828,8 +2828,8 @@ fn legacy_office_workbook_streams_round_trip() {
                     old_segments,
                 )) = selected
                 {
-                    let saved = edited.to_bytes_preserving_compatibility()?;
-                    let reopened = XlsFile::from_bytes_compatible(&saved)?.value;
+                    let saved = edited.to_bytes()?;
+                    let reopened = XlsFile::from_bytes(&saved)?;
                     let records = &reopened.workbooks[workbook_index].tree.stream.records;
                     let BiffRecordData::Sst(sst) = &records[record_index].data else {
                         return Err(olecfsdk::Error::invalid(

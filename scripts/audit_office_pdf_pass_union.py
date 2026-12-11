@@ -71,21 +71,29 @@ def write_json(path, data):
 def run_audit(args, suite):
     binary = suite / "target/release/office_pdf_campaign"
     baseline = args.baseline.resolve()
+    plan = args.plan.resolve() if args.plan else suite / "corpus_pdf_conv/plan.jsonl"
     output = args.output_root.resolve()
-    work = suite / "target/office-pdf-campaign"
-    work.mkdir(parents=True, exist_ok=True)
+    lock_root = suite / "target/office-pdf-campaign"
+    lock_root.mkdir(parents=True, exist_ok=True)
+    campaigns = {row["campaign_id"] for row in read_rows(plan)}
+    if campaigns == {"office-binary-pdf-options-v2"}:
+        work = suite / "target/office-binary-pdf-campaign"
+    elif campaigns == {"office-ooxml-pdf-options-v2"}:
+        work = lock_root
+    else:
+        raise ValueError(f"expected one registered campaign in {plan}")
     # Keep the existing lock name: selected and full wrapper runs share workers.
-    with (work / "selected-wrapper.lock").open("a") as lock:
+    with (lock_root / "selected-wrapper.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         output.mkdir(parents=True, exist_ok=False)
         try:
-            return audit_locked(args, suite, binary, baseline, output, work)
+            return audit_locked(args, suite, binary, plan, baseline, output, work)
         except Exception as error:
             write_json(output / "error.json", dict(accepted=False, error=str(error)))
             raise
 
 
-def audit_locked(args, suite, binary, baseline, output, work):
+def audit_locked(args, suite, binary, plan, baseline, output, work):
     started = time.monotonic()
     selection = output / "baseline.jsonl"
     baseline_hash = snapshot(baseline, selection)
@@ -95,12 +103,11 @@ def audit_locked(args, suite, binary, baseline, output, work):
         raise ValueError("baseline must contain unique, nonempty configuration IDs")
     previous = None
     previous_hash = None
-    expected = rows
+    expected = read_rows(plan) if args.full else rows
     if args.previous_results:
         previous_path = output / "previous-results.jsonl"
         previous_hash = snapshot(args.previous_results, previous_path)
         previous_rows = read_rows(previous_path)
-        expected = previous_rows if args.full else rows
         previous = validate_results(previous_rows, expected, full=args.full)
         # Baseline is a subset of the full campaign, never an alternative ID set.
         union_previous = [previous[key] for key in ids if key in previous]
@@ -116,14 +123,14 @@ def audit_locked(args, suite, binary, baseline, output, work):
         build_seconds = time.monotonic() - build_started
     manifest = dict(
         started_utc=datetime.now(timezone.utc).isoformat(),
-        baseline_sha256=baseline_hash, binary_sha256=sha256(binary),
+        baseline_sha256=baseline_hash, binary_sha256=sha256(binary), plan_sha256=sha256(plan),
         scope="full" if args.full else "union", count=len(expected), jobs=args.jobs,
         timeout_seconds=args.timeout_seconds,
         comparison="canonical batch audit; original configured golden tolerance",
         previous_results_sha256=previous_hash,
     )
     write_json(output / "manifest.json", manifest)
-    command = [str(binary), "audit", "--selection", "full",
+    command = [str(binary), "audit", "--plan", str(plan), "--selection", "full",
                "--jobs", str(args.jobs),
                "--timeout-seconds", str(args.timeout_seconds)]
     if not args.full:
@@ -144,7 +151,7 @@ def audit_locked(args, suite, binary, baseline, output, work):
         snapshot(source, destination)
     if process.returncode:
         raise RuntimeError(f"campaign exited {process.returncode}; see archived reports/log")
-    for path, key in [(baseline, "baseline_sha256"), (binary, "binary_sha256")]:
+    for path, key in [(baseline, "baseline_sha256"), (binary, "binary_sha256"), (plan, "plan_sha256")]:
         if sha256(path) != manifest[key]:
             raise RuntimeError(f"{path} changed during audit")
     records = read_rows(output / "results.jsonl")
@@ -186,21 +193,27 @@ def audit_locked(args, suite, binary, baseline, output, work):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--plan", type=Path, help="campaign plan (defaults to the OOXML plan)")
     parser.add_argument("--baseline", required=True, type=Path)
     parser.add_argument("--output-root", required=True, type=Path)
     parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument("--timeout-seconds", type=int, default=180)
-    parser.add_argument("--previous-results", type=Path,
-                        help="previous accepted results with exactly the same ID/file set")
+    comparison = parser.add_mutually_exclusive_group()
+    comparison.add_argument("--previous-results", type=Path,
+                            help="previous accepted results with exactly the same ID/file set")
+    comparison.add_argument("--initial", action="store_true",
+                            help="archive the first full audit using the registered plan for coverage")
     parser.add_argument("--full", action="store_true",
-                        help="audit full campaign; require previous full results and a passing union")
+                        help="audit the full campaign and require a passing union")
     parser.add_argument("--build", action="store_true", help="build release first (logged, serial)")
     parser.add_argument("--require-all-pass", action="store_true",
                         help="require all union cases to PASS (implied by --full)")
     args = parser.parse_args()
     if args.jobs <= 0 or args.timeout_seconds <= 0:
         parser.error("jobs and timeout must be positive")
-    if args.full and not args.previous_results:
+    if args.initial and not args.full:
+        parser.error("--initial requires --full")
+    if args.full and not args.initial and not args.previous_results:
         parser.error("--full requires --previous-results for exact coverage and PASS retention")
     try:
         return run_audit(args, Path(__file__).resolve().parents[1])

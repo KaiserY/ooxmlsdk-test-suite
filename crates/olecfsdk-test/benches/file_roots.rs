@@ -30,7 +30,10 @@ fn bench_cfb(c: &mut Criterion) {
     let bytes = fixture(LARGE_DOC);
     let parsed = CompoundFile::from_bytes(&bytes).expect("open large CFB benchmark fixture");
     let saved = parsed.to_bytes().expect("save large CFB benchmark fixture");
-    CompoundFile::from_bytes_strict(&saved).expect("strictly reopen large CFB benchmark fixture");
+    CompoundFile::from_bytes(&saved)
+        .expect("reopen large CFB benchmark fixture")
+        .validate_strict()
+        .expect("validate saved large CFB");
 
     let mut group = c.benchmark_group("cfb/large_doc");
     configure(&mut group);
@@ -91,16 +94,14 @@ fn bench_xls(c: &mut Criterion) {
     XlsFile::from_bytes(&strict_saved).expect("strictly reopen XLS benchmark fixture");
 
     let compatible_bytes = fixture(LARGE_XLS);
-    let compatible = XlsFile::from_bytes_compatible(&compatible_bytes)
-        .expect("open compatible XLS benchmark fixture")
-        .value;
+    let compatible =
+        XlsFile::from_bytes(&compatible_bytes).expect("open compatible XLS benchmark fixture");
     let compatible_saved = compatible
-        .to_bytes_preserving_compatibility()
+        .to_bytes()
         .expect("save compatible XLS benchmark fixture");
-    XlsFile::from_bytes_compatible(&compatible_saved)
-        .expect("compatibly reopen XLS benchmark fixture");
+    XlsFile::from_bytes(&compatible_saved).expect("compatibly reopen XLS benchmark fixture");
 
-    let mut strict_group = c.benchmark_group("xls/small_strict");
+    let mut strict_group = c.benchmark_group("xls/small");
     configure(&mut strict_group);
     strict_group.throughput(Throughput::Bytes(strict_bytes.len() as u64));
     strict_group.bench_with_input(
@@ -116,26 +117,16 @@ fn bench_xls(c: &mut Criterion) {
     });
     strict_group.finish();
 
-    let mut compatible_group = c.benchmark_group("xls/large_compatible");
+    let mut compatible_group = c.benchmark_group("xls/large");
     configure(&mut compatible_group);
     compatible_group.throughput(Throughput::Bytes(compatible_bytes.len() as u64));
     compatible_group.bench_with_input(
         BenchmarkId::new("open", "from_bytes"),
         &compatible_bytes,
-        |b, bytes| {
-            b.iter(|| {
-                XlsFile::from_bytes_compatible(black_box(bytes.as_slice()))
-                    .unwrap()
-                    .value
-            })
-        },
+        |b, bytes| b.iter(|| XlsFile::from_bytes(black_box(bytes.as_slice())).unwrap()),
     );
     compatible_group.bench_function(BenchmarkId::new("save", "to_bytes"), |b| {
-        b.iter(|| {
-            black_box(&compatible)
-                .to_bytes_preserving_compatibility()
-                .unwrap()
-        })
+        b.iter(|| black_box(&compatible).to_bytes().unwrap())
     });
     compatible_group.bench_function(BenchmarkId::new("clone", "file_root"), |b| {
         b.iter(|| black_box(black_box(&compatible).clone()))
@@ -154,7 +145,7 @@ fn bench_ppt(c: &mut Criterion) {
     let large_saved = large.to_bytes().expect("save large PPT benchmark fixture");
     PptFile::from_bytes(&large_saved).expect("strictly reopen large PPT benchmark fixture");
 
-    let mut small_group = c.benchmark_group("ppt/small_strict");
+    let mut small_group = c.benchmark_group("ppt/small");
     configure(&mut small_group);
     small_group.throughput(Throughput::Bytes(small_bytes.len() as u64));
     small_group.bench_with_input(
@@ -170,7 +161,7 @@ fn bench_ppt(c: &mut Criterion) {
     });
     small_group.finish();
 
-    let mut large_group = c.benchmark_group("ppt/large_strict");
+    let mut large_group = c.benchmark_group("ppt/large");
     configure(&mut large_group);
     large_group.throughput(Throughput::Bytes(large_bytes.len() as u64));
     large_group.bench_with_input(

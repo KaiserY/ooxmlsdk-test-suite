@@ -5,13 +5,15 @@ param(
 
     [Parameter(Mandatory = $true)]
     [ValidatePattern('^[0-9a-f]{64}$')]
-    [string]$ProbeScriptSha256
+    [string]$ProbeScriptSha256,
+
+    [ValidateSet('office-ooxml-pdf-options-v2', 'office-binary-pdf-options-v2')]
+    [string]$CampaignId = 'office-ooxml-pdf-options-v2'
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
-$campaignId = "office-ooxml-pdf-options-v2"
 $converterVersion = 2
 . (Join-Path $PSScriptRoot "office_pdf_environment.ps1")
 $utf8NoBom = New-Object Text.UTF8Encoding($false)

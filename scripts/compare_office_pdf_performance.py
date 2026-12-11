@@ -151,6 +151,11 @@ def compare(args):
         raise ValueError("retained checkpoint receipt changed")
     audit = json.loads((args.full / "summary.json").read_text())
     baseline_audit = json.loads(receipt.read_text())
+    plan = args.plan.resolve() if args.plan else SUITE / "corpus_pdf_conv/plan.jsonl"
+    plan_sha256 = sha256(plan)
+    if any(record.get("manifest", {}).get("plan_sha256", plan_sha256) != plan_sha256
+           for record in (baseline_audit, audit)):
+        raise ValueError("campaign plan differs from the recorded audit")
     old_results = receipt.parent / "results.jsonl"
     new_results = args.full / "results.jsonl"
     if (sha256(old_results) != baseline_audit["results_sha256"]
@@ -202,7 +207,7 @@ def compare(args):
         records = []
         for label, binary in binaries.items():
             task = out / f"{label}-{key}.task.json"
-            subprocess.run([binary, "prepare-audit-one", "--configuration-id", key, "--task", task],
+            subprocess.run([binary, "prepare-audit-one", "--plan", plan, "--configuration-id", key, "--task", task],
                            cwd=SUITE, stdout=subprocess.DEVNULL, check=True)
             tasks[label, key] = task
             records.append(json.loads(task.read_text()))
@@ -277,6 +282,7 @@ def compare(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--plan", type=Path, help="campaign plan (defaults to the OOXML plan)")
     parser.add_argument("--baseline", type=Path, required=True, help="retained performance-batch-baseline.json")
     parser.add_argument("--additions", type=Path, required=True, help="frozen pending-pass-obligations.jsonl")
     parser.add_argument("--full", type=Path, required=True, help="accepted full audit output directory")

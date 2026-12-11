@@ -2076,6 +2076,7 @@ dependencies = [
  "jpeg-decoder",
  "jpeg-encoder",
  "kurbo",
+ "olecfsdk",
  "ooxmlsdk",
  "ooxmlsdk-fonts",
  "ooxmlsdk-formula",

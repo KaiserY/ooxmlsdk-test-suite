@@ -223,9 +223,9 @@ fn legacy_powerpoint_document_streams_round_trip() {
             checked += 1;
             let document = PowerPointDocument::from_bytes(&entry.data)
                 .map_err(|error| format!("parse PowerPoint Document: {error}"))?;
-            let outcome = PptFile::from_compound_file_compatible(cfb.clone())
+            let outcome = PptFile::from_compound_file(cfb.clone())
                 .map_err(|error| format!("parse typed PPT file root: {error}"))?;
-            for diagnostic in &outcome.diagnostics {
+            for diagnostic in outcome.diagnostics() {
                 if diagnostic.location.path.as_deref() == Some("/Current User")
                     && current_user_diagnostic_samples.len() < 20
                 {
@@ -302,7 +302,7 @@ fn legacy_powerpoint_document_streams_round_trip() {
                     }
                 }
             }
-            let file = outcome.value;
+            let file = outcome;
             let root_document = cfb
                 .stream("/PowerPoint Document")
                 .ok_or_else(|| "typed PPT file root has no root document stream".to_owned())?;
@@ -315,7 +315,7 @@ fn legacy_powerpoint_document_streams_round_trip() {
                 return Err("typed PPT file root changed the root document tree".into());
             }
             let rebuilt = file
-                .to_compound_file_preserving_compatibility()
+                .to_compound_file()
                 .map_err(|error| format!("write typed PPT file root: {error}"))?;
             if rebuilt.stream("/PowerPoint Document") != Some(root_document) {
                 return Err("typed PPT file root changed the document stream".into());

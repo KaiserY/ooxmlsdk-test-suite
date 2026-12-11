@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "environment_id": "b2253380439eafcd3ab677e8c8892d22e3763e966c5ba7a6f51ba7b7dbb944a3",
+  "observed_at_utc": "2026-12-11T01:20:20.1970674Z",
+  "environment": {
+    "schema_version": 1,
+    "campaign_id": "office-binary-pdf-options-v2",
+    "converter_version": 2,
+    "probe_script_sha256": "0207d2eacd1311ed64c0dadde1f3200ba6e053197042769e697ea7bc8a00189e",
+    "controller_script_sha256": "4defe65afeae06fa42170d913c5f5ab768aa11c9714f9bc73975974f87f9e9f0",
+    "environment_helper_sha256": "16f0694a8b9c0c11223263f16c3158fa96d312eaf9affe6dc3d312671eb9dcc2",
+    "reference_engine": "Microsoft Office",
+    "windows": {
+      "product_name": "Windows 10 Pro",
+      "display_version": "26H2",
+      "full_build": "26300.10248"
+    },
+    "office": {
+      "ui_languages": [
+        "de-DE",
+        "en-US",
+        "es-MX",
+        "fr-CA",
+        "ja-JP",
+        "ko-KR",
+        "zh-CN",
+        "zh-TW"
+      ],
+      "applications": [
+        {
+          "name": "Word",
+          "ui_language": "zh-TW",
+          "version": "16.0"
+        },
+        {
+          "name": "Excel",
+          "ui_language": "zh-TW",
+          "version": "16.0"
+        },
+        {
+          "name": "PowerPoint",
+          "ui_language": "zh-TW",
+          "version": "16.0"
+        }
+      ],
+      "platform": "x64",
+      "product_release_ids": "O365ProPlusRetail",
+      "version_to_report": "16.0.20625.20174"
+    },
+    "locale": {
+      "culture": "zh-CN",
+      "ui_culture": "zh-TW",
+      "document_language": "zh-CN",
+      "windows_ansi_code_page": 936,
+      "iana_time_zone": "Asia/Shanghai",
+      "time_zone": "China Standard Time"
+    },
+    "default_paper": {
+      "name": "A4",
+      "width_hundredths_inch": 827,
+      "height_hundredths_inch": 1169,
+      "landscape": false
+    },
+    "fonts": {
+      "file_count": 932,
+      "fingerprint_kind": "name-size-mtime",
+      "sha256": "54d388a04cd5608d5d985f72df4db729d8e46b7b4e0c1239dc0a5b8fa2871841"
+    },
+    "dependencies": [
+      "probe-script",
+      "environment-controller",
+      "office-build",
+      "windows-build",
+      "installed-font-files",
+      "locale-and-time-zone",
+      "default-paper",
+      "per-source-office-export-configuration"
+    ]
+  }
+}

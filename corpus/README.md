@@ -11,9 +11,9 @@ notice terms of their original projects. See `../licenses/` and
 
 | Corpus | Path | OOXML files | Binary Office files | License | Source | Manifest | License files |
 | --- | --- | ---: | ---: | --- | --- | --- | --- |
-| Apache POI | `corpus/Apache-POI` | 682 | 743 | Apache-2.0 | `https://github.com/apache/poi` | `corpus/Apache-POI/manifest.toml` | `licenses/Apache-POI/LICENSE`, `licenses/Apache-POI/NOTICE` |
+| Apache POI | `corpus/Apache-POI` | 682 | 744 | Apache-2.0 | `https://github.com/apache/poi` | `corpus/Apache-POI/manifest.toml` | `licenses/Apache-POI/LICENSE`, `licenses/Apache-POI/NOTICE` |
 | ClosedXML | `corpus/ClosedXML` | 287 | 0 | MIT | `https://github.com/ClosedXML/ClosedXML` | `corpus/ClosedXML/manifest.toml` | `licenses/ClosedXML/LICENSE` |
-| LibreOffice | `corpus/LibreOffice` | 3388 | 790 | MPL-2.0 | `https://github.com/LibreOffice/core` | `corpus/LibreOffice/manifest.toml` | `licenses/LibreOffice/COPYING.MPL`, `licenses/LibreOffice/COPYING.LGPL`, `licenses/LibreOffice/COPYING` |
+| LibreOffice | `corpus/LibreOffice` | 3388 | 799 | MPL-2.0 | `https://github.com/LibreOffice/core` | `corpus/LibreOffice/manifest.toml` | `licenses/LibreOffice/COPYING.MPL`, `licenses/LibreOffice/COPYING.LGPL`, `licenses/LibreOffice/COPYING` |
 | libemf2svg | `corpus/libemf2svg` | 0 | 0 | GPL-2.0-only | `https://github.com/kakwa/libemf2svg` | `corpus/libemf2svg/manifest.toml` | `licenses/libemf2svg/LICENSE`, `licenses/libemf2svg/libuemf-COPYING` |
 | Open-XML-SDK | `corpus/Open-XML-SDK` | 886 | 0 | MIT | `https://github.com/dotnet/Open-XML-SDK` | `corpus/Open-XML-SDK/manifest.toml` | `licenses/Open-XML-SDK/LICENSE`, `licenses/Open-XML-SDK/NOTICE` |
 | Pandoc | `corpus/Pandoc` | 235 | 0 | GPL-2.0-or-later | `https://github.com/jgm/pandoc` | `corpus/Pandoc/manifest.toml` | `licenses/Pandoc/COPYING.md`, `licenses/Pandoc/COPYRIGHT` |
@@ -23,7 +23,9 @@ The OOXML count includes supported Office package fixtures only:
 `potx`, `pptm`, and `potm`.
 
 The binary Office count includes `doc`, `dot`, `xls`, `xlt`, `ppt`, `pps`, and
-`pot`. These 1533 files are covered by the manifest-driven CFB test lane.
+`pot`. These 1543 files are covered by the manifest-driven CFB test lane.
+The ten supplemental PDF fixtures have their own commit and digest records.
+[Apache POI](Apache-POI/binary-pdf-import.toml) · [LibreOffice](LibreOffice/binary-pdf-import.toml)
 
 ## Import Deduplication
 

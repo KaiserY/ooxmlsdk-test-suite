@@ -1,0 +1,40 @@
+[source]
+url = "https://github.com/LibreOffice/core"
+commit = "6c78dc0187a590accf1b70e3a8e30b1bfc12be74"
+license = "MPL-2.0"
+
+[[file]]
+path = "sc/qa/unit/data/xls/forum-mso-de-49320.xls"
+sha256 = "9c509f2e4db89748d4c5d067e6cdba88ee42ecb1f7e16aa7cf1b275f990b0f75"
+
+[[file]]
+path = "sc/qa/unit/data/xls/tdf171083.xls"
+sha256 = "36abdcfd941242099b2faa43f90135c6f6902c45461df38f271b016fe8cd7760"
+
+[[file]]
+path = "sc/qa/unit/data/xls/tdf171084.xls"
+sha256 = "610c4d1a4b5ff956b37fd2550dbaace8fc24d94460de270ca58564602a7fa423"
+
+[[file]]
+path = "sd/qa/unit/data/ppt/tdf173869.ppt"
+sha256 = "f61655f4ace9eb0f4f213446db0e8f30a5a1328619d8597cc958427b3c281fd6"
+
+[[file]]
+path = "sw/qa/core/layout/data/inline-endnote-and-columns.doc"
+sha256 = "0fdd579afa0848f40c6c2e53ce83944d08e174fe94ce39d8c1bf24e32b051207"
+
+[[file]]
+path = "sw/qa/core/text/data/tdf171263.doc"
+sha256 = "d09d22f8e7ebad5b2628f2504b02bfcd46ad1fdb1f12917c8822b7782f3b3a12"
+
+[[file]]
+path = "sw/qa/extras/ww8export/data/tdf139998_cropOverflow.doc"
+sha256 = "02fa08d39b37793571ff66da1d3efae5b81baac2d47c75ae76b1a3c872b0e029"
+
+[[file]]
+path = "sw/qa/extras/ww8export/data/tdf173671_textlineTop.doc"
+sha256 = "3add7651ec1cfbc0792cce70aa3f79acb9c45d56d17e8d5a906661adc772341b"
+
+[[file]]
+path = "sw/qa/extras/ww8export/data/tdf79738_footerLineNumbering.doc"
+sha256 = "7c0f77b581d332eaabcc4bf13246a7924eb517eeae5a3a9addfc16d0a334aa68"

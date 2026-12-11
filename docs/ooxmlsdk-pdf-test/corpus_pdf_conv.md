@@ -1,5 +1,7 @@
 # Configured Office golden PDF fidelity
 
+The active DOC, XLS and PPT work is tracked in [Binary Office PDF progress](legacy-office-pdf.md). The most recent review is available as [ab.png](/tmp/ab.png) with its [receipt](/tmp/ab.json).
+
 ## Progress and next step
 
 | Measure | Current result |
@@ -7,7 +9,7 @@
 | Latest full audit | 2026-12-10 · 0.9% gate · release `bca84147` · 5,370 audited · 5,239 PASS · 0 FAIL · 131 REFERENCE_FAIL. [Full results](/tmp/ooxmlsdk-repair-resume-20260912/checkpoint-batch-122-full-bca84147/summary.json) |
 | 0.9% baseline | 2026-12-10 · release `ccecf05d` · 5,370 audited · 5,223 PASS · 16 FAIL · 131 REFERENCE_FAIL. [Baseline results](/tmp/ooxmlsdk-render-refactor-20261210/baseline-0p9/summary.json) · [SDK FAIL list](/tmp/ooxmlsdk-render-refactor-20261210/baseline-0p9/sdk-failures.jsonl) |
 | Protected PASSes | 5,236 configurations, including 0 additions since Batch 122 · 0.9% gate. [Latest addition · EdStudPres_TP10167125.potx · fa5b5be2](/tmp/ooxmlsdk-render-refactor-20261210/repairs/fa5b5be2/notes.md) · [Configurations](/tmp/ooxmlsdk-render-refactor-20261210/ledger/current-pass-union.jsonl) · [3 visual follow-ups](/tmp/ooxmlsdk-repair-resume-20260912/checkpoint-batch-122-full-bca84147/acceptance.json) · [91 paired timings · conversion 189.39 s to 182.93 s](/tmp/ooxmlsdk-render-refactor-20261210/final-performance-overview.json) |
-| Current configuration | ClosedXML `ClosedXML.Tests/Resource/Other/Styles/Alignment/TextRotation.xlsx` · `b2070b66` · release `2e5e7739` PASS. [Latest comparison](/tmp/ab.png) · [Build and case](/tmp/ab.json) · [Case evidence](/tmp/ooxmlsdk-xlsx-text-rotation-b2070b66-20261208/notes.md) |
+| Current configuration | ClosedXML `ClosedXML.Tests/Resource/Other/Styles/Alignment/TextRotation.xlsx` · `b2070b66` · release `2e5e7739` PASS. [Latest comparison](/tmp/ooxmlsdk-render-refactor-20261210/commit-checks/rotation-release-page-2/ab.png) · [Build and case](/tmp/ooxmlsdk-render-refactor-20261210/commit-checks/rotation-release-page-2/ab.json) · [Case evidence](/tmp/ooxmlsdk-xlsx-text-rotation-b2070b66-20261208/notes.md) |
 | Next action | SDK FAIL repair complete at 0.9%. The final Excel protection check passed all 1,236 configurations. [Closure receipt](/tmp/ooxmlsdk-repair-resume-20260912/checkpoint-batch-122-full-bca84147/acceptance.json) · [Excel protection](/tmp/ooxmlsdk-render-refactor-20261210/commit-checks/xlsx-shared-border-audit/summary.json) · [Commit checks](/tmp/ooxmlsdk-render-refactor-20261210/commit-checks/verification.json) · [Repair queue](/tmp/ooxmlsdk-render-refactor-20261210/ledger/pending-golden-repairs.json) |
 
 Keep the progress rows current. Match the comparison to its task, build and audit. Link the latest protected addition. For an active repair, put the observed issue, corpus, full campaign path and eight-character ID in the next action. When the queue closes, link the final verification there. Keep the queue link and put measurements and probes in the case notes. Use absolute links for temporary evidence and relative links for repository sources. [Evidence index](/tmp/ooxmlsdk-knowledge/README.md)

@@ -26,6 +26,7 @@ pub use recovery::import_reference_recoveries;
 pub const CAMPAIGN_SCHEMA_VERSION: u32 = 2;
 pub const CONVERSION_SCHEMA_VERSION: u32 = 4;
 pub const CAMPAIGN_ID: &str = "office-ooxml-pdf-options-v2";
+const BINARY_CAMPAIGN_ID: &str = "office-binary-pdf-options-v2";
 pub const ASSIGNMENT_ALGORITHM: &str = "sha256-balanced-marginals-v1";
 pub const CAMPAIGN_SEED: &str = "ooxmlsdk-office-pdf-environments-2026-09-11-v2";
 pub const EXPECTED_ASSIGNMENT_COUNT: usize = 5_370;
@@ -33,6 +34,55 @@ pub const PILOT_PER_FAMILY: usize = 100;
 pub const PILOT_ASSIGNMENT_COUNT: usize = 300;
 
 const AUDIT_WORKER_POLL_INTERVAL: Duration = Duration::from_millis(10);
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum OfficeSourceFormat {
+    OpenXml,
+    Binary,
+}
+
+impl OfficeSourceFormat {
+    pub const fn directory(self) -> &'static str {
+        match self {
+            Self::OpenXml => "corpus_pdf_conv",
+            Self::Binary => "corpus_legacy_pdf_conv",
+        }
+    }
+
+    const fn campaign_id(self) -> &'static str {
+        match self {
+            Self::OpenXml => CAMPAIGN_ID,
+            Self::Binary => BINARY_CAMPAIGN_ID,
+        }
+    }
+
+    pub(crate) fn from_extension(extension: &str) -> Self {
+        match extension {
+            "doc" | "dot" | "xls" | "xlt" | "ppt" | "pps" | "pot" => Self::Binary,
+            _ => Self::OpenXml,
+        }
+    }
+
+    pub(crate) fn from_path(path: &Path) -> Self {
+        let extension = path
+            .extension()
+            .and_then(|extension| extension.to_str())
+            .unwrap_or_default();
+        Self::from_extension(&extension.to_ascii_lowercase())
+    }
+
+    fn from_assignments(assignments: &[CampaignAssignment]) -> Result<Self, String> {
+        match assignments
+            .first()
+            .map(|assignment| assignment.campaign_id.as_str())
+        {
+            Some(CAMPAIGN_ID) => Ok(Self::OpenXml),
+            Some(BINARY_CAMPAIGN_ID) => Ok(Self::Binary),
+            Some(id) => Err(format!("unknown Office PDF campaign {id}")),
+            None => Err("Office PDF campaign has no assignments".into()),
+        }
+    }
+}
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, Ord, PartialEq, PartialOrd, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -63,9 +113,11 @@ impl OfficeFamily {
 
     pub fn from_extension(extension: &str) -> Option<Self> {
         match extension.to_ascii_lowercase().as_str() {
-            "docx" | "docm" | "dotx" | "dotm" => Some(Self::Word),
-            "xlsx" | "xlsm" | "xltx" | "xltm" => Some(Self::Excel),
-            "pptx" | "pptm" | "ppsx" | "ppsm" | "potx" | "potm" => Some(Self::PowerPoint),
+            "doc" | "dot" | "docx" | "docm" | "dotx" | "dotm" => Some(Self::Word),
+            "xls" | "xlt" | "xlsx" | "xlsm" | "xltx" | "xltm" => Some(Self::Excel),
+            "ppt" | "pps" | "pot" | "pptx" | "pptm" | "ppsx" | "ppsm" | "potx" | "potm" => {
+                Some(Self::PowerPoint)
+            }
             _ => None,
         }
     }
@@ -366,12 +418,14 @@ impl CampaignPdfOptions {
         options.metadata.producer = self.metadata.producer.clone();
         options.metadata.creation_date = self.metadata.creation_date.map(pdf_date_time);
         if self.embed_campaign_attachment {
+            let campaign_id =
+                OfficeSourceFormat::from_path(Path::new(source_file_name)).campaign_id();
             options.attachments.push(PdfAttachment {
                 path: "ooxmlsdk-campaign.txt".to_string(),
                 mime_type: "text/plain".to_string(),
                 description: "OOXMLSDK configured golden assignment identity".to_string(),
                 association: PdfAttachmentAssociation::Data,
-                data: Arc::from(format!("{CAMPAIGN_ID}\n{source_key}\n").into_bytes()),
+                data: Arc::from(format!("{campaign_id}\n{source_key}\n").into_bytes()),
                 modification_date: self.metadata.creation_date.map(pdf_date_time),
                 compress: Some(true),
             });
@@ -639,7 +693,10 @@ impl CampaignAssignment {
         observed.validate(&self.environment_request())?;
         let mut options = self.requested_pdf_options()?;
         let reference_environment =
-            crate::office_reference_environment::ReferenceEnvironments::registered()?.get(
+            crate::office_reference_environment::ReferenceEnvironments::registered_for(
+                OfficeSourceFormat::from_extension(&self.source_extension),
+            )?
+            .get(
                 &record.environment_id,
                 &record.configuration_id,
                 &record.source_sha256,
@@ -1221,8 +1278,8 @@ struct CampaignHostProfile {
 }
 
 impl CampaignHostProfile {
-    fn load(root: &Path) -> Result<Self, String> {
-        let path = root.join("corpus_pdf_conv/environment.json");
+    fn load(root: &Path, format: OfficeSourceFormat) -> Result<Self, String> {
+        let path = root.join(format.directory()).join("environment.json");
         let value: serde_json::Value = serde_json::from_slice(&fs::read(&path).map_err(|e| {
             format!("capture the Office environment before generating a plan: {e}")
         })?)
@@ -1370,9 +1427,16 @@ fn office_page_range(range: Option<&str>) -> Result<(Option<u32>, Option<u32>), 
 }
 
 pub fn generate_campaign_assignments(root: &Path) -> Result<Vec<CampaignAssignment>, String> {
-    let host = CampaignHostProfile::load(root)?;
-    let sources = collect_campaign_sources(root)?;
-    if sources.len() != EXPECTED_ASSIGNMENT_COUNT {
+    generate_campaign_assignments_for(root, OfficeSourceFormat::OpenXml)
+}
+
+pub fn generate_campaign_assignments_for(
+    root: &Path,
+    format: OfficeSourceFormat,
+) -> Result<Vec<CampaignAssignment>, String> {
+    let host = CampaignHostProfile::load(root, format)?;
+    let sources = collect_campaign_sources(root, format)?;
+    if format == OfficeSourceFormat::OpenXml && sources.len() != EXPECTED_ASSIGNMENT_COUNT {
         return Err(format!(
             "campaign source count drifted: got {}, expected {EXPECTED_ASSIGNMENT_COUNT}",
             sources.len()
@@ -1606,7 +1670,9 @@ pub fn generate_campaign_assignments(root: &Path) -> Result<Vec<CampaignAssignme
             draft.requested.page_range = None;
         }
     }
-    apply_functional_coverage(&mut drafts)?;
+    if format == OfficeSourceFormat::OpenXml {
+        apply_functional_coverage(&mut drafts)?;
+    }
     let mut assignments = Vec::with_capacity(drafts.len());
     for mut draft in drafts {
         if draft
@@ -1670,7 +1736,7 @@ pub fn generate_campaign_assignments(root: &Path) -> Result<Vec<CampaignAssignme
         )?;
         assignments.push(CampaignAssignment {
             schema_version: CAMPAIGN_SCHEMA_VERSION,
-            campaign_id: CAMPAIGN_ID.to_string(),
+            campaign_id: format.campaign_id().to_owned(),
             assignment_algorithm: ASSIGNMENT_ALGORITHM.to_string(),
             seed: CAMPAIGN_SEED.to_string(),
             corpus: draft.source.corpus,
@@ -1689,7 +1755,9 @@ pub fn generate_campaign_assignments(root: &Path) -> Result<Vec<CampaignAssignme
             office: draft.office,
         });
     }
-    recovery::apply_overrides(root, &mut assignments)?;
+    if format == OfficeSourceFormat::OpenXml {
+        recovery::apply_overrides(root, &mut assignments)?;
+    }
     assignments.sort_by(|left, right| {
         (&left.family, &left.corpus, &left.file).cmp(&(&right.family, &right.corpus, &right.file))
     });
@@ -1782,7 +1850,7 @@ fn configuration_id(
     }
     let source_key = source.key();
     let json = serde_json::to_vec(&ConfigurationIdentity {
-        campaign_id: CAMPAIGN_ID,
+        campaign_id: OfficeSourceFormat::from_extension(&source.source_extension).campaign_id(),
         source: &source_key,
         source_sha256: &source.source_sha256,
         requested,
@@ -1821,11 +1889,18 @@ struct LocalExpectation {
     mode: String,
 }
 
-fn collect_campaign_sources(root: &Path) -> Result<Vec<SourceIdentity>, String> {
-    let recovered_sources = recovery::overrides(root)?
-        .into_iter()
-        .map(|assignment| assignment.source_key())
-        .collect::<BTreeSet<_>>();
+fn collect_campaign_sources(
+    root: &Path,
+    format: OfficeSourceFormat,
+) -> Result<Vec<SourceIdentity>, String> {
+    let recovered_sources = if format == OfficeSourceFormat::OpenXml {
+        recovery::overrides(root)?
+            .into_iter()
+            .map(|assignment| assignment.source_key())
+            .collect::<BTreeSet<_>>()
+    } else {
+        BTreeSet::new()
+    };
     let workspace_manifest_path = root.join("corpus-manifest.toml");
     let raw = fs::read_to_string(&workspace_manifest_path).map_err(|error| {
         format!(
@@ -1876,6 +1951,9 @@ fn collect_campaign_sources(root: &Path) -> Result<Vec<SourceIdentity>, String> 
                 continue;
             };
             let extension = extension.to_ascii_lowercase();
+            if OfficeSourceFormat::from_extension(&extension) != format {
+                continue;
+            }
             let Some(family) = OfficeFamily::from_extension(&extension) else {
                 continue;
             };
@@ -1892,7 +1970,8 @@ fn collect_campaign_sources(root: &Path) -> Result<Vec<SourceIdentity>, String> 
             // exact source identity is checked when recovery overrides are applied.
             let recovered_open_only = mode == "open_only"
                 && recovered_sources.contains(&format!("{corpus_name}/{relative}"));
-            if mode != "round_trip" && !recovered_open_only {
+            if format == OfficeSourceFormat::OpenXml && mode != "round_trip" && !recovered_open_only
+            {
                 continue;
             }
             let metadata = fs::metadata(path)
@@ -1973,13 +2052,14 @@ pub fn validate_assignments(
     root: &Path,
     assignments: &[CampaignAssignment],
 ) -> Result<PlanValidationSummary, String> {
-    if assignments.len() != EXPECTED_ASSIGNMENT_COUNT {
+    let format = OfficeSourceFormat::from_assignments(assignments)?;
+    if format == OfficeSourceFormat::OpenXml && assignments.len() != EXPECTED_ASSIGNMENT_COUNT {
         return Err(format!(
             "plan contains {} assignments, expected {EXPECTED_ASSIGNMENT_COUNT}",
             assignments.len()
         ));
     }
-    let host = CampaignHostProfile::load(root)?;
+    let host = CampaignHostProfile::load(root, format)?;
     let mut sources = BTreeSet::new();
     let mut configurations = BTreeSet::new();
     let mut family_assignments = BTreeMap::new();
@@ -1987,16 +2067,25 @@ pub fn validate_assignments(
     let mut previous = None;
     for assignment in assignments {
         if assignment.schema_version != CAMPAIGN_SCHEMA_VERSION
-            || assignment.campaign_id != CAMPAIGN_ID
+            || assignment.campaign_id != format.campaign_id()
             || assignment.assignment_algorithm != ASSIGNMENT_ALGORITHM
             || assignment.seed != CAMPAIGN_SEED
+            || OfficeSourceFormat::from_extension(&assignment.source_extension) != format
+            || OfficeFamily::from_extension(&assignment.source_extension) != Some(assignment.family)
         {
             return Err(format!(
                 "campaign metadata drift for {}",
                 assignment.source_key()
             ));
         }
-        recovery::validate_assignment_environment(root, assignment, &host.id)?;
+        if format == OfficeSourceFormat::OpenXml {
+            recovery::validate_assignment_environment(root, assignment, &host.id)?;
+        } else if assignment.reference_environment_id != host.id {
+            return Err(format!(
+                "binary Office environment drift for {}",
+                assignment.source_key()
+            ));
+        }
         if assignment.reference_time_zone != host.time_zone
             || assignment.requested.format_locale != host.format_locale
             || assignment.requested.document_language != host.document_language
@@ -2085,6 +2174,15 @@ pub fn validate_assignments(
             *pilot_family_assignments
                 .entry(assignment.family.as_str().to_string())
                 .or_insert(0) += 1;
+        }
+    }
+    if format == OfficeSourceFormat::Binary {
+        let expected = collect_campaign_sources(root, format)?
+            .into_iter()
+            .map(|source| source.key())
+            .collect::<BTreeSet<_>>();
+        if sources != expected {
+            return Err("binary Office plan differs from the corpus inventory".into());
         }
     }
     for family in OfficeFamily::ALL {
@@ -2316,10 +2414,11 @@ pub fn convert_campaign(
         );
     }
     let assignments = read_plan(plan_path)?;
+    let format = OfficeSourceFormat::from_assignments(&assignments)?;
     validate_assignments(root, &assignments)?;
     let selected = select_audit_assignments(assignments, selection)?;
 
-    let conversion_root = root.join("corpus_pdf_conv");
+    let conversion_root = root.join(format.directory());
     fs::create_dir_all(&conversion_root).map_err(|error| {
         format!(
             "could not create conversion root {}: {error}",
@@ -2351,7 +2450,13 @@ pub fn convert_campaign(
         .map_err(|error| format!("could not create {}: {error}", work_root.display()))?;
 
     let environment_path = work_root.join("environment.json");
-    probe_reference_environment(pwsh, &environment_script, &environment_path, &probe_sha256)?;
+    probe_reference_environment(
+        pwsh,
+        &environment_script,
+        &environment_path,
+        &probe_sha256,
+        format,
+    )?;
     let environment_bytes = fs::read(&environment_path)
         .map_err(|error| format!("could not read {}: {error}", environment_path.display()))?;
     let environment: EnvironmentDocument = serde_json::from_slice(&environment_bytes)
@@ -2360,9 +2465,9 @@ pub fn convert_campaign(
         return Err("reference environment id is not a SHA-256 value".to_string());
     }
 
-    let mut records = read_conversion_records(root)?;
+    let mut records = read_conversion_records_from(&conversion_root)?;
     let registered_environments =
-        crate::office_reference_environment::ReferenceEnvironments::load(root)?;
+        crate::office_reference_environment::ReferenceEnvironments::load_for(root, format)?;
     let promoted_environment_path = conversion_root.join("environment.json");
     if promoted_environment_path.exists() {
         let promoted_environment_bytes = fs::read(&promoted_environment_path).map_err(|error| {
@@ -2502,7 +2607,7 @@ pub fn convert_campaign(
                         (task.assignment.corpus.clone(), task.assignment.file.clone()),
                         record,
                     );
-                    write_conversion_manifests(root, &records)?;
+                    write_conversion_manifests_to(&conversion_root, &records)?;
                     println!(
                         "converted|{}|{}|attempt={}",
                         task.assignment.family,
@@ -2542,7 +2647,7 @@ pub fn convert_campaign(
                         (task.assignment.corpus.clone(), task.assignment.file.clone()),
                         record,
                     );
-                    write_conversion_manifests(root, &records)?;
+                    write_conversion_manifests_to(&conversion_root, &records)?;
                     println!(
                         "failed|{}|{}",
                         task.assignment.family,
@@ -2563,7 +2668,7 @@ pub fn convert_campaign(
                         (task.assignment.corpus.clone(), task.assignment.file.clone()),
                         record,
                     );
-                    write_conversion_manifests(root, &records)?;
+                    write_conversion_manifests_to(&conversion_root, &records)?;
                     println!(
                         "timeout|{}|{}",
                         task.assignment.family,
@@ -2586,9 +2691,17 @@ pub fn convert_campaign(
 }
 
 pub fn capture_campaign_environment(root: &Path, pwsh: &str) -> Result<(), String> {
-    let directory = root.join("corpus_pdf_conv");
+    capture_campaign_environment_for(root, pwsh, OfficeSourceFormat::OpenXml)
+}
+
+pub fn capture_campaign_environment_for(
+    root: &Path,
+    pwsh: &str,
+    format: OfficeSourceFormat,
+) -> Result<(), String> {
+    let directory = root.join(format.directory());
     fs::create_dir_all(&directory).map_err(|e| e.to_string())?;
-    if !read_conversion_records(root)?.is_empty() {
+    if !read_conversion_records_from(&directory)?.is_empty() {
         return Err("cannot replace a host capture after conversion receipts exist".into());
     }
     probe_reference_environment(
@@ -2596,6 +2709,7 @@ pub fn capture_campaign_environment(root: &Path, pwsh: &str) -> Result<(), Strin
         &root.join("scripts/probe_office_pdf_campaign_environment.ps1"),
         &directory.join("environment.json"),
         &sha256_file(&root.join("scripts/probe_office_pdf_options.ps1"))?,
+        format,
     )
 }
 
@@ -2628,6 +2742,7 @@ fn probe_reference_environment(
     script: &Path,
     output_path: &Path,
     probe_script_sha256: &str,
+    format: OfficeSourceFormat,
 ) -> Result<(), String> {
     let script = windows_path(script)?;
     let output_path = windows_path(output_path)?;
@@ -2644,6 +2759,8 @@ fn probe_reference_environment(
             &output_path,
             "-ProbeScriptSha256",
             probe_script_sha256,
+            "-CampaignId",
+            format.campaign_id(),
         ])
         .output()
         .map_err(|error| format!("could not start PowerShell environment probe: {error}"))?;
@@ -2800,7 +2917,7 @@ fn converted_record(
     let observed_pdf = observe_pdf(pdf)?;
     let output = format!("{}.pdf", assignment.file);
     let destination = root
-        .join("corpus_pdf_conv")
+        .join(OfficeSourceFormat::from_extension(&assignment.source_extension).directory())
         .join(&assignment.corpus)
         .join(&output);
     promote_bytes(&destination, pdf)?;
@@ -2945,8 +3062,9 @@ fn summarize_conversions(
     environment_id: String,
 ) -> Result<CampaignConversionSummary, String> {
     let assignments = read_plan(plan_path)?;
+    let format = OfficeSourceFormat::from_assignments(&assignments)?;
     let selected = select_audit_assignments(assignments, selection)?;
-    let records = read_conversion_records(root)?;
+    let records = read_conversion_records_from(&root.join(format.directory()))?;
     let mut converted = 0;
     let mut failed = 0;
     let mut timed_out = 0;
@@ -2985,15 +3103,19 @@ fn write_conversion_manifests(
     root: &Path,
     records: &BTreeMap<(String, String), CampaignConversionRecord>,
 ) -> Result<(), String> {
+    write_conversion_manifests_to(&root.join(OfficeSourceFormat::OpenXml.directory()), records)
+}
+
+fn write_conversion_manifests_to(
+    conversion_root: &Path,
+    records: &BTreeMap<(String, String), CampaignConversionRecord>,
+) -> Result<(), String> {
     let mut corpora = BTreeMap::<String, Vec<&CampaignConversionRecord>>::new();
     for ((corpus, _), record) in records {
         corpora.entry(corpus.clone()).or_default().push(record);
     }
     for (corpus, records) in corpora {
-        let path = root
-            .join("corpus_pdf_conv")
-            .join(corpus)
-            .join("manifest.jsonl");
+        let path = conversion_root.join(corpus).join("manifest.jsonl");
         write_json_lines(&path, &records)?;
     }
     Ok(())
@@ -3084,7 +3206,12 @@ fn one_line(message: &str) -> String {
 pub fn read_conversion_records(
     root: &Path,
 ) -> Result<BTreeMap<(String, String), CampaignConversionRecord>, String> {
-    let conversion_root = root.join("corpus_pdf_conv");
+    read_conversion_records_from(&root.join(OfficeSourceFormat::OpenXml.directory()))
+}
+
+fn read_conversion_records_from(
+    conversion_root: &Path,
+) -> Result<BTreeMap<(String, String), CampaignConversionRecord>, String> {
     let mut records = BTreeMap::new();
     if !conversion_root.is_dir() {
         return Err(format!(
@@ -3092,7 +3219,7 @@ pub fn read_conversion_records(
             conversion_root.display()
         ));
     }
-    for entry in fs::read_dir(&conversion_root)
+    for entry in fs::read_dir(conversion_root)
         .map_err(|error| format!("could not scan {}: {error}", conversion_root.display()))?
     {
         let entry = entry.map_err(|error| {
@@ -3361,7 +3488,7 @@ fn select_audit_assignments(
 ) -> Result<Vec<CampaignAssignment>, String> {
     let expected = match selection {
         CampaignAuditSelection::Pilot => PILOT_ASSIGNMENT_COUNT,
-        CampaignAuditSelection::Full => EXPECTED_ASSIGNMENT_COUNT,
+        CampaignAuditSelection::Full => assignments.len(),
         CampaignAuditSelection::ConfigurationIds(ids) => {
             if ids.is_empty() {
                 return Err("audit configuration selection is empty".to_string());
@@ -3407,12 +3534,18 @@ pub fn audit_campaign_selection(
         return Err("audit jobs must be positive".to_string());
     }
     let assignments = read_plan(plan_path)?;
+    let format = OfficeSourceFormat::from_assignments(&assignments)?;
     validate_assignments(root, &assignments)?;
     let selected = select_audit_assignments(assignments, &selection)?;
     let expected = selected.len();
-    let conversions = read_conversion_records(root)?;
-    let environments = crate::office_reference_environment::ReferenceEnvironments::load(root)?;
-    let work_root = root.join("target/office-pdf-campaign");
+    let conversion_root = root.join(format.directory());
+    let conversions = read_conversion_records_from(&conversion_root)?;
+    let environments =
+        crate::office_reference_environment::ReferenceEnvironments::load_for(root, format)?;
+    let work_root = match format {
+        OfficeSourceFormat::OpenXml => root.join("target/office-pdf-campaign"),
+        OfficeSourceFormat::Binary => root.join("target/office-binary-pdf-campaign"),
+    };
     let selection_name = match selection {
         CampaignAuditSelection::Pilot => "bootstrap",
         CampaignAuditSelection::Full => "full",
@@ -3438,8 +3571,7 @@ pub fn audit_campaign_selection(
         validate_conversion_record(&assignment, conversion)?;
         validate_audit_reference_environment(&environments, conversion)?;
         if conversion.status == "converted" {
-            let golden_path = root
-                .join("corpus_pdf_conv")
+            let golden_path = conversion_root
                 .join(&assignment.corpus)
                 .join(&conversion.output);
             let golden = fs::read(&golden_path).map_err(|error| {
@@ -3960,6 +4092,7 @@ pub fn prepare_audit_one(
     task_path: &Path,
 ) -> Result<(), String> {
     let assignments = read_plan(plan_path)?;
+    let format = OfficeSourceFormat::from_assignments(&assignments)?;
     validate_assignments(root, &assignments)?;
     let assignment = assignments
         .into_iter()
@@ -3969,7 +4102,8 @@ pub fn prepare_audit_one(
                 "configured audit plan has no assignment with configuration ID {configuration_id}"
             )
         })?;
-    let conversions = read_conversion_records(root)?;
+    let conversion_root = root.join(format.directory());
+    let conversions = read_conversion_records_from(&conversion_root)?;
     let key = (assignment.corpus.clone(), assignment.file.clone());
     let conversion = conversions.get(&key).cloned().ok_or_else(|| {
         format!(
@@ -3978,7 +4112,8 @@ pub fn prepare_audit_one(
         )
     })?;
     validate_conversion_record(&assignment, &conversion)?;
-    let environments = crate::office_reference_environment::ReferenceEnvironments::load(root)?;
+    let environments =
+        crate::office_reference_environment::ReferenceEnvironments::load_for(root, format)?;
     validate_audit_reference_environment(&environments, &conversion)?;
     if conversion.status != "converted" {
         return Err(format!(
@@ -3987,8 +4122,7 @@ pub fn prepare_audit_one(
             conversion.status
         ));
     }
-    let golden_path = root
-        .join("corpus_pdf_conv")
+    let golden_path = conversion_root
         .join(&assignment.corpus)
         .join(&conversion.output);
     let golden = fs::read(&golden_path).map_err(|error| {
@@ -4799,7 +4933,9 @@ mod tests {
         let root = crate::workspace_root();
         let assignments = read_plan(&root.join("corpus_pdf_conv/plan.jsonl")).unwrap();
         let records = read_conversion_records(&root).unwrap();
-        let original_environment_id = CampaignHostProfile::load(&root).unwrap().id;
+        let original_environment_id = CampaignHostProfile::load(&root, OfficeSourceFormat::OpenXml)
+            .unwrap()
+            .id;
         let assignment = assignments
             .iter()
             .find(|assignment| {

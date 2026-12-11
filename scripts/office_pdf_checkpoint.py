@@ -16,15 +16,15 @@ from audit_office_pdf_pass_union import read_rows, sha256, validate_results
 
 SUITE = Path(__file__).resolve().parents[1]
 PLAN = SUITE / "corpus_pdf_conv/plan.jsonl"
-CHECKPOINT = SUITE / "docs/ooxmlsdk-pdf-test/campaign-checkpoint.tsv"
+DOCS = SUITE / "docs/ooxmlsdk-pdf-test"
 FIELDS = ("configuration_id", "corpus", "file", "family")
 
 
-def verify_registered_task(binary, task):
+def verify_registered_task(binary, task, plan=PLAN):
     """Keep diagnostic option overrides out of the published campaign progress."""
     with tempfile.TemporaryDirectory() as directory:
         registered = Path(directory) / "task.json"
-        subprocess.run([binary, "prepare-audit-one", "--configuration-id",
+        subprocess.run([binary, "prepare-audit-one", "--plan", plan, "--configuration-id",
                         task["assignment"]["configuration_id"], "--task", registered],
                        cwd=SUITE, check=True, stdout=subprocess.DEVNULL)
         if task != json.loads(registered.read_text()):
@@ -42,7 +42,7 @@ def confirmed_passes(rows, plan):
     return set(keys)
 
 
-def save(args, plan, digest):
+def save(args, plan, digest, checkpoint):
     full = validate_results(read_rows(args.full), list(plan.values()), full=True)
     protected = confirmed_passes(read_rows(args.protected), plan)
     additions = confirmed_passes(read_rows(args.additions), plan)
@@ -57,13 +57,13 @@ def save(args, plan, digest):
         lines.append(f"{key[:8]}\t{full[key]['verdict']}\t{int(key in protected)}\t{int(key in additions)}")
     body = "\n".join(lines) + "\n"
     checksum = hashlib.sha256(body.encode()).hexdigest()
-    with tempfile.NamedTemporaryFile(mode="w", dir=CHECKPOINT.parent, delete=False) as stage:
+    with tempfile.NamedTemporaryFile(mode="w", dir=checkpoint.parent, delete=False) as stage:
         stage.write(f"# plan_sha256 {digest}\n# rows_sha256 {checksum}\n{body}")
-    Path(stage.name).replace(CHECKPOINT)
+    Path(stage.name).replace(checkpoint)
 
 
-def checkpoint_rows(plan, digest):
-    header, checksum, body = CHECKPOINT.read_text().split("\n", 2)
+def checkpoint_rows(plan, digest, checkpoint):
+    header, checksum, body = checkpoint.read_text().split("\n", 2)
     columns, *lines = body.splitlines()
     if (header != f"# plan_sha256 {digest}"
             or checksum != f"# rows_sha256 {hashlib.sha256(body.encode()).hexdigest()}"
@@ -91,24 +91,16 @@ def checkpoint_rows(plan, digest):
     return files
 
 
-def restore(args, plan, digest):
-    files = checkpoint_rows(plan, digest)
+def restore(args, plan, digest, checkpoint):
+    files = checkpoint_rows(plan, digest, checkpoint)
     args.output.mkdir(parents=True, exist_ok=False)
     for name, rows in files.items():
         (args.output / f"{name}.jsonl").write_text("".join(json.dumps(row) + "\n" for row in rows))
     print(", ".join(f"{name} {len(rows)}" for name, rows in files.items()))
 
 
-def verify_progress(plan, digest):
-    progress = CHECKPOINT.with_name("corpus_pdf_conv.md")
-    files = checkpoint_rows(plan, digest)
-    latest = Path("/tmp/ab.png")
-    with latest.with_suffix(".lock").open() as lock:
-        fcntl.flock(lock, fcntl.LOCK_SH)
-        document = progress.read_text()
-        receipt = json.loads(latest.with_suffix(".json").read_text())
-        if sha256(latest) != receipt["image_sha256"]:
-            raise ValueError("latest comparison image differs from its receipt")
+def verify_progress(plan, digest, plan_path, checkpoint, progress, reference_root):
+    files = checkpoint_rows(plan, digest, checkpoint)
 
     def row(label):
         matches = [line for line in document.splitlines() if line.startswith(f"| {label} |")]
@@ -125,6 +117,18 @@ def verify_progress(plan, digest):
         if not link:
             raise ValueError(f"missing evidence link for {label}")
         return progress.parent / link[1].strip("<>")
+
+    with Path("/tmp/ab.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_SH)
+        document = progress.read_text()
+        current = row("Current configuration")
+        latest = linked_path(current, "Latest comparison")
+        record = linked_path(current, "Build and case")
+        if record != latest.with_suffix(".json"):
+            raise ValueError("current configuration must link to a paired comparison and receipt")
+        receipt = json.loads(record.read_text())
+        if sha256(latest) != receipt["image_sha256"]:
+            raise ValueError("latest comparison image differs from its receipt")
 
     destinations = re.findall(r"\[[^]\n]+\]\((<[^>\n]+>|[^)\n]+)\)", document)
     for destination in destinations:
@@ -152,10 +156,6 @@ def verify_progress(plan, digest):
     protected_ids = confirmed_passes(read_rows(linked_path(protected, "Configurations")), plan)
     if protected_ids != {r["configuration_id"] for r in files["current-pass-union"]}:
         raise ValueError("linked protected set differs from repository checkpoint")
-    current = row("Current configuration")
-    if (linked_path(current, "Latest comparison") != latest
-            or linked_path(current, "Build and case") != latest.with_suffix(".json")):
-        raise ValueError("current configuration must link to the published comparison and receipt")
     key = receipt["configuration_id"]
     source = plan[key]
     audit_path = Path(receipt["audit"])
@@ -178,10 +178,10 @@ def verify_progress(plan, digest):
         if sha256(task_path) != receipt["task_sha256"] or sha256(audit_path) != receipt["audit_sha256"]:
             raise ValueError("published task or audit has changed")
         task = json.loads(task_path.read_text())
-        verify_registered_task(SUITE / "target" / receipt["profile"] / "office_pdf_campaign", task)
+        verify_registered_task(Path(receipt["runtime_binary"]), task, plan_path)
         if (any(task["assignment"][field] != source[field] for field in FIELDS)
                 or task["conversion"]["configuration_id"] != key
-                or Path(receipt["golden"]) != SUITE / "corpus_pdf_conv" / source["corpus"] / task["conversion"]["output"]):
+                or Path(receipt["golden"]) != reference_root / source["corpus"] / task["conversion"]["output"]):
             raise ValueError("published task does not match the reference PDF and campaign configuration")
         if "[Case audit](" not in current and linked_path(current, "Case evidence").resolve() != task_path.with_name("notes.md"):
             raise ValueError("current configuration links to another case's notes")
@@ -216,6 +216,7 @@ def verify_progress(plan, digest):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--plan", type=Path, default=PLAN, help="campaign plan (defaults to the OOXML plan)")
     commands = parser.add_subparsers(dest="command", required=True)
     refresh = commands.add_parser("save", help="refresh from the verified full results and ledgers")
     for name in ("full", "protected", "additions"):
@@ -225,18 +226,30 @@ def main():
     recover.add_argument("output", type=Path, help="new output directory")
     commands.add_parser("verify", help="check the live progress page against its evidence and checkpoint")
     args = parser.parse_args()
-    plan_bytes = PLAN.read_bytes()
+    plan_path = args.plan.resolve()
+    plan_bytes = plan_path.read_bytes()
     rows = [json.loads(line) for line in plan_bytes.splitlines() if line.strip()]
     plan = {row["configuration_id"]: row for row in rows}
     if len({key[:8] for key in plan}) != len(rows):
         raise ValueError("configuration prefixes must identify unique plan rows")
+    campaigns = {row["campaign_id"] for row in rows}
+    if campaigns == {"office-ooxml-pdf-options-v2"}:
+        checkpoint = DOCS / "campaign-checkpoint.tsv"
+        progress = DOCS / "corpus_pdf_conv.md"
+        reference_root = SUITE / "corpus_pdf_conv"
+    elif campaigns == {"office-binary-pdf-options-v2"}:
+        checkpoint = DOCS / "legacy-campaign-checkpoint.tsv"
+        progress = DOCS / "legacy-office-pdf.md"
+        reference_root = SUITE / "corpus_legacy_pdf_conv"
+    else:
+        raise ValueError(f"expected one registered campaign in {plan_path}")
     digest = hashlib.sha256(plan_bytes).hexdigest()
     if args.command == "save":
-        save(args, plan, digest)
+        save(args, plan, digest, checkpoint)
     elif args.command == "restore":
-        restore(args, plan, digest)
+        restore(args, plan, digest, checkpoint)
     else:
-        verify_progress(plan, digest)
+        verify_progress(plan, digest, plan_path, checkpoint, progress, reference_root)
 
 
 if __name__ == "__main__":

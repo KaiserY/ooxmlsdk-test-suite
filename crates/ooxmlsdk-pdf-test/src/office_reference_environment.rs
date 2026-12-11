@@ -9,6 +9,8 @@ use std::sync::OnceLock;
 use serde::Deserialize;
 use serde_json::Value;
 
+use crate::office_pdf_campaign::OfficeSourceFormat;
+
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct ApprovedReference {
@@ -44,16 +46,26 @@ fn is_sha256(value: &str) -> bool {
 }
 
 impl ReferenceEnvironments {
-    pub(crate) fn registered() -> Result<&'static Self, String> {
+    pub(crate) fn registered_for(format: OfficeSourceFormat) -> Result<&'static Self, String> {
         static ENVIRONMENTS: OnceLock<Result<ReferenceEnvironments, String>> = OnceLock::new();
-        ENVIRONMENTS
-            .get_or_init(|| Self::load(&crate::workspace_root()))
+        static BINARY_ENVIRONMENTS: OnceLock<Result<ReferenceEnvironments, String>> =
+            OnceLock::new();
+        let entries = match format {
+            OfficeSourceFormat::OpenXml => &ENVIRONMENTS,
+            OfficeSourceFormat::Binary => &BINARY_ENVIRONMENTS,
+        };
+        entries
+            .get_or_init(|| Self::load_for(&crate::workspace_root(), format))
             .as_ref()
             .map_err(Clone::clone)
     }
 
     pub(crate) fn load(root: &Path) -> Result<Self, String> {
-        let conversion_root = root.join("corpus_pdf_conv");
+        Self::load_for(root, OfficeSourceFormat::OpenXml)
+    }
+
+    pub(crate) fn load_for(root: &Path, format: OfficeSourceFormat) -> Result<Self, String> {
+        let conversion_root = root.join(format.directory());
         let mut result = Self::default();
         result.insert_file(&conversion_root.join("environment.json"), true)?;
         let revisions = conversion_root.join("environments");

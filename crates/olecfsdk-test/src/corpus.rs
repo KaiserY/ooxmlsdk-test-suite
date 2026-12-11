@@ -65,8 +65,7 @@ struct AuditSpec<'a> {
     domain: CoverageDomain,
     extensions: &'a [&'a str],
     exclusion_tests: &'a [&'a str],
-    strict: fn(&[u8]) -> Attempt,
-    compatible: fn(&[u8]) -> Attempt,
+    round_trip: fn(&[u8]) -> (Attempt, bool),
     record_metrics: fn(&[u8], &mut CoverageCategoryReport),
 }
 
@@ -80,8 +79,7 @@ pub fn audit_classic_office_file_roots() -> Result<CoverageReport, String> {
             domain: CoverageDomain::Cfb,
             extensions: &["doc", "dot", "xls", "xlt", "ppt", "pps", "pot"],
             exclusion_tests: &["cfb_roundtrip"],
-            strict: attempt_cfb_strict,
-            compatible: attempt_cfb_compatible,
+            round_trip: attempt_cfb,
             record_metrics: record_cfb_metrics,
         },
         &mut report,
@@ -92,8 +90,7 @@ pub fn audit_classic_office_file_roots() -> Result<CoverageReport, String> {
             domain: CoverageDomain::Doc,
             extensions: &["doc"],
             exclusion_tests: &["doc_fib_roundtrip"],
-            strict: attempt_doc_strict,
-            compatible: attempt_doc_compatible,
+            round_trip: attempt_doc,
             record_metrics: record_doc_metrics,
         },
         &mut report,
@@ -104,8 +101,7 @@ pub fn audit_classic_office_file_roots() -> Result<CoverageReport, String> {
             domain: CoverageDomain::Xls,
             extensions: &["xls", "xlt"],
             exclusion_tests: &["xls_biff_roundtrip"],
-            strict: attempt_xls_strict,
-            compatible: attempt_xls_compatible,
+            round_trip: attempt_xls,
             record_metrics: record_xls_metrics,
         },
         &mut report,
@@ -116,8 +112,7 @@ pub fn audit_classic_office_file_roots() -> Result<CoverageReport, String> {
             domain: CoverageDomain::Ppt,
             extensions: &["ppt"],
             exclusion_tests: &["cfb_roundtrip", "ppt_record_roundtrip"],
-            strict: attempt_ppt_strict,
-            compatible: attempt_ppt_compatible,
+            round_trip: attempt_ppt,
             record_metrics: record_ppt_metrics,
         },
         &mut report,
@@ -713,10 +708,10 @@ fn forms_parent_class_name(storage: &ParentControlStorage) -> &'static str {
 }
 
 fn record_xls_activex_metrics(bytes: &[u8], category: &mut CoverageCategoryReport) {
-    let Ok(outcome) = XlsFile::from_bytes_compatible(bytes) else {
+    let Ok(outcome) = XlsFile::from_bytes(bytes) else {
         return;
     };
-    let file = outcome.value;
+    let file = outcome;
     let inventory = file.storages_and_streams_compatible();
     for entry in inventory.by_role(XlsFileEntryRole::ControlStream) {
         increment_metric(category, "activex.control_streams", 1);
@@ -817,10 +812,10 @@ fn audit_office_art(corpus: &Path, report: &mut CoverageReport) {
         let Ok(bytes) = corpus_bytes(&path) else {
             continue;
         };
-        let Ok(outcome) = DocFile::from_bytes_compatible(&bytes) else {
+        let Ok(outcome) = DocFile::from_bytes(&bytes) else {
             continue;
         };
-        let Some(content) = outcome.value.table.office_art.as_ref() else {
+        let Some(content) = outcome.table.office_art.as_ref() else {
             continue;
         };
         audit_doc_office_art_tree(category, &content.value.drawing_group);
@@ -833,10 +828,10 @@ fn audit_office_art(corpus: &Path, report: &mut CoverageReport) {
         let Ok(bytes) = corpus_bytes(&path) else {
             continue;
         };
-        let Ok(outcome) = XlsFile::from_bytes_compatible(&bytes) else {
+        let Ok(outcome) = XlsFile::from_bytes(&bytes) else {
             continue;
         };
-        for workbook in outcome.value.workbooks.iter() {
+        for workbook in outcome.workbooks.iter() {
             for record in &workbook.tree.stream.records {
                 match &record.data {
                     BiffRecordData::MsoDrawingGroup(value) | BiffRecordData::MsoDrawing(value) => {
@@ -872,10 +867,10 @@ fn audit_office_art(corpus: &Path, report: &mut CoverageReport) {
         let Ok(bytes) = corpus_bytes(&path) else {
             continue;
         };
-        let Ok(outcome) = PptFile::from_bytes_compatible(&bytes) else {
+        let Ok(outcome) = PptFile::from_bytes(&bytes) else {
             continue;
         };
-        outcome.value.document.records.visit(&mut |record| {
+        outcome.document.records.visit(&mut |record| {
             if let PptRecordData::OfficeArt(value) = &record.data {
                 audit_complete_office_art(
                     category,
@@ -886,7 +881,7 @@ fn audit_office_art(corpus: &Path, report: &mut CoverageReport) {
                 );
             }
         });
-        if let Some(pictures) = &outcome.value.pictures {
+        if let Some(pictures) = &outcome.pictures {
             match pictures.as_ref() {
                 PicturesStream::Complete(value) => audit_complete_office_art(
                     category,
@@ -923,7 +918,7 @@ fn audit_complete_office_art(
     let bytes = match stream.to_bytes() {
         Ok(bytes) => bytes,
         Err(error) => {
-            record_office_art_attempt(
+            record_round_trip_attempt(
                 category,
                 Attempt::RoundTripFailed(error.to_string()),
                 compatible,
@@ -964,7 +959,7 @@ fn audit_complete_office_art(
         },
         Err(error) => Attempt::RoundTripFailed(error.to_string()),
     };
-    record_office_art_attempt(category, attempt, compatible);
+    record_round_trip_attempt(category, attempt, compatible);
 }
 
 fn audit_partial_office_art(
@@ -1004,7 +999,7 @@ fn audit_partial_office_art(
     let bytes = match stream.to_bytes() {
         Ok(bytes) => bytes,
         Err(error) => {
-            record_office_art_attempt(category, Attempt::RoundTripFailed(error.to_string()), true);
+            record_round_trip_attempt(category, Attempt::RoundTripFailed(error.to_string()), true);
             return;
         }
     };
@@ -1028,10 +1023,10 @@ fn audit_partial_office_art(
         },
         Err(error) => Attempt::RoundTripFailed(error.to_string()),
     };
-    record_office_art_attempt(category, attempt, true);
+    record_round_trip_attempt(category, attempt, true);
 }
 
-fn record_office_art_attempt(
+fn record_round_trip_attempt(
     category: &mut CoverageCategoryReport,
     attempt: Attempt,
     compatible: bool,
@@ -1186,36 +1181,8 @@ fn audit_domain(
             }
         };
         (spec.record_metrics)(&bytes, category);
-        match (spec.strict)(&bytes) {
-            Attempt::RoundTripped => {
-                category.counts.strict += 1;
-                category.counts.round_tripped += 1;
-            }
-            Attempt::RoundTripFailed(reason) => {
-                category.counts.strict += 1;
-                *category
-                    .round_trip_failure_reasons
-                    .entry(reason)
-                    .or_default() += 1;
-            }
-            Attempt::Rejected(_) => match (spec.compatible)(&bytes) {
-                Attempt::RoundTripped => {
-                    category.counts.compatible += 1;
-                    category.counts.round_tripped += 1;
-                }
-                Attempt::RoundTripFailed(reason) => {
-                    category.counts.compatible += 1;
-                    *category
-                        .round_trip_failure_reasons
-                        .entry(reason)
-                        .or_default() += 1;
-                }
-                Attempt::Rejected(reason) => {
-                    category.counts.rejected += 1;
-                    *category.rejection_reasons.entry(reason).or_default() += 1;
-                }
-            },
-        }
+        let (attempt, recovered) = (spec.round_trip)(&bytes);
+        record_round_trip_attempt(category, attempt, recovered);
     }
     Ok(())
 }
@@ -1283,10 +1250,10 @@ fn record_cfb_metrics(bytes: &[u8], category: &mut CoverageCategoryReport) {
 
 fn record_doc_metrics(bytes: &[u8], category: &mut CoverageCategoryReport) {
     increment_metric(category, "audited_input_bytes", bytes.len() as u64);
-    let Ok(outcome) = DocFile::from_bytes_compatible(bytes) else {
+    let Ok(outcome) = DocFile::from_bytes(bytes) else {
         return;
     };
-    let file = &outcome.value;
+    let file = &outcome;
     record_doc_typed_nodes(
         category,
         "text_piece",
@@ -1595,21 +1562,20 @@ fn metric_component(value: &str) -> String {
 
 fn record_xls_metrics(bytes: &[u8], category: &mut CoverageCategoryReport) {
     increment_metric(category, "audited_input_bytes", bytes.len() as u64);
-    let Ok(outcome) = XlsFile::from_bytes_compatible(bytes) else {
+    let Ok(outcome) = XlsFile::from_bytes(bytes) else {
         return;
     };
-    increment_metric(category, "workbooks", outcome.value.workbooks.len() as u64);
+    increment_metric(category, "workbooks", outcome.workbooks.len() as u64);
     increment_metric(
         category,
         "biff_records",
         outcome
-            .value
             .workbooks
             .iter()
             .map(|workbook| workbook.tree.stream.records.len() as u64)
             .sum(),
     );
-    for workbook in outcome.value.workbooks.iter() {
+    for workbook in outcome.workbooks.iter() {
         let legacy = !workbook.tree.stream.is_biff8();
         for record in &workbook.tree.stream.records {
             record_xls_disposition(category, &record.data, legacy);
@@ -1620,7 +1586,6 @@ fn record_xls_metrics(bytes: &[u8], category: &mut CoverageCategoryReport) {
         category,
         "biff_substreams",
         outcome
-            .value
             .workbooks
             .iter()
             .map(|workbook| workbook.tree.substreams.len() as u64)
@@ -1675,16 +1640,16 @@ fn record_xls_formula_metrics(category: &mut CoverageCategoryReport, data: &Biff
 
 fn record_ppt_metrics(bytes: &[u8], category: &mut CoverageCategoryReport) {
     increment_metric(category, "audited_input_bytes", bytes.len() as u64);
-    let Ok(outcome) = PptFile::from_bytes_compatible(bytes) else {
+    let Ok(outcome) = PptFile::from_bytes(bytes) else {
         return;
     };
     let mut record_count = 0u64;
-    outcome.value.document.records.visit(&mut |record| {
+    outcome.document.records.visit(&mut |record| {
         record_count += 1;
         record_ppt_disposition(category, &record.data);
     });
     increment_metric(category, "records", record_count);
-    if let Some(pictures) = &outcome.value.pictures {
+    if let Some(pictures) = &outcome.pictures {
         let picture_records = match pictures.as_ref() {
             PicturesStream::Complete(stream) => stream.records.len(),
             PicturesStream::Compatibility { stream, .. } => stream.records.len(),
@@ -1905,120 +1870,70 @@ fn record_ppt_disposition(category: &mut CoverageCategoryReport, data: &PptRecor
     increment_disposition(category, disposition, "records", 1);
 }
 
-fn attempt_cfb_strict(bytes: &[u8]) -> Attempt {
-    let file = match CompoundFile::from_bytes_strict(bytes) {
-        Ok(file) => file,
-        Err(error) => return Attempt::Rejected(error.to_string()),
-    };
-    round_trip_cfb(file)
-}
-
-fn attempt_cfb_compatible(bytes: &[u8]) -> Attempt {
+fn attempt_cfb(bytes: &[u8]) -> (Attempt, bool) {
     let file = match CompoundFile::from_bytes(bytes) {
         Ok(file) => file,
-        Err(error) => return Attempt::Rejected(error.to_string()),
+        Err(error) => return (Attempt::Rejected(error.to_string()), false),
     };
-    round_trip_cfb(file)
+    let recovered = file.validate_strict().is_err();
+    let result = file
+        .to_bytes()
+        .and_then(|bytes| CompoundFile::from_vec(bytes))
+        .and_then(|reopened| {
+            reopened.validate_strict()?;
+            if file.logical_eq(&reopened) {
+                Ok(())
+            } else {
+                Err(olecfsdk::Error::invalid(0, "logical CFB tree changed"))
+            }
+        });
+    (round_trip_verdict(result), recovered)
 }
 
-fn round_trip_cfb(file: CompoundFile) -> Attempt {
-    let saved = match file.to_bytes() {
-        Ok(saved) => saved,
-        Err(error) => return Attempt::RoundTripFailed(error.to_string()),
-    };
-    match CompoundFile::from_bytes_strict(&saved) {
-        Ok(reopened) if file.logical_eq(&reopened) => Attempt::RoundTripped,
-        Ok(_) => Attempt::RoundTripFailed("logical CFB tree changed".to_owned()),
-        Err(error) => Attempt::RoundTripFailed(error.to_string()),
-    }
+fn attempt_doc(bytes: &[u8]) -> (Attempt, bool) {
+    attempt_file(
+        bytes,
+        DocFile::from_bytes,
+        DocFile::to_bytes,
+        DocFile::diagnostics,
+    )
 }
 
-fn attempt_doc_strict(bytes: &[u8]) -> Attempt {
-    let file = match DocFile::from_bytes(bytes) {
+fn attempt_xls(bytes: &[u8]) -> (Attempt, bool) {
+    attempt_file(
+        bytes,
+        XlsFile::from_bytes,
+        XlsFile::to_bytes,
+        XlsFile::diagnostics,
+    )
+}
+
+fn attempt_ppt(bytes: &[u8]) -> (Attempt, bool) {
+    attempt_file(
+        bytes,
+        PptFile::from_bytes,
+        PptFile::to_bytes,
+        PptFile::diagnostics,
+    )
+}
+
+fn attempt_file<T>(
+    bytes: &[u8],
+    read: fn(&[u8]) -> olecfsdk::Result<T>,
+    save: fn(&T) -> olecfsdk::Result<Vec<u8>>,
+    diagnostics: fn(&T) -> &[olecfsdk::ParseDiagnostic],
+) -> (Attempt, bool) {
+    let file = match read(bytes) {
         Ok(file) => file,
-        Err(error) => return Attempt::Rejected(error.to_string()),
+        Err(error) => return (Attempt::Rejected(error.to_string()), false),
     };
-    let saved = match file.to_bytes() {
-        Ok(saved) => saved,
-        Err(error) => return Attempt::RoundTripFailed(error.to_string()),
-    };
-    match DocFile::from_bytes(&saved) {
-        Ok(_) => Attempt::RoundTripped,
-        Err(error) => Attempt::RoundTripFailed(error.to_string()),
-    }
+    let result = save(&file).and_then(|saved| read(&saved)).map(drop);
+    (round_trip_verdict(result), !diagnostics(&file).is_empty())
 }
 
-fn attempt_doc_compatible(bytes: &[u8]) -> Attempt {
-    let file = match DocFile::from_bytes_compatible(bytes) {
-        Ok(outcome) => outcome.value,
-        Err(error) => return Attempt::Rejected(error.to_string()),
-    };
-    let saved = match file.to_bytes_preserving_compatibility() {
-        Ok(saved) => saved,
-        Err(error) => return Attempt::RoundTripFailed(error.to_string()),
-    };
-    match DocFile::from_bytes_compatible(&saved) {
-        Ok(_) => Attempt::RoundTripped,
-        Err(error) => Attempt::RoundTripFailed(error.to_string()),
-    }
-}
-
-fn attempt_xls_strict(bytes: &[u8]) -> Attempt {
-    let file = match XlsFile::from_bytes(bytes) {
-        Ok(file) => file,
-        Err(error) => return Attempt::Rejected(error.to_string()),
-    };
-    let saved = match file.to_bytes() {
-        Ok(saved) => saved,
-        Err(error) => return Attempt::RoundTripFailed(error.to_string()),
-    };
-    match XlsFile::from_bytes(&saved) {
-        Ok(_) => Attempt::RoundTripped,
-        Err(error) => Attempt::RoundTripFailed(error.to_string()),
-    }
-}
-
-fn attempt_xls_compatible(bytes: &[u8]) -> Attempt {
-    let file = match XlsFile::from_bytes_compatible(bytes) {
-        Ok(outcome) => outcome.value,
-        Err(error) => return Attempt::Rejected(error.to_string()),
-    };
-    let saved = match file.to_bytes_preserving_compatibility() {
-        Ok(saved) => saved,
-        Err(error) => return Attempt::RoundTripFailed(error.to_string()),
-    };
-    match XlsFile::from_bytes_compatible(&saved) {
-        Ok(_) => Attempt::RoundTripped,
-        Err(error) => Attempt::RoundTripFailed(error.to_string()),
-    }
-}
-
-fn attempt_ppt_strict(bytes: &[u8]) -> Attempt {
-    let file = match PptFile::from_bytes(bytes) {
-        Ok(file) => file,
-        Err(error) => return Attempt::Rejected(error.to_string()),
-    };
-    let saved = match file.to_bytes() {
-        Ok(saved) => saved,
-        Err(error) => return Attempt::RoundTripFailed(error.to_string()),
-    };
-    match PptFile::from_bytes(&saved) {
-        Ok(_) => Attempt::RoundTripped,
-        Err(error) => Attempt::RoundTripFailed(error.to_string()),
-    }
-}
-
-fn attempt_ppt_compatible(bytes: &[u8]) -> Attempt {
-    let file = match PptFile::from_bytes_compatible(bytes) {
-        Ok(outcome) => outcome.value,
-        Err(error) => return Attempt::Rejected(error.to_string()),
-    };
-    let saved = match file.to_bytes_preserving_compatibility() {
-        Ok(saved) => saved,
-        Err(error) => return Attempt::RoundTripFailed(error.to_string()),
-    };
-    match PptFile::from_bytes_compatible(&saved) {
-        Ok(_) => Attempt::RoundTripped,
+fn round_trip_verdict(result: olecfsdk::Result<()>) -> Attempt {
+    match result {
+        Ok(()) => Attempt::RoundTripped,
         Err(error) => Attempt::RoundTripFailed(error.to_string()),
     }
 }

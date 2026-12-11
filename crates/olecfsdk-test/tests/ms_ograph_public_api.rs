@@ -52,17 +52,10 @@ fn bound_sheet_offset(file: &OgraphFile) -> u32 {
 #[test]
 fn microsoft_graph_8_root_round_trips_and_relayouts_the_embedded_chart() {
     let bytes = graph_object_bytes();
-    let strict_error =
-        OgraphFile::from_bytes(&bytes).expect_err("historical Label id is nonstrict");
-    assert!(
-        strict_error.to_string().contains("Label") && strict_error.to_string().contains("0x0004"),
-        "unexpected strict diagnostic: {strict_error}"
-    );
-
-    let outcome = OgraphFile::from_bytes_compatible(&bytes).expect("open typed Graph 8 root");
+    let outcome = OgraphFile::from_bytes(&bytes).expect("open typed Graph 8 root");
     assert!(
         outcome
-            .diagnostics
+            .diagnostics()
             .iter()
             .any(|diagnostic| diagnostic.structure == "Label"
                 && diagnostic.message.contains("0x0004")),
@@ -70,7 +63,6 @@ fn microsoft_graph_8_root_round_trips_and_relayouts_the_embedded_chart() {
     );
     assert!(
         !outcome
-            .value
             .workbook
             .records
             .iter()
@@ -78,7 +70,6 @@ fn microsoft_graph_8_root_round_trips_and_relayouts_the_embedded_chart() {
         "every record in the Microsoft-produced Graph fixture must have a typed implementation"
     );
     let labels = outcome
-        .value
         .workbook
         .records
         .iter()
@@ -90,7 +81,6 @@ fn microsoft_graph_8_root_round_trips_and_relayouts_the_embedded_chart() {
     assert!(labels.iter().any(|label| label == "1st Qtr"), "{labels:?}");
     assert_eq!(
         outcome
-            .value
             .workbook
             .records
             .iter()
@@ -101,9 +91,8 @@ fn microsoft_graph_8_root_round_trips_and_relayouts_the_embedded_chart() {
             .count(),
         4
     );
-    assert!(!outcome.value.workbook.groups().unwrap().groups.is_empty());
+    assert!(!outcome.workbook.groups().unwrap().groups.is_empty());
     let chart = outcome
-        .value
         .workbook
         .chart()
         .expect("resolve Graph datasheet, series, and chart-group relationships");
@@ -199,32 +188,25 @@ fn microsoft_graph_8_root_round_trips_and_relayouts_the_embedded_chart() {
         "Graph BRAI/category resolution omitted the quarter labels: {:?}",
         chart.series
     );
-    assert_eq!(
-        bound_sheet_offset(&outcome.value),
-        chart_bof_offset(&outcome.value)
-    );
+    assert_eq!(bound_sheet_offset(&outcome), chart_bof_offset(&outcome));
 
-    let rebuilt = outcome
-        .value
-        .to_compound_file_preserving_compatibility()
-        .expect("rebuild Graph CFB");
+    let rebuilt = outcome.to_compound_file().expect("rebuild Graph CFB");
     assert!(
-        outcome.value.source_compound_file().logical_eq(&rebuilt),
+        outcome.source_compound_file().logical_eq(&rebuilt),
         "unmodified typed Graph root must preserve every CFB stream"
     );
     let saved = rebuilt.to_bytes().expect("serialize rebuilt Graph CFB");
-    let reopened = OgraphFile::from_bytes_compatible(&saved).expect("reopen rebuilt Graph CFB");
-    assert_eq!(outcome.value.workbook, reopened.value.workbook);
+    let reopened = OgraphFile::from_bytes(&saved).expect("reopen rebuilt Graph CFB");
+    assert_eq!(outcome.workbook, reopened.workbook);
     assert_eq!(
         chart,
         reopened
-            .value
             .workbook
             .chart()
             .expect("rebuild semantic Graph chart after root round trip")
     );
 
-    let mut edited = reopened.value;
+    let mut edited = reopened;
     let original_chart_bof = chart_bof_offset(&edited);
     let workbook = Arc::make_mut(&mut edited.workbook);
     let chart_bof_index = workbook
@@ -251,22 +233,16 @@ fn microsoft_graph_8_root_round_trips_and_relayouts_the_embedded_chart() {
         }
     }
     edited
-        .relayout_preserving_compatibility()
+        .relayout()
         .expect("transactionally relayout edited Graph root");
     assert!(chart_bof_offset(&edited) > original_chart_bof);
     assert_eq!(bound_sheet_offset(&edited), chart_bof_offset(&edited));
 
-    let edited_bytes = edited
-        .to_bytes_preserving_compatibility()
-        .expect("serialize edited Graph root");
-    let edited_reopened =
-        OgraphFile::from_bytes_compatible(&edited_bytes).expect("reopen edited Graph root");
-    assert_eq!(edited.workbook, edited_reopened.value.workbook);
+    let edited_bytes = edited.to_bytes().expect("serialize edited Graph root");
+    let edited_reopened = OgraphFile::from_bytes(&edited_bytes).expect("reopen edited Graph root");
+    assert_eq!(edited.workbook, edited_reopened.workbook);
     assert_eq!(
-        edited_reopened
-            .value
-            .to_bytes_preserving_compatibility()
-            .unwrap(),
+        edited_reopened.to_bytes().unwrap(),
         edited_bytes,
         "second Graph file-root save must be byte-stable"
     );

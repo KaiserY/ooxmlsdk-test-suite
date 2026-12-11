@@ -429,11 +429,9 @@ fn doc_conversion_preserves_shared_oleps_core_properties() {
 #[test]
 fn doc_conversion_preserves_complex_hyperlink_field_structure() {
     let path = fixture("Apache-POI/test-data/document/hyperlink.doc");
-    assert!(DocFile::open(&path).is_err());
-    let opened =
-        DocFile::open_compatible(&path).expect("compatibly open diagnosed DOC hyperlink fixture");
-    assert!(!opened.diagnostics.is_empty());
-    let source = opened.value;
+    let opened = DocFile::open(&path).expect("compatibly open diagnosed DOC hyperlink fixture");
+    assert!(!opened.diagnostics().is_empty());
+    let source = opened;
     let main = source
         .content_tree()
         .expect("resolve DOC hyperlink tree")
@@ -553,8 +551,8 @@ fn doc_conversion_preserves_typed_bookmark_pairs_across_two_cycles() {
 #[test]
 fn doc_conversion_preserves_footnote_and_endnote_parts_and_references() {
     let path = fixture("Apache-POI/test-data/document/footnote.doc");
-    let opened = DocFile::open_compatible(&path).expect("compatibly open DOC note fixture");
-    let source = opened.value;
+    let opened = DocFile::open(&path).expect("compatibly open DOC note fixture");
+    let source = opened;
     let expected = source_notes(&source);
     assert_eq!(expected.0.len(), 1, "fixture footnote count");
     assert_eq!(expected.1.len(), 1, "fixture endnote count");
@@ -605,9 +603,8 @@ fn doc_conversion_preserves_typed_comments_and_ranges_across_two_cycles() {
         "Apache-POI/test-data/document/MarkAuthorsTable.doc",
         "LibreOffice/sw/qa/extras/ww8export/data/commented-table.doc",
     ] {
-        let opened = DocFile::open_compatible(fixture(relative))
-            .expect("compatibly open DOC comment fixture");
-        let source = opened.value;
+        let opened = DocFile::open(fixture(relative)).expect("compatibly open DOC comment fixture");
+        let source = opened;
         let expected = source_comments(&source);
         assert!(!expected.is_empty(), "fixture comment count: {relative}");
 
@@ -677,9 +674,7 @@ fn doc_conversion_preserves_typed_floating_line_ellipse_and_shape_geometry() {
 }
 
 fn assert_floating_shape_conversion(relative: &str) {
-    let source = DocFile::open_compatible(fixture(relative))
-        .expect("compatibly open floating-shape DOC")
-        .value;
+    let source = DocFile::open(fixture(relative)).expect("compatibly open floating-shape DOC");
     let expected = source_floating_shapes(&source);
     assert!(
         !expected.is_empty(),
@@ -761,9 +756,7 @@ fn assert_floating_shape_conversion(relative: &str) {
 }
 
 fn assert_floating_textbox_conversion(relative: &str) {
-    let source = DocFile::open_compatible(fixture(relative))
-        .expect("compatibly open floating textbox DOC")
-        .value;
+    let source = DocFile::open(fixture(relative)).expect("compatibly open floating textbox DOC");
     let (expected, expected_formatting_losses) = source_floating_textboxes(&source);
     assert!(
         !expected.is_empty(),
@@ -1022,11 +1015,10 @@ fn doc_conversion_preserves_decoded_inline_emf_payload_and_scaled_extent() {
 
 #[test]
 fn doc_conversion_preserves_floating_picture_payload_identity_and_anchor() {
-    let source = DocFile::open_compatible(fixture(
+    let source = DocFile::open(fixture(
         "Apache-POI/test-data/document/FloatingPictures.doc",
     ))
-    .expect("compatibly open DOC floating-picture fixture")
-    .value;
+    .expect("compatibly open DOC floating-picture fixture");
     let expected = source_floating_images(&source);
     assert!(!expected.is_empty(), "fixture contains floating pictures");
 
@@ -2502,12 +2494,8 @@ fn xls_conversion_preserves_row_and_column_layout() {
         "Apache-POI/test-data/spreadsheet/colwidth.xls",
     ] {
         let path = fixture(relative);
-        let source = XlsFile::open(&path).unwrap_or_else(|_| {
-            XlsFile::open_compatible(&path)
-                .unwrap_or_else(|error| {
-                    panic!("compatibly open XLS layout fixture {relative}: {error}")
-                })
-                .value
+        let source = XlsFile::open(&path).unwrap_or_else(|error| {
+            panic!("compatibly open XLS layout fixture {relative}: {error}")
         });
         let expected = source_xls_sheet_layout(&source);
         saw_hidden_row |= expected
@@ -2744,12 +2732,8 @@ fn xls_conversion_preserves_worksheet_properties_and_used_dimensions() {
         "Apache-POI/test-data/spreadsheet/styles-3563.xls",
     ] {
         let path = fixture(relative);
-        let source = XlsFile::open(&path).unwrap_or_else(|_| {
-            XlsFile::open_compatible(&path)
-                .unwrap_or_else(|error| {
-                    panic!("compatibly open XLS worksheet-properties fixture {relative}: {error}")
-                })
-                .value
+        let source = XlsFile::open(&path).unwrap_or_else(|error| {
+            panic!("compatibly open XLS worksheet-properties fixture {relative}: {error}")
         });
         let converted = convert_xls_with_options(
             &source,
@@ -4188,9 +4172,8 @@ fn ppt_conversion_preserves_typed_alpha_fade_and_directional_wipe_transitions() 
         "Apache-POI/test-data/slideshow/49541_symbol_map.ppt",
         "Apache-POI/test-data/slideshow/bug45124.ppt",
     ] {
-        let source = PptFile::open_compatible(fixture(relative))
-            .expect("compatibly open PPT transition fixture")
-            .value;
+        let source =
+            PptFile::open(fixture(relative)).expect("compatibly open PPT transition fixture");
         let expected = source_ppt_transitions(&source);
         assert!(
             expected.iter().any(Option::is_some),
@@ -4763,9 +4746,8 @@ fn ppt_conversion_preserves_png_picture_payload_and_relationship() {
 
 #[test]
 fn ppt_conversion_maps_supported_picture_formats_and_reports_pict() {
-    let source = PptFile::open_compatible(fixture("Apache-POI/test-data/slideshow/pictures.ppt"))
-        .expect("compatibly open multi-format PPT picture fixture")
-        .value;
+    let source = PptFile::open(fixture("Apache-POI/test-data/slideshow/pictures.ppt"))
+        .expect("compatibly open multi-format PPT picture fixture");
     let live = source
         .live_presentation()
         .expect("resolve multi-format PPT presentation");

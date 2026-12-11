@@ -213,9 +213,7 @@ fn main() {
 
     let cfb = CompoundFile::from_bytes(&doc_bytes).expect("open CFB allocation fixture");
     let doc = DocFile::from_bytes(&doc_bytes).expect("open DOC allocation fixture");
-    let xls = XlsFile::from_bytes_compatible(&xls_bytes)
-        .expect("open XLS allocation fixture")
-        .value;
+    let xls = XlsFile::from_bytes(&xls_bytes).expect("open XLS allocation fixture");
     let mut edited_xls = xls.clone();
     let workbook = Arc::make_mut(&mut edited_xls.workbooks)
         .first_mut()
@@ -277,7 +275,7 @@ fn main() {
     let (_, sample) = measure("doc.clone", doc_bytes.len(), || doc.clone());
     samples.push(sample);
     let (_, sample) = measure("doc.build_compound_compatible", doc_bytes.len(), || {
-        doc.to_compound_file_preserving_compatibility()
+        doc.to_compound_file()
             .expect("profile DOC compatible compound build")
     });
     samples.push(sample);
@@ -287,12 +285,11 @@ fn main() {
     });
     samples.push(sample);
     let (_, sample) = measure("doc.save_compatible", doc_bytes.len(), || {
-        doc.to_bytes_preserving_compatibility()
-            .expect("profile DOC compatible save")
+        doc.to_bytes().expect("profile DOC compatible save")
     });
     samples.push(sample);
     let (_, sample) = measure("doc.write_compatible_to_sink", doc_bytes.len(), || {
-        doc.write_to_preserving_compatibility(std::io::sink())
+        doc.write_to(std::io::sink())
             .expect("profile DOC compatible sink write")
     });
     samples.push(sample);
@@ -307,33 +304,28 @@ fn main() {
     samples.push(sample);
 
     let (_, sample) = measure("xls.open_compatible", xls_bytes.len(), || {
-        XlsFile::from_bytes_compatible(&xls_bytes)
-            .expect("profile XLS open")
-            .value
+        XlsFile::from_bytes(&xls_bytes).expect("profile XLS open")
     });
     samples.push(sample);
     let xls_input = xls_bytes.clone();
     let (_, sample) = measure("xls.open_owned_compatible", xls_bytes.len(), || {
-        XlsFile::from_vec_compatible(xls_input)
-            .expect("profile owned XLS open")
-            .value
+        XlsFile::from_vec(xls_input).expect("profile owned XLS open")
     });
     samples.push(sample);
     let (_, sample) = measure("xls.clone", xls_bytes.len(), || xls.clone());
     samples.push(sample);
     let (_, sample) = measure("xls.save_compatible", xls_bytes.len(), || {
-        xls.to_bytes_preserving_compatibility()
-            .expect("profile XLS save")
+        xls.to_bytes().expect("profile XLS save")
     });
     samples.push(sample);
     let (_, sample) = measure("xls.save_after_layout_edit", xls_bytes.len(), || {
         edited_xls
-            .to_bytes_preserving_compatibility()
+            .to_bytes()
             .expect("profile XLS save after layout edit")
     });
     samples.push(sample);
     let (_, sample) = measure("xls.write_compatible_to_sink", xls_bytes.len(), || {
-        xls.write_to_preserving_compatibility(std::io::sink())
+        xls.write_to(std::io::sink())
             .expect("profile XLS compatible sink write")
     });
     samples.push(sample);

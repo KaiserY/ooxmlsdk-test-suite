@@ -33,18 +33,8 @@ use olecfsdk_corpus_test_support::{
     manifest::{ExpectationMode, read_manifest},
 };
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum DocSavePolicy {
-    Strict,
-    PreserveCompatibility,
-}
-
-fn save_doc_with_policy(file: &DocFile, policy: DocSavePolicy) -> Result<Vec<u8>, String> {
-    match policy {
-        DocSavePolicy::Strict => file.to_bytes(),
-        DocSavePolicy::PreserveCompatibility => file.to_bytes_preserving_compatibility(),
-    }
-    .map_err(|error| error.to_string())
+fn save_doc(file: &DocFile) -> Result<Vec<u8>, String> {
+    file.to_bytes().map_err(|error| error.to_string())
 }
 
 #[test]
@@ -55,9 +45,6 @@ fn doc_files_round_trip_through_typed_root() {
     let files = corpus_files(&corpus, &["doc"]);
     let mut opened = 0usize;
     let mut reopened = 0usize;
-    let mut strict_saved = 0usize;
-    let mut compatibility_saved = 0usize;
-    let mut strict_save_rejections = BTreeMap::<String, usize>::new();
     let mut rejected = BTreeMap::<String, usize>::new();
     let mut observed_exclusions = BTreeSet::new();
     let mut failures = Vec::new();
@@ -129,10 +116,9 @@ fn doc_files_round_trip_through_typed_root() {
         let mut parsed_root = false;
         let result = (|| {
             let bytes = corpus_bytes(path).map_err(|error| error.to_string())?;
-            let outcome =
-                DocFile::from_bytes_compatible(&bytes).map_err(|error| error.to_string())?;
-            let has_compatibility_diagnostics = !outcome.diagnostics.is_empty();
-            let file = outcome.value;
+            let outcome = DocFile::from_bytes(&bytes).map_err(|error| error.to_string())?;
+            let has_compatibility_diagnostics = !outcome.diagnostics().is_empty();
+            let file = outcome;
             let content = file
                 .content_tree_compatible()
                 .map_err(|error| error.to_string())?;
@@ -512,29 +498,8 @@ fn doc_files_round_trip_through_typed_root() {
             }
             parsed_root = true;
             opened += 1;
-            let (saved, save_policy) = match file.to_bytes() {
-                Ok(saved) => {
-                    strict_saved += 1;
-                    (saved, DocSavePolicy::Strict)
-                }
-                Err(error) => {
-                    if !has_compatibility_diagnostics {
-                        return Err(format!(
-                            "strict DOC save rejected a compatible parse without diagnostics: {error}"
-                        ));
-                    }
-                    *strict_save_rejections.entry(error.to_string()).or_default() += 1;
-                    compatibility_saved += 1;
-                    (
-                        file.to_bytes_preserving_compatibility()
-                            .map_err(|error| error.to_string())?,
-                        DocSavePolicy::PreserveCompatibility,
-                    )
-                }
-            };
-            let round_tripped = DocFile::from_bytes_compatible(&saved)
-                .map_err(|error| error.to_string())?
-                .value;
+            let saved = save_doc(&file)?;
+            let round_tripped = DocFile::from_bytes(&saved).map_err(|error| error.to_string())?;
             if round_tripped.word_document != file.word_document
                 || round_tripped.table != file.table
                 || round_tripped.data != file.data
@@ -562,10 +527,9 @@ fn doc_files_round_trip_through_typed_root() {
                     .value;
                 properties.word97.base.format_flags.facing_pages =
                     !properties.word97.base.format_flags.facing_pages;
-                let edited_bytes = save_doc_with_policy(&edited, save_policy)?;
-                let edited_reopened = DocFile::from_bytes_compatible(&edited_bytes)
-                    .map_err(|error| error.to_string())?
-                    .value;
+                let edited_bytes = save_doc(&edited)?;
+                let edited_reopened =
+                    DocFile::from_bytes(&edited_bytes).map_err(|error| error.to_string())?;
                 if edited_reopened.table.document_properties != edited.table.document_properties {
                     return Err(
                         "edited DOC document-properties node was not written through DocFile"
@@ -590,10 +554,9 @@ fn doc_files_round_trip_through_typed_root() {
                 let old_length = strings.location.lcb;
                 strings.value.title.push(u16::from(b'X'));
                 let expected_title = strings.value.title.clone();
-                let edited_bytes = save_doc_with_policy(&edited, save_policy)?;
-                let edited_reopened = DocFile::from_bytes_compatible(&edited_bytes)
-                    .map_err(|error| error.to_string())?
-                    .value;
+                let edited_bytes = save_doc(&edited)?;
+                let edited_reopened =
+                    DocFile::from_bytes(&edited_bytes).map_err(|error| error.to_string())?;
                 let reopened_strings = edited_reopened
                     .table
                     .associated_strings
@@ -633,10 +596,9 @@ fn doc_files_round_trip_through_typed_root() {
                     .properties
                     .push(value.properties.properties[0].clone());
                 let expected = value.clone();
-                let edited_bytes = save_doc_with_policy(&edited, save_policy)?;
-                let edited_reopened = DocFile::from_bytes_compatible(&edited_bytes)
-                    .map_err(|error| error.to_string())?
-                    .value;
+                let edited_bytes = save_doc(&edited)?;
+                let edited_reopened =
+                    DocFile::from_bytes(&edited_bytes).map_err(|error| error.to_string())?;
                 let reopened_section =
                     &edited_reopened.word_document.section_properties[section_index];
                 if reopened_section.value.as_ref() != Some(&expected)
@@ -673,10 +635,9 @@ fn doc_files_round_trip_through_typed_root() {
                     .to_owned();
                 piece.characters = TextPieceCharacters::utf16(characters);
                 let expected = piece.characters.clone();
-                let edited_bytes = save_doc_with_policy(&edited, save_policy)?;
-                let edited_reopened = DocFile::from_bytes_compatible(&edited_bytes)
-                    .map_err(|error| error.to_string())?
-                    .value;
+                let edited_bytes = save_doc(&edited)?;
+                let edited_reopened =
+                    DocFile::from_bytes(&edited_bytes).map_err(|error| error.to_string())?;
                 let reopened_piece = &edited_reopened.word_document.text_pieces[piece_index].value;
                 if reopened_piece.characters != expected
                     || reopened_piece.file_offset == old_offset
@@ -725,12 +686,11 @@ fn doc_files_round_trip_through_typed_root() {
                         {
                             continue;
                         }
-                        let Ok(edited_bytes) = save_doc_with_policy(&edited, save_policy) else {
+                        let Ok(edited_bytes) = save_doc(&edited) else {
                             continue;
                         };
-                        let edited_reopened = DocFile::from_bytes_compatible(&edited_bytes)
-                            .map_err(|error| error.to_string())?
-                            .value;
+                        let edited_reopened = DocFile::from_bytes(&edited_bytes)
+                            .map_err(|error| error.to_string())?;
                         if edited_reopened.word_document.fib.rg_lw.ccp_text
                             != file.word_document.fib.rg_lw.ccp_text + 1
                             || edited_reopened
@@ -765,36 +725,32 @@ fn doc_files_round_trip_through_typed_root() {
                 }
             }
             if file.table.compatibility_tables.is_empty() {
-                if !relocated_multiple_text_edits
-                    && try_doc_multiple_text_edits(&file, save_policy)?
-                {
+                if !relocated_multiple_text_edits && try_doc_multiple_text_edits(&file)? {
                     relocated_multiple_text_edits = true;
                 }
                 if !relocated_character_format_boundary
-                    && try_doc_character_format_boundary_edit(&file, save_policy)?
+                    && try_doc_character_format_boundary_edit(&file)?
                 {
                     relocated_character_format_boundary = true;
                 }
-                if !relocated_text_piece_boundary
-                    && try_doc_text_piece_boundary_edit(&file, save_policy)?
-                {
+                if !relocated_text_piece_boundary && try_doc_text_piece_boundary_edit(&file)? {
                     relocated_text_piece_boundary = true;
                 }
-                if !removed_text_piece && try_doc_text_piece_removal(&file, save_policy)? {
+                if !removed_text_piece && try_doc_text_piece_removal(&file)? {
                     removed_text_piece = true;
                 }
                 if !relocated_paragraph_format_boundary
-                    && try_doc_paragraph_format_boundary_edit(&file, save_policy)?
+                    && try_doc_paragraph_format_boundary_edit(&file)?
                 {
                     relocated_paragraph_format_boundary = true;
                 }
-                if !edited_chpx_tree && try_doc_chpx_tree_edit(&file, save_policy)? {
+                if !edited_chpx_tree && try_doc_chpx_tree_edit(&file)? {
                     edited_chpx_tree = true;
                 }
-                if !edited_papx_tree && try_doc_papx_tree_edit(&file, save_policy)? {
+                if !edited_papx_tree && try_doc_papx_tree_edit(&file)? {
                     edited_papx_tree = true;
                 }
-                if !edited_paragraph_structure && try_doc_paragraph_mark_edit(&file, save_policy)? {
+                if !edited_paragraph_structure && try_doc_paragraph_mark_edit(&file)? {
                     edited_paragraph_structure = true;
                 }
                 for part in [
@@ -819,12 +775,12 @@ fn doc_files_round_trip_through_typed_root() {
                     };
                     if !edited_non_main_paragraph_parts.contains(&part)
                         && structure_valid
-                        && try_doc_part_paragraph_mark_edit(&file, part, save_policy)?
+                        && try_doc_part_paragraph_mark_edit(&file, part)?
                     {
                         edited_non_main_paragraph_parts.insert(part);
                     }
                     if !relocated_non_main_text_parts.contains(&part)
-                        && try_doc_part_text_edit(&file, part, save_policy)?
+                        && try_doc_part_text_edit(&file, part)?
                     {
                         relocated_non_main_text_parts.insert(part);
                     }
@@ -859,10 +815,9 @@ fn doc_files_round_trip_through_typed_root() {
                         .insert(OleObjectPersist1Flags::VIEW_OBJECT);
                 }
                 let expected = edited.object_pool.clone();
-                let edited_bytes = save_doc_with_policy(&edited, save_policy)?;
-                let edited_reopened = DocFile::from_bytes_compatible(&edited_bytes)
-                    .map_err(|error| error.to_string())?
-                    .value;
+                let edited_bytes = save_doc(&edited)?;
+                let edited_reopened =
+                    DocFile::from_bytes(&edited_bytes).map_err(|error| error.to_string())?;
                 if edited_reopened.object_pool != expected {
                     return Err(
                         "edited DOC ObjectPool ODT node was not written through DocFile".to_owned(),
@@ -894,10 +849,9 @@ fn doc_files_round_trip_through_typed_root() {
                 };
                 let expected = edited_node.value.clone();
                 let offset = edited_node.offset;
-                let edited_bytes = save_doc_with_policy(&edited, save_policy)?;
-                let edited_reopened = DocFile::from_bytes_compatible(&edited_bytes)
-                    .map_err(|error| error.to_string())?
-                    .value;
+                let edited_bytes = save_doc(&edited)?;
+                let edited_reopened =
+                    DocFile::from_bytes(&edited_bytes).map_err(|error| error.to_string())?;
                 let reopened = edited_reopened
                     .data
                     .as_ref()
@@ -937,10 +891,9 @@ fn doc_files_round_trip_through_typed_root() {
                 value.name.characters.push(b'X' as u16);
                 let expected = container.binary_data.clone();
                 let offset = node.offset;
-                let edited_bytes = save_doc_with_policy(&edited, save_policy)?;
-                let edited_reopened = DocFile::from_bytes_compatible(&edited_bytes)
-                    .map_err(|error| error.to_string())?
-                    .value;
+                let edited_bytes = save_doc(&edited)?;
+                let edited_reopened =
+                    DocFile::from_bytes(&edited_bytes).map_err(|error| error.to_string())?;
                 let reopened = edited_reopened.data.as_ref().and_then(|data| {
                     data.nodes
                         .iter()
@@ -980,10 +933,9 @@ fn doc_files_round_trip_through_typed_root() {
                 value.bits.open_in_new_window = !value.bits.open_in_new_window;
                 let expected = container.binary_data.clone();
                 let offset = node.offset;
-                let edited_bytes = save_doc_with_policy(&edited, save_policy)?;
-                let edited_reopened = DocFile::from_bytes_compatible(&edited_bytes)
-                    .map_err(|error| error.to_string())?
-                    .value;
+                let edited_bytes = save_doc(&edited)?;
+                let edited_reopened =
+                    DocFile::from_bytes(&edited_bytes).map_err(|error| error.to_string())?;
                 let reopened = edited_reopened.data.as_ref().and_then(|data| {
                     data.nodes
                         .iter()
@@ -1023,10 +975,9 @@ fn doc_files_round_trip_through_typed_root() {
                     .properties
                     .push(properties.properties.properties[0].clone());
                 let expected = data.nodes[node_index].value.clone();
-                let edited_bytes = save_doc_with_policy(&edited, save_policy)?;
-                let edited_reopened = DocFile::from_bytes_compatible(&edited_bytes)
-                    .map_err(|error| error.to_string())?
-                    .value;
+                let edited_bytes = save_doc(&edited)?;
+                let edited_reopened =
+                    DocFile::from_bytes(&edited_bytes).map_err(|error| error.to_string())?;
                 let reopened_data = edited_reopened
                     .data
                     .as_ref()
@@ -1055,30 +1006,13 @@ fn doc_files_round_trip_through_typed_root() {
     }
 
     eprintln!(
-        "DOC file roots: {} corpus files/{opened} opened/{reopened} reopened/{strict_saved} strict saves/{compatibility_saved} compatibility-preserving saves/{} manifest exclusions/{} other rejected; strict-save rejection shapes {strict_save_rejections:#?}; content relationships {related_document_parts} document parts/{related_text_pieces} text pieces/{related_paragraphs} paragraphs/{related_character_runs} character runs/{related_fields} fields/{related_bookmarks} bookmarks/{related_footnotes} footnotes/{related_endnotes} endnotes/{related_comments} comments/{related_comment_replies} comment replies/{related_annotation_bookmarks} annotation bookmarks/{related_textbox_stories} textbox stories/{related_textbox_breaks} textbox breaks/{related_shape_anchors} shape anchors/{related_office_art_shapes} OfficeArt shapes/{related_tables} tables/{related_table_rows} table rows/{related_table_cells} table cells/{related_nested_tables} nested-table links/{related_pictures} pictures/{related_binary_payloads} binary payloads/{related_ole_objects} OLE objects/{compatible_ole_objects} compatible OLE storages; content relationship diagnostics {content_relationship_diagnostics:#?}; table relationship diagnostics {table_relationship_diagnostics:#?}; unresolved special content {unresolved_special_contents:#?}; {direct_formatting_queries} direct-formatting queries; direct-formatting errors {direct_formatting_errors:#?}; direct table states {direct_table_states:?}; {comment_cf_spec_markers} effective comment CFSpec markers/{comment_cf_spec_false_markers} false; false-marker files {comment_cf_spec_false:#?}; CFSpec errors {comment_cf_spec_errors:#?}; comment paragraph-mark table states {comment_table_states:?}; edited non-main text parts {relocated_non_main_text_parts:?}; non-main paragraph validation errors {non_main_paragraph_validation_errors:#?}; NilPICF kinds {nil_picf_kinds:?}; rejection shapes {rejected:#?}",
+        "DOC file roots: {} corpus files/{opened} opened/{reopened} reopened/{} manifest exclusions/{} other rejected; content relationships {related_document_parts} document parts/{related_text_pieces} text pieces/{related_paragraphs} paragraphs/{related_character_runs} character runs/{related_fields} fields/{related_bookmarks} bookmarks/{related_footnotes} footnotes/{related_endnotes} endnotes/{related_comments} comments/{related_comment_replies} comment replies/{related_annotation_bookmarks} annotation bookmarks/{related_textbox_stories} textbox stories/{related_textbox_breaks} textbox breaks/{related_shape_anchors} shape anchors/{related_office_art_shapes} OfficeArt shapes/{related_tables} tables/{related_table_rows} table rows/{related_table_cells} table cells/{related_nested_tables} nested-table links/{related_pictures} pictures/{related_binary_payloads} binary payloads/{related_ole_objects} OLE objects/{compatible_ole_objects} compatible OLE storages; content relationship diagnostics {content_relationship_diagnostics:#?}; table relationship diagnostics {table_relationship_diagnostics:#?}; unresolved special content {unresolved_special_contents:#?}; {direct_formatting_queries} direct-formatting queries; direct-formatting errors {direct_formatting_errors:#?}; direct table states {direct_table_states:?}; {comment_cf_spec_markers} effective comment CFSpec markers/{comment_cf_spec_false_markers} false; false-marker files {comment_cf_spec_false:#?}; CFSpec errors {comment_cf_spec_errors:#?}; comment paragraph-mark table states {comment_table_states:?}; edited non-main text parts {relocated_non_main_text_parts:?}; non-main paragraph validation errors {non_main_paragraph_validation_errors:#?}; NilPICF kinds {nil_picf_kinds:?}; rejection shapes {rejected:#?}",
         files.len(),
         exclusions.len(),
         rejected.values().sum::<usize>()
     );
     assert_eq!(observed_exclusions, exclusions.keys().cloned().collect());
-    assert_eq!(
-        strict_saved + compatibility_saved,
-        opened,
-        "every opened DOC must select an explicit save policy"
-    );
-    assert_eq!(
-        strict_saved, 263,
-        "strict DOC file-root save coverage changed; investigate before updating the ratchet"
-    );
-    assert_eq!(
-        compatibility_saved, 140,
-        "compatibility-preserving DOC save inventory changed; decreases should move coverage into the strict category"
-    );
-    assert_eq!(
-        strict_save_rejections.values().sum::<usize>(),
-        compatibility_saved,
-        "strict-save rejection report does not account for every compatibility save"
-    );
+    assert_eq!(opened, 403, "DOC corpus read coverage changed");
     assert!(
         missing_chpx_cp_trees.is_empty(),
         "conforming corpus files without a CHPX CP tree: {missing_chpx_cp_trees:#?}"
@@ -1297,9 +1231,7 @@ fn ppt_files_round_trip_through_typed_root() {
         let mut parsed_root = false;
         let result = (|| {
             let bytes = corpus_bytes(path).map_err(|error| error.to_string())?;
-            let mut file = PptFile::from_bytes_compatible(&bytes)
-                .map_err(|error| error.to_string())?
-                .value;
+            let mut file = PptFile::from_bytes(&bytes).map_err(|error| error.to_string())?;
             parsed_root = true;
             opened += 1;
             let mut file_text_body_edited = false;
@@ -1560,12 +1492,9 @@ fn ppt_files_round_trip_through_typed_root() {
                     rebuilt
                         .rebuild_current_live_state()
                         .map_err(|error| error.to_string())?;
-                    let rebuilt_bytes = rebuilt
-                        .to_bytes_preserving_compatibility()
-                        .map_err(|error| error.to_string())?;
-                    let rebuilt_reopened = PptFile::from_bytes_compatible(&rebuilt_bytes)
-                        .map_err(|error| error.to_string())?
-                        .value;
+                    let rebuilt_bytes = rebuilt.to_bytes().map_err(|error| error.to_string())?;
+                    let rebuilt_reopened =
+                        PptFile::from_bytes(&rebuilt_bytes).map_err(|error| error.to_string())?;
                     let after = rebuilt_reopened
                         .live_presentation()
                         .map_err(|error| error.to_string())?;
@@ -1603,12 +1532,8 @@ fn ppt_files_round_trip_through_typed_root() {
             if edited_ppt_layout {
                 relocated_ppt_layout = true;
             }
-            let saved = file
-                .to_bytes_preserving_compatibility()
-                .map_err(|error| error.to_string())?;
-            let round_tripped = PptFile::from_bytes_compatible(&saved)
-                .map_err(|error| error.to_string())?
-                .value;
+            let saved = file.to_bytes().map_err(|error| error.to_string())?;
+            let round_tripped = PptFile::from_bytes(&saved).map_err(|error| error.to_string())?;
             if round_tripped.document != file.document
                 || round_tripped.current_user != file.current_user
                 || round_tripped.pictures != file.pictures
@@ -1934,12 +1859,8 @@ fn try_ppt_text_body_edit(file: &mut PptFile) -> Result<bool, String> {
         return Err("PPT typed text-body edit did not update its static text atom".to_owned());
     }
 
-    let bytes = file
-        .to_bytes_preserving_compatibility()
-        .map_err(|error| error.to_string())?;
-    let reopened = PptFile::from_bytes_compatible(&bytes)
-        .map_err(|error| error.to_string())?
-        .value;
+    let bytes = file.to_bytes().map_err(|error| error.to_string())?;
+    let reopened = PptFile::from_bytes(&bytes).map_err(|error| error.to_string())?;
     if ppt_text_body_first_unit(&reopened, slide_id, body_index, unicode)? != replacement {
         return Err("PPT typed text-body edit did not survive save and reopen".to_owned());
     }
@@ -2112,12 +2033,8 @@ fn try_ppt_picture_growth(file: &PptFile) -> Result<bool, String> {
         return Err("PPT live OfficeArtFBSE foDelay was not relocated".to_owned());
     }
 
-    let saved = edited
-        .to_bytes_preserving_compatibility()
-        .map_err(|error| error.to_string())?;
-    let reopened = PptFile::from_bytes_compatible(&saved)
-        .map_err(|error| error.to_string())?
-        .value;
+    let saved = edited.to_bytes().map_err(|error| error.to_string())?;
+    let reopened = PptFile::from_bytes(&saved).map_err(|error| error.to_string())?;
     if reopened.document != edited.document
         || reopened.current_user != edited.current_user
         || reopened.pictures != edited.pictures
@@ -2399,9 +2316,7 @@ fn xls_files_round_trip_through_typed_root() {
         let mut parsed_root = false;
         let result = (|| {
             let bytes = corpus_bytes(path).map_err(|error| error.to_string())?;
-            let mut file = XlsFile::from_bytes_compatible(&bytes)
-                .map_err(|error| error.to_string())?
-                .value;
+            let mut file = XlsFile::from_bytes(&bytes).map_err(|error| error.to_string())?;
             parsed_root = true;
             opened += 1;
             let storage_inventory = file.storages_and_streams_compatible();
@@ -2878,12 +2793,8 @@ fn xls_files_round_trip_through_typed_root() {
             if reordered_this_file {
                 reordered_sheets = true;
             }
-            let saved = file
-                .to_bytes_preserving_compatibility()
-                .map_err(|error| error.to_string())?;
-            let round_tripped = XlsFile::from_bytes_compatible(&saved)
-                .map_err(|error| error.to_string())?
-                .value;
+            let saved = file.to_bytes().map_err(|error| error.to_string())?;
+            let round_tripped = XlsFile::from_bytes(&saved).map_err(|error| error.to_string())?;
             if round_tripped.workbooks != file.workbooks
                 || round_tripped.pivot_caches != file.pivot_caches
                 || round_tripped.revision_log != file.revision_log
@@ -3337,12 +3248,8 @@ fn try_xls_sheet_reorder(file: &mut XlsFile) -> Result<bool, String> {
         .iter()
         .map(|id| metadata[id].2.clone())
         .collect::<Vec<_>>();
-    let bytes = file
-        .to_bytes_preserving_compatibility()
-        .map_err(|error| error.to_string())?;
-    let reopened = XlsFile::from_bytes_compatible(&bytes)
-        .map_err(|error| error.to_string())?
-        .value;
+    let bytes = file.to_bytes().map_err(|error| error.to_string())?;
+    let reopened = XlsFile::from_bytes(&bytes).map_err(|error| error.to_string())?;
     let reopened_relationships = reopened
         .workbook_stream(workbook_name)
         .ok_or_else(|| "reopened reordered Workbook stream is missing".to_owned())?
@@ -3535,7 +3442,7 @@ fn conforming_doc_text_from_units(encoding: TextPieceEncoding, units: &[u16]) ->
     }
 }
 
-fn try_doc_paragraph_mark_edit(file: &DocFile, save_policy: DocSavePolicy) -> Result<bool, String> {
+fn try_doc_paragraph_mark_edit(file: &DocFile) -> Result<bool, String> {
     let Some(source_runs) = &file.word_document.papx_runs else {
         return Ok(false);
     };
@@ -3611,7 +3518,7 @@ fn try_doc_paragraph_mark_edit(file: &DocFile, save_policy: DocSavePolicy) -> Re
         {
             continue;
         }
-        let inserted_bytes = match save_doc_with_policy(&inserted, save_policy) {
+        let inserted_bytes = match save_doc(&inserted) {
             Ok(bytes) => bytes,
             Err(_) => continue,
         };
@@ -3644,7 +3551,7 @@ fn try_doc_paragraph_mark_edit(file: &DocFile, save_policy: DocSavePolicy) -> Re
         deleted
             .replace_main_text_range_with_papx_runs(cp + 1..cp + 2, empty, source_runs.clone())
             .map_err(|error| error.to_string())?;
-        let deleted_bytes = save_doc_with_policy(&deleted, save_policy)?;
+        let deleted_bytes = save_doc(&deleted)?;
         let deleted_reopened =
             DocFile::from_bytes(&deleted_bytes).map_err(|error| error.to_string())?;
         if deleted_reopened.word_document.fib.rg_lw.ccp_text
@@ -3653,7 +3560,7 @@ fn try_doc_paragraph_mark_edit(file: &DocFile, save_policy: DocSavePolicy) -> Re
         {
             return Err("DOC paragraph deletion did not restore the explicit PAPX tree".to_owned());
         }
-        let second_save = save_doc_with_policy(&deleted_reopened, save_policy)?;
+        let second_save = save_doc(&deleted_reopened)?;
         let second_reopen = DocFile::from_bytes(&second_save).map_err(|error| error.to_string())?;
         if second_reopen.word_document != deleted_reopened.word_document
             || second_reopen.table != deleted_reopened.table
@@ -3670,7 +3577,6 @@ fn try_doc_paragraph_mark_edit(file: &DocFile, save_policy: DocSavePolicy) -> Re
 fn try_doc_part_paragraph_mark_edit(
     file: &DocFile,
     part: FieldDocumentPart,
-    save_policy: DocSavePolicy,
 ) -> Result<bool, String> {
     if file.validate_document_part_structure(part).is_err() {
         return Ok(false);
@@ -3733,15 +3639,15 @@ fn try_doc_part_paragraph_mark_edit(
         {
             continue;
         }
-        let inserted_bytes = match save_doc_with_policy(&inserted, save_policy) {
+        let inserted_bytes = match save_doc(&inserted) {
             Ok(bytes) => bytes,
             Err(_) => continue,
         };
         // The root corpus is opened in compatible mode; some otherwise usable files
         // have PAPX data references without a Data stream. Preserve that mode while
         // exercising the typed edit instead of upgrading the source's conformance.
-        let inserted_reopened = match DocFile::from_bytes_compatible(&inserted_bytes) {
-            Ok(value) => value.value,
+        let inserted_reopened = match DocFile::from_bytes(&inserted_bytes) {
+            Ok(value) => value,
             Err(_) => continue,
         };
         inserted_reopened
@@ -3779,10 +3685,9 @@ fn try_doc_part_paragraph_mark_edit(
                 source_runs.clone(),
             )
             .map_err(|error| error.to_string())?;
-        let deleted_bytes = save_doc_with_policy(&deleted, save_policy)?;
-        let deleted_reopened = DocFile::from_bytes_compatible(&deleted_bytes)
-            .map_err(|error| error.to_string())?
-            .value;
+        let deleted_bytes = save_doc(&deleted)?;
+        let deleted_reopened =
+            DocFile::from_bytes(&deleted_bytes).map_err(|error| error.to_string())?;
         deleted_reopened
             .validate_document_part_structure(part)
             .map_err(|error| error.to_string())?;
@@ -3794,10 +3699,8 @@ fn try_doc_part_paragraph_mark_edit(
                 "{part:?} paragraph deletion did not restore the explicit PAPX tree"
             ));
         }
-        let second_save = save_doc_with_policy(&deleted_reopened, save_policy)?;
-        let second_reopen = DocFile::from_bytes_compatible(&second_save)
-            .map_err(|error| error.to_string())?
-            .value;
+        let second_save = save_doc(&deleted_reopened)?;
+        let second_reopen = DocFile::from_bytes(&second_save).map_err(|error| error.to_string())?;
         if second_reopen.word_document != deleted_reopened.word_document
             || second_reopen.table != deleted_reopened.table
         {
@@ -3876,7 +3779,7 @@ fn doc_part_range(file: &DocFile, target: FieldDocumentPart) -> Result<(u32, u32
     Err("unknown DOC document part".to_owned())
 }
 
-fn try_doc_chpx_tree_edit(file: &DocFile, save_policy: DocSavePolicy) -> Result<bool, String> {
+fn try_doc_chpx_tree_edit(file: &DocFile) -> Result<bool, String> {
     let Some(runs) = &file.word_document.chpx_runs else {
         return Ok(false);
     };
@@ -3893,7 +3796,7 @@ fn try_doc_chpx_tree_edit(file: &DocFile, save_policy: DocSavePolicy) -> Result<
         .as_mut()
         .expect("CHPX CP tree was checked")[index]
         .properties = None;
-    let bytes = match save_doc_with_policy(&edited, save_policy) {
+    let bytes = match save_doc(&edited) {
         Ok(bytes) => bytes,
         Err(_) => return Ok(false),
     };
@@ -3904,7 +3807,7 @@ fn try_doc_chpx_tree_edit(file: &DocFile, save_policy: DocSavePolicy) -> Result<
     if reopened.word_document.chpx_runs != edited.word_document.chpx_runs {
         return Err("DOC CHPX CP-tree edit did not rebuild physical FKP pages".to_owned());
     }
-    let second_save = save_doc_with_policy(&reopened, save_policy)?;
+    let second_save = save_doc(&reopened)?;
     let second_reopen = DocFile::from_bytes(&second_save).map_err(|error| error.to_string())?;
     if second_reopen.word_document != reopened.word_document
         || second_reopen.table != reopened.table
@@ -3914,7 +3817,7 @@ fn try_doc_chpx_tree_edit(file: &DocFile, save_policy: DocSavePolicy) -> Result<
     Ok(true)
 }
 
-fn try_doc_papx_tree_edit(file: &DocFile, save_policy: DocSavePolicy) -> Result<bool, String> {
+fn try_doc_papx_tree_edit(file: &DocFile) -> Result<bool, String> {
     let Some(runs) = &file.word_document.papx_runs else {
         return Ok(false);
     };
@@ -3934,7 +3837,7 @@ fn try_doc_papx_tree_edit(file: &DocFile, save_policy: DocSavePolicy) -> Result<
         .as_mut()
         .expect("non-default PAPX was checked");
     Arc::make_mut(properties).style_index = 0;
-    let bytes = match save_doc_with_policy(&edited, save_policy) {
+    let bytes = match save_doc(&edited) {
         Ok(bytes) => bytes,
         Err(_) => return Ok(false),
     };
@@ -3945,7 +3848,7 @@ fn try_doc_papx_tree_edit(file: &DocFile, save_policy: DocSavePolicy) -> Result<
     if reopened.word_document.papx_runs != edited.word_document.papx_runs {
         return Err("DOC PAPX CP-tree edit did not rebuild physical FKP pages".to_owned());
     }
-    let second_save = save_doc_with_policy(&reopened, save_policy)?;
+    let second_save = save_doc(&reopened)?;
     let second_reopen = DocFile::from_bytes(&second_save).map_err(|error| error.to_string())?;
     if second_reopen.word_document != reopened.word_document
         || second_reopen.table != reopened.table
@@ -3955,10 +3858,7 @@ fn try_doc_papx_tree_edit(file: &DocFile, save_policy: DocSavePolicy) -> Result<
     Ok(true)
 }
 
-fn try_doc_paragraph_format_boundary_edit(
-    file: &DocFile,
-    save_policy: DocSavePolicy,
-) -> Result<bool, String> {
+fn try_doc_paragraph_format_boundary_edit(file: &DocFile) -> Result<bool, String> {
     let main_len = u32::try_from(file.word_document.fib.rg_lw.ccp_text)
         .map_err(|_| "DOC ccpText is negative".to_owned())?;
     for piece in &file.word_document.text_pieces {
@@ -4018,13 +3918,11 @@ fn try_doc_paragraph_format_boundary_edit(
             {
                 continue;
             }
-            let bytes = match save_doc_with_policy(&edited, save_policy) {
+            let bytes = match save_doc(&edited) {
                 Ok(bytes) => bytes,
                 Err(_) => continue,
             };
-            let reopened = DocFile::from_bytes_compatible(&bytes)
-                .map_err(|error| error.to_string())?
-                .value;
+            let reopened = DocFile::from_bytes(&bytes).map_err(|error| error.to_string())?;
             if reopened.word_document.fib.rg_lw.ccp_text
                 != file.word_document.fib.rg_lw.ccp_text + 1
                 || reopened.table.clx.value.piece_table.character_positions
@@ -4040,10 +3938,9 @@ fn try_doc_paragraph_format_boundary_edit(
                     "DOC PAPX-boundary edit did not rebuild paragraph formatting layout".to_owned(),
                 );
             }
-            let second_save = save_doc_with_policy(&reopened, save_policy)?;
-            let second_reopen = DocFile::from_bytes_compatible(&second_save)
-                .map_err(|error| error.to_string())?
-                .value;
+            let second_save = save_doc(&reopened)?;
+            let second_reopen =
+                DocFile::from_bytes(&second_save).map_err(|error| error.to_string())?;
             if second_reopen.word_document != reopened.word_document
                 || second_reopen.table != reopened.table
             {
@@ -4055,10 +3952,7 @@ fn try_doc_paragraph_format_boundary_edit(
     Ok(false)
 }
 
-fn try_doc_text_piece_boundary_edit(
-    file: &DocFile,
-    save_policy: DocSavePolicy,
-) -> Result<bool, String> {
+fn try_doc_text_piece_boundary_edit(file: &DocFile) -> Result<bool, String> {
     let main_len = u32::try_from(file.word_document.fib.rg_lw.ccp_text)
         .map_err(|_| "DOC ccpText is negative".to_owned())?;
     for pieces in file.word_document.text_pieces.windows(2) {
@@ -4094,13 +3988,11 @@ fn try_doc_text_piece_boundary_edit(
         {
             continue;
         }
-        let bytes = match save_doc_with_policy(&edited, save_policy) {
+        let bytes = match save_doc(&edited) {
             Ok(bytes) => bytes,
             Err(_) => continue,
         };
-        let reopened = DocFile::from_bytes_compatible(&bytes)
-            .map_err(|error| error.to_string())?
-            .value;
+        let reopened = DocFile::from_bytes(&bytes).map_err(|error| error.to_string())?;
         if reopened.word_document.fib.rg_lw.ccp_text != file.word_document.fib.rg_lw.ccp_text + 1
             || reopened.table.clx.value.piece_table.character_positions
                 != edited.table.clx.value.piece_table.character_positions
@@ -4117,10 +4009,8 @@ fn try_doc_text_piece_boundary_edit(
         {
             return Err("DOC text-piece boundary edit did not rebuild CLX/FC layout".to_owned());
         }
-        let second_save = save_doc_with_policy(&reopened, save_policy)?;
-        let second_reopen = DocFile::from_bytes_compatible(&second_save)
-            .map_err(|error| error.to_string())?
-            .value;
+        let second_save = save_doc(&reopened)?;
+        let second_reopen = DocFile::from_bytes(&second_save).map_err(|error| error.to_string())?;
         if second_reopen.word_document != reopened.word_document
             || second_reopen.table != reopened.table
         {
@@ -4133,7 +4023,7 @@ fn try_doc_text_piece_boundary_edit(
     Ok(false)
 }
 
-fn try_doc_text_piece_removal(file: &DocFile, save_policy: DocSavePolicy) -> Result<bool, String> {
+fn try_doc_text_piece_removal(file: &DocFile) -> Result<bool, String> {
     let main_len = u32::try_from(file.word_document.fib.rg_lw.ccp_text)
         .map_err(|_| "DOC ccpText is negative".to_owned())?;
     for pieces in file.word_document.text_pieces.windows(2) {
@@ -4187,13 +4077,11 @@ fn try_doc_text_piece_removal(file: &DocFile, save_policy: DocSavePolicy) -> Res
         if edited.word_document.text_pieces.len() + 1 != file.word_document.text_pieces.len() {
             continue;
         }
-        let bytes = match save_doc_with_policy(&edited, save_policy) {
+        let bytes = match save_doc(&edited) {
             Ok(bytes) => bytes,
             Err(_) => continue,
         };
-        let reopened = DocFile::from_bytes_compatible(&bytes)
-            .map_err(|error| error.to_string())?
-            .value;
+        let reopened = DocFile::from_bytes(&bytes).map_err(|error| error.to_string())?;
         let expected_main_len = i32::try_from(expected_main_len)
             .map_err(|_| "DOC expected ccpText exceeds i32".to_owned())?;
         if reopened.word_document.fib.rg_lw.ccp_text != expected_main_len
@@ -4215,10 +4103,8 @@ fn try_doc_text_piece_removal(file: &DocFile, save_policy: DocSavePolicy) -> Res
                 "DOC complete text-piece removal did not rebuild CLX/FKP layout".to_owned(),
             );
         }
-        let second_save = save_doc_with_policy(&reopened, save_policy)?;
-        let second_reopen = DocFile::from_bytes_compatible(&second_save)
-            .map_err(|error| error.to_string())?
-            .value;
+        let second_save = save_doc(&reopened)?;
+        let second_reopen = DocFile::from_bytes(&second_save).map_err(|error| error.to_string())?;
         if second_reopen.word_document != reopened.word_document
             || second_reopen.table != reopened.table
         {
@@ -4231,10 +4117,7 @@ fn try_doc_text_piece_removal(file: &DocFile, save_policy: DocSavePolicy) -> Res
     Ok(false)
 }
 
-fn try_doc_character_format_boundary_edit(
-    file: &DocFile,
-    save_policy: DocSavePolicy,
-) -> Result<bool, String> {
+fn try_doc_character_format_boundary_edit(file: &DocFile) -> Result<bool, String> {
     let main_len = u32::try_from(file.word_document.fib.rg_lw.ccp_text)
         .map_err(|_| "DOC ccpText is negative".to_owned())?;
     for piece in &file.word_document.text_pieces {
@@ -4291,13 +4174,11 @@ fn try_doc_character_format_boundary_edit(
             {
                 continue;
             }
-            let bytes = match save_doc_with_policy(&edited, save_policy) {
+            let bytes = match save_doc(&edited) {
                 Ok(bytes) => bytes,
                 Err(_) => continue,
             };
-            let reopened = DocFile::from_bytes_compatible(&bytes)
-                .map_err(|error| error.to_string())?
-                .value;
+            let reopened = DocFile::from_bytes(&bytes).map_err(|error| error.to_string())?;
             if reopened.word_document.fib.rg_lw.ccp_text
                 != file.word_document.fib.rg_lw.ccp_text + 1
                 || reopened.table.clx.value.piece_table.character_positions
@@ -4313,10 +4194,9 @@ fn try_doc_character_format_boundary_edit(
                     "DOC CHPX-boundary edit did not rebuild text and formatting layout".to_owned(),
                 );
             }
-            let second_save = save_doc_with_policy(&reopened, save_policy)?;
-            let second_reopen = DocFile::from_bytes_compatible(&second_save)
-                .map_err(|error| error.to_string())?
-                .value;
+            let second_save = save_doc(&reopened)?;
+            let second_reopen =
+                DocFile::from_bytes(&second_save).map_err(|error| error.to_string())?;
             if second_reopen.word_document != reopened.word_document
                 || second_reopen.table != reopened.table
             {
@@ -4328,7 +4208,7 @@ fn try_doc_character_format_boundary_edit(
     Ok(false)
 }
 
-fn try_doc_multiple_text_edits(file: &DocFile, save_policy: DocSavePolicy) -> Result<bool, String> {
+fn try_doc_multiple_text_edits(file: &DocFile) -> Result<bool, String> {
     let main_len = u32::try_from(file.word_document.fib.rg_lw.ccp_text)
         .map_err(|_| "DOC ccpText is negative".to_owned())?;
     for piece in &file.word_document.text_pieces {
@@ -4388,13 +4268,11 @@ fn try_doc_multiple_text_edits(file: &DocFile, save_policy: DocSavePolicy) -> Re
         {
             continue;
         }
-        let bytes = match save_doc_with_policy(&edited, save_policy) {
+        let bytes = match save_doc(&edited) {
             Ok(bytes) => bytes,
             Err(_) => continue,
         };
-        let reopened = DocFile::from_bytes_compatible(&bytes)
-            .map_err(|error| error.to_string())?
-            .value;
+        let reopened = DocFile::from_bytes(&bytes).map_err(|error| error.to_string())?;
         if reopened.word_document.fib.rg_lw.ccp_text != file.word_document.fib.rg_lw.ccp_text + 3
             || reopened.table.clx.value.piece_table.character_positions
                 != edited.table.clx.value.piece_table.character_positions
@@ -4409,10 +4287,8 @@ fn try_doc_multiple_text_edits(file: &DocFile, save_policy: DocSavePolicy) -> Re
                 "multiple DOC text edits were not composed through CP/FC layout".to_owned(),
             );
         }
-        let second_save = save_doc_with_policy(&reopened, save_policy)?;
-        let second_reopen = DocFile::from_bytes_compatible(&second_save)
-            .map_err(|error| error.to_string())?
-            .value;
+        let second_save = save_doc(&reopened)?;
+        let second_reopen = DocFile::from_bytes(&second_save).map_err(|error| error.to_string())?;
         if second_reopen.word_document != reopened.word_document
             || second_reopen.table != reopened.table
         {
@@ -4433,10 +4309,9 @@ fn try_doc_multiple_text_edits(file: &DocFile, save_policy: DocSavePolicy) -> Re
         net_zero
             .replace_main_text_range(second_cp..second_cp + 1, empty_replacement)
             .map_err(|error| error.to_string())?;
-        let net_zero_bytes = save_doc_with_policy(&net_zero, save_policy)?;
-        let net_zero_reopened = DocFile::from_bytes_compatible(&net_zero_bytes)
-            .map_err(|error| error.to_string())?
-            .value;
+        let net_zero_bytes = save_doc(&net_zero)?;
+        let net_zero_reopened =
+            DocFile::from_bytes(&net_zero_bytes).map_err(|error| error.to_string())?;
         if net_zero_reopened.word_document.fib.rg_lw.ccp_text
             != file.word_document.fib.rg_lw.ccp_text
             || net_zero_reopened
@@ -4458,10 +4333,9 @@ fn try_doc_multiple_text_edits(file: &DocFile, save_policy: DocSavePolicy) -> Re
                     .to_owned(),
             );
         }
-        let net_zero_second_save = save_doc_with_policy(&net_zero_reopened, save_policy)?;
-        let net_zero_second_reopen = DocFile::from_bytes_compatible(&net_zero_second_save)
-            .map_err(|error| error.to_string())?
-            .value;
+        let net_zero_second_save = save_doc(&net_zero_reopened)?;
+        let net_zero_second_reopen =
+            DocFile::from_bytes(&net_zero_second_save).map_err(|error| error.to_string())?;
         if net_zero_second_reopen.word_document != net_zero_reopened.word_document
             || net_zero_second_reopen.table != net_zero_reopened.table
         {
@@ -4472,11 +4346,7 @@ fn try_doc_multiple_text_edits(file: &DocFile, save_policy: DocSavePolicy) -> Re
     Ok(false)
 }
 
-fn try_doc_part_text_edit(
-    file: &DocFile,
-    target: FieldDocumentPart,
-    save_policy: DocSavePolicy,
-) -> Result<bool, String> {
+fn try_doc_part_text_edit(file: &DocFile, target: FieldDocumentPart) -> Result<bool, String> {
     let fib = &file.word_document.fib.rg_lw;
     let parts = [
         (FieldDocumentPart::Main, fib.ccp_text),
@@ -4538,12 +4408,10 @@ fn try_doc_part_text_edit(
                 {
                     continue;
                 }
-                let Ok(bytes) = save_doc_with_policy(&edited, save_policy) else {
+                let Ok(bytes) = save_doc(&edited) else {
                     continue;
                 };
-                let reopened = DocFile::from_bytes_compatible(&bytes)
-                    .map_err(|error| error.to_string())?
-                    .value;
+                let reopened = DocFile::from_bytes(&bytes).map_err(|error| error.to_string())?;
                 let reopened_len = match part {
                     FieldDocumentPart::Footnote => reopened.word_document.fib.rg_lw.ccp_footnote,
                     FieldDocumentPart::Header => reopened.word_document.fib.rg_lw.ccp_header,

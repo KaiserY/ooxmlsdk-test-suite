@@ -1,0 +1,8 @@
+[source]
+url = "https://github.com/apache/poi"
+commit = "f66927954a29cf1f5b86614fdf1816e6321c8aea"
+license = "Apache-2.0"
+
+[[file]]
+path = "test-data/spreadsheet/70292.xls"
+sha256 = "702f4b7921b4438120d4a3a8d8cdd3e632f551da53941f46724a9ceb45391406"

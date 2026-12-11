@@ -1,4 +1,4 @@
-"""Audit one Office document and publish its current Word/SDK/difference image."""
+"""Audit one Office document and publish its current Office/SDK comparison."""
 
 import argparse
 from contextlib import ExitStack
@@ -19,7 +19,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PROGRESS = ROOT / "docs/ooxmlsdk-pdf-test/corpus_pdf_conv.md"
+DOCS = ROOT / "docs/ooxmlsdk-pdf-test"
 WIDTH = 1333
 FLAGS = 17  # FPDF_ANNOT | FPDF_REVERSE_BYTE_ORDER
 
@@ -155,22 +155,26 @@ def default_page(audit, latest_receipt):
     return 1
 
 
-def update_current_configuration(audit, receipt, task):
+def progress_link(path, progress):
+    path = path.resolve()
+    target = str(path) if path.is_relative_to("/tmp") else os.path.relpath(path, progress.parent)
+    return f"<{target}>" if any(char.isspace() or char in "()" for char in target) else target
+
+
+def update_current_configuration(audit, receipt, task, progress, record):
     notes = task.with_name("notes.md")
     evidence = (notes if notes.is_file() else Path(receipt["audit"])).resolve()
-    target = str(evidence) if evidence.is_relative_to("/tmp") else os.path.relpath(evidence, PROGRESS.parent)
-    if any(char.isspace() or char in "()" for char in target):
-        target = f"<{target}>"
     label = "Case evidence" if notes.is_file() else "Case audit"
     row = (f"| Current configuration | {audit['corpus']} `{audit['file']}` · "
            f"`{receipt['configuration_id'][:8]}` · {receipt['profile']} "
            f"`{receipt['runtime_binary_sha256'][:8]}` {receipt['verdict']}. "
-           f"[Latest comparison](/tmp/ab.png) · [Build and case](/tmp/ab.json) · [{label}]({target}) |")
-    previous = PROGRESS.read_text()
+           f"[Latest comparison]({progress_link(Path(receipt['image']), progress)}) · "
+           f"[Build and case]({progress_link(record, progress)}) · [{label}]({progress_link(evidence, progress)}) |")
+    previous = progress.read_text()
     updated, count = re.subn(r"^\| Current configuration \|.*$", lambda _: row,
                              previous, flags=re.MULTILINE)
     if count != 1:
-        raise ValueError(f"Expected one current configuration row in {PROGRESS}")
+        raise ValueError(f"Expected one current configuration row in {progress}")
     # A fresh audit supersedes the historical symptom on a queued case.
     # Replace only a generated action for this exact case, so a more
     # specific investigation or the next case's handoff survives rechecks.
@@ -200,12 +204,12 @@ def update_current_configuration(audit, receipt, task):
                      + re.escape(case) + r"(?=\. \[Repair queue\]\()")
         updated = re.sub(generated, lambda match: match[1] + action, updated, flags=re.MULTILINE)
     if previous != updated:
-        with tempfile.NamedTemporaryFile(mode="w", dir=PROGRESS.parent, delete=False) as stage:
+        with tempfile.NamedTemporaryFile(mode="w", dir=progress.parent, delete=False) as stage:
             stage.write(updated)
         path = Path(stage.name)
         try:
-            shutil.copymode(PROGRESS, path)
-            path.replace(PROGRESS)
+            shutil.copymode(progress, path)
+            path.replace(progress)
         finally:
             path.unlink(missing_ok=True)
 
@@ -226,9 +230,14 @@ def main():
     binary = ROOT / "target" / args.profile / "office_pdf_campaign"
     result, candidate = out / "audit.json", out / "candidate.pdf"
     task = args.task.resolve()
+    task_data = json.loads(task.read_text())
+    conversion = task_data["conversion"]
+    binary_office = conversion["campaign_id"] == "office-binary-pdf-options-v2"
+    reference_root = ROOT / ("corpus_legacy_pdf_conv" if binary_office else "corpus_pdf_conv")
+    progress = DOCS / ("legacy-office-pdf.md" if binary_office else "corpus_pdf_conv.md")
     if args.update_progress:
         from office_pdf_checkpoint import verify_registered_task
-        verify_registered_task(binary, json.loads(task.read_text()))
+        verify_registered_task(binary, task_data, reference_root / "plan.jsonl")
     subprocess.run([binary, "audit-one", "--task", task, "--result", result,
                     "--candidate", candidate, "--write-artifacts", "false"], cwd=ROOT, check=True)
     audit = json.loads(result.read_text())
@@ -236,9 +245,8 @@ def main():
     if audit["verdict"] == "FAIL" and audit.get("diagnostic_kind") == "candidate-conversion" and not candidate.exists():
         candidate = None
         conversion_error = audit["message"]
-    conversion = json.loads(task.read_text())["conversion"]
     source = ROOT / "corpus" / audit["corpus"] / audit["file"]
-    golden = ROOT / "corpus_pdf_conv" / audit["corpus"] / conversion["output"]
+    golden = reference_root / audit["corpus"] / conversion["output"]
     latest = Path("/tmp/ab.png")
     page = args.page or default_page(audit, latest.with_suffix(".json") if args.update_progress else None)
     generated_at = datetime.now(timezone.utc)
@@ -277,7 +285,7 @@ def main():
         fcntl.flock(lock, fcntl.LOCK_EX)
         replace_copy(snapshot, latest)
         replace_copy(record, latest.with_suffix(".json"))
-        update_current_configuration(audit, metadata, task)
+        update_current_configuration(audit, metadata, task, progress, record)
     print(f'{audit["verdict"]} {source.name}, page {page}, {args.profile}: /tmp/ab.png ({snapshot})')
 
 

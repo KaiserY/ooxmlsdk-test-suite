@@ -78,13 +78,13 @@ function Get-ApplicationFamily {
     param([string]$Extension)
 
     switch ($Extension.ToLowerInvariant()) {
-        { $_ -in @(".docx", ".docm", ".dotx", ".dotm") } { return "Word" }
-        { $_ -in @(".xlsx", ".xlsm", ".xltx", ".xltm") } { return "Excel" }
-        { $_ -in @(".pptx", ".pptm", ".ppsx", ".ppsm", ".potx", ".potm") } {
+        { $_ -in @(".doc", ".dot", ".docx", ".docm", ".dotx", ".dotm") } { return "Word" }
+        { $_ -in @(".xls", ".xlt", ".xlsx", ".xlsm", ".xltx", ".xltm") } { return "Excel" }
+        { $_ -in @(".ppt", ".pps", ".pot", ".pptx", ".pptm", ".ppsx", ".ppsm", ".potx", ".potm") } {
             return "PowerPoint"
         }
     }
-    throw "The focused PDF-options probe accepts OOXML Office formats only: $Extension"
+    throw "Unrecognized Office format for this PDF probe: $Extension"
 }
 
 function Assert-ProbeOptions {

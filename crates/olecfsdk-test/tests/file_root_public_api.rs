@@ -8,7 +8,7 @@ use std::{
 };
 
 use olecfsdk::{
-    Error, Result, SaveOptions,
+    Error, ParseDiagnosticCode, Result,
     cfb::CompoundFile,
     common::CodePage,
     doc::{
@@ -293,17 +293,12 @@ fn ppt_utf16_is_string_and_unpaired_surrogate_is_compatible_only() {
         .to_bytes()
         .expect("serialize malformed PPT UTF-16");
 
-    let strict_error = PptFile::from_bytes(&malformed_bytes)
-        .expect_err("strict PPT rejects an unpaired UTF-16 surrogate");
-    assert!(strict_error.to_string().contains("unpaired surrogate"));
-
-    let compatible = PptFile::from_bytes_compatible(&malformed_bytes)
+    let compatible = PptFile::from_bytes(&malformed_bytes)
         .expect("compatible PPT preserves an unpaired UTF-16 surrogate");
-    assert!(compatible.diagnostics.iter().any(|diagnostic| {
+    assert!(compatible.diagnostics().iter().any(|diagnostic| {
         diagnostic.structure == "TextCharsAtom" && diagnostic.message.contains("unpaired surrogate")
     }));
     let compatible_live = compatible
-        .value
         .live_presentation_compatible()
         .expect("resolve compatible PPT presentation")
         .into_value();
@@ -321,15 +316,11 @@ fn ppt_utf16_is_string_and_unpaired_surrogate_is_compatible_only() {
         panic!("malformed PPT UTF-16 remains an explicit compatibility value");
     };
     assert_eq!(&code_units[unit_index..unit_index + 2], &[0xd842, 0x0041]);
-    assert!(compatible.value.to_bytes().is_err());
 
     let saved = compatible
-        .value
-        .to_bytes_preserving_compatibility()
+        .to_bytes()
         .expect("preserve malformed PPT UTF-16 explicitly");
-    let reopened = PptFile::from_bytes_compatible(&saved)
-        .expect("compatibly reopen malformed PPT UTF-16")
-        .value;
+    let reopened = PptFile::from_bytes(&saved).expect("compatibly reopen malformed PPT UTF-16");
     let reopened_live = reopened
         .live_presentation_compatible()
         .expect("resolve reopened compatible PPT presentation")
@@ -350,7 +341,7 @@ fn ppt_utf16_is_string_and_unpaired_surrogate_is_compatible_only() {
     assert_second_cycle_logically_stable(
         reopened.source_compound_file(),
         &reopened
-            .to_bytes_preserving_compatibility()
+            .to_bytes()
             .expect("save malformed PPT UTF-16 a second time"),
     );
 }
@@ -468,23 +459,19 @@ fn doc_blocks_emit_tables_once_and_preserve_nested_table_identity() {
     );
 
     let nested_path = fixture("Apache-POI/test-data/document/innertable.doc");
-    assert!(DocFile::open(&nested_path).is_err());
-    let nested =
-        DocFile::open_compatible(&nested_path).expect("compatibly open nested DOC table fixture");
-    assert!(!nested.diagnostics.is_empty());
-    assert_nested_doc_table_blocks(&nested.value);
+    let nested = DocFile::open(&nested_path).expect("compatibly open nested DOC table fixture");
+    assert!(!nested.diagnostics().is_empty());
+    assert_nested_doc_table_blocks(&nested);
     let nested_bytes = nested
-        .value
-        .to_bytes_preserving_compatibility()
+        .to_bytes()
         .expect("preserve compatible nested DOC table fixture");
-    let reopened = DocFile::from_bytes_compatible(&nested_bytes)
-        .expect("compatibly reopen nested DOC table fixture")
-        .value;
+    let reopened =
+        DocFile::from_bytes(&nested_bytes).expect("compatibly reopen nested DOC table fixture");
     assert_nested_doc_table_blocks(&reopened);
     assert_second_cycle_logically_stable(
         reopened.source_compound_file(),
         &reopened
-            .to_bytes_preserving_compatibility()
+            .to_bytes()
             .expect("save nested DOC table fixture a second time"),
     );
 }
@@ -574,18 +561,18 @@ fn doc_public_file_root_opens_edits_saves_and_reopens() {
     assert!(source_snapshot.logical_eq(file.source_compound_file()));
 
     let current = file
-        .to_compound_file_with_options(SaveOptions::default())
+        .to_compound_file()
         .expect("serialize current DOC tree to CFB");
     assert!(!source_snapshot.logical_eq(&current));
     let serialized = file
-        .to_bytes_with_options(SaveOptions::default())
+        .to_bytes()
         .expect("serialize current DOC tree to bytes");
     let reopened = DocFile::from_bytes(&serialized).expect("reopen edited DOC bytes strictly");
     assert_eq!(doc_character_at(&reopened, cp), expected);
     assert!(current.logical_eq(reopened.source_compound_file()));
 
     let output = TempOutput::new("doc");
-    file.save_with_options(output.path(), SaveOptions::default())
+    file.save(output.path())
         .expect("save edited DOC path strictly");
     let saved = DocFile::open(output.path()).expect("reopen edited DOC path strictly");
     assert_eq!(doc_character_at(&saved, cp), expected);
@@ -606,7 +593,7 @@ fn doc_save_rejects_inconsistent_typed_data_links_without_reparsing_source_bytes
     let data = Arc::make_mut(out_of_bounds.data.as_mut().unwrap());
     data.nodes[0].physical_len = data.physical_bytes.len() + 1;
     let error = out_of_bounds
-        .to_compound_file_preserving_compatibility()
+        .to_compound_file()
         .expect_err("an out-of-bounds typed Data node must fail before save");
     assert!(error.to_string().contains("physical range exceeds"));
 
@@ -614,14 +601,14 @@ fn doc_save_rejects_inconsistent_typed_data_links_without_reparsing_source_bytes
     let data = Arc::make_mut(overlap.data.as_mut().unwrap());
     data.nodes[1].offset = data.nodes[0].offset;
     let error = overlap
-        .to_compound_file_preserving_compatibility()
+        .to_compound_file()
         .expect_err("overlapping typed Data nodes must fail before save");
     assert!(error.to_string().contains("overlap"));
 
     let mut missing = original.clone();
     Arc::make_mut(missing.data.as_mut().unwrap()).nodes.pop();
     let error = missing
-        .to_compound_file_preserving_compatibility()
+        .to_compound_file()
         .expect_err("removing a referenced typed Data node must fail before save");
     assert!(error.to_string().contains("missing typed Data node"));
 
@@ -644,7 +631,7 @@ fn doc_save_rejects_inconsistent_typed_data_links_without_reparsing_source_bytes
         std::mem::swap(&mut right[0].value, &mut left[paragraph].value);
     }
     let error = wrong_kind
-        .to_compound_file_preserving_compatibility()
+        .to_compound_file()
         .expect_err("changing the referenced typed Data-node kind must fail before save");
     assert!(error.to_string().contains("type link changed"));
 }
@@ -722,20 +709,12 @@ fn doc_utf16_is_string_and_unpaired_surrogate_is_compatible_only() {
         .to_bytes()
         .expect("serialize malformed Unicode DOC");
 
-    let strict_error = DocFile::from_bytes(&malformed_bytes)
-        .expect_err("strict DOC rejects an unpaired UTF-16 surrogate");
-    assert!(
-        strict_error
-            .to_string()
-            .contains("unpaired UTF-16 surrogate")
-    );
-
-    let compatible = DocFile::from_bytes_compatible(&malformed_bytes)
+    let compatible = DocFile::from_bytes(&malformed_bytes)
         .expect("compatible DOC preserves an unpaired UTF-16 surrogate");
-    assert!(compatible.diagnostics.iter().any(|diagnostic| {
+    assert!(compatible.diagnostics().iter().any(|diagnostic| {
         diagnostic.structure == "PlcPcd" && diagnostic.message.contains("unpaired UTF-16 surrogate")
     }));
-    let compatible_units = compatible.value.word_document.text_pieces[piece_index]
+    let compatible_units = compatible.word_document.text_pieces[piece_index]
         .value
         .characters
         .compatibility_code_units()
@@ -744,15 +723,11 @@ fn doc_utf16_is_string_and_unpaired_surrogate_is_compatible_only() {
         &compatible_units[unit_index..unit_index + 2],
         &[0xd83d, 0x0041]
     );
-    assert!(compatible.value.to_bytes().is_err());
 
     let saved = compatible
-        .value
-        .to_bytes_preserving_compatibility()
+        .to_bytes()
         .expect("preserve malformed DOC UTF-16 explicitly");
-    let reopened = DocFile::from_bytes_compatible(&saved)
-        .expect("compatibly reopen malformed DOC UTF-16")
-        .value;
+    let reopened = DocFile::from_bytes(&saved).expect("compatibly reopen malformed DOC UTF-16");
     assert_eq!(
         reopened.word_document.text_pieces[piece_index]
             .value
@@ -814,11 +789,11 @@ fn xls_public_file_root_opens_edits_saves_and_reopens() {
     assert!(source_snapshot.logical_eq(file.source_compound_file()));
 
     let current = file
-        .to_compound_file_with_options(SaveOptions::default())
+        .to_compound_file()
         .expect("serialize current XLS tree to CFB");
     assert!(!source_snapshot.logical_eq(&current));
     let serialized = file
-        .to_bytes_with_options(SaveOptions::default())
+        .to_bytes()
         .expect("serialize current XLS tree to bytes");
     let reopened = XlsFile::from_bytes(&serialized).expect("reopen edited XLS bytes strictly");
     assert_eq!(
@@ -828,7 +803,7 @@ fn xls_public_file_root_opens_edits_saves_and_reopens() {
     assert!(current.logical_eq(reopened.source_compound_file()));
 
     let output = TempOutput::new("xls");
-    file.save_with_options(output.path(), SaveOptions::default())
+    file.save(output.path())
         .expect("save edited XLS path strictly");
     let saved = XlsFile::open(output.path()).expect("reopen edited XLS path strictly");
     assert_eq!(xls_sheet_name(&saved, workbook_name, sheet_id), edited_name);
@@ -900,11 +875,11 @@ fn ppt_public_file_root_opens_edits_saves_and_reopens() {
     assert!(source_snapshot.logical_eq(file.source_compound_file()));
 
     let current = file
-        .to_compound_file_with_options(SaveOptions::default())
+        .to_compound_file()
         .expect("serialize current PPT tree to CFB");
     assert!(!source_snapshot.logical_eq(&current));
     let serialized = file
-        .to_bytes_with_options(SaveOptions::default())
+        .to_bytes()
         .expect("serialize current PPT tree to bytes");
     let reopened = PptFile::from_bytes(&serialized).expect("reopen edited PPT bytes strictly");
     assert_eq!(
@@ -914,7 +889,7 @@ fn ppt_public_file_root_opens_edits_saves_and_reopens() {
     assert!(current.logical_eq(reopened.source_compound_file()));
 
     let output = TempOutput::new("ppt");
-    file.save_with_options(output.path(), SaveOptions::default())
+    file.save(output.path())
         .expect("save edited PPT path strictly");
     let saved = PptFile::open(output.path()).expect("reopen edited PPT path strictly");
     assert_eq!(
@@ -1241,26 +1216,20 @@ struct XlsActiveXPersistenceSnapshot {
 fn xls_activex_host_relationship_resolves_exact_ctls_slices_across_save() {
     let path = fixture("Apache-POI/test-data/spreadsheet/WithCheckBoxes.xls");
     let bytes = fs::read(&path).expect("read XLS ActiveX fixture");
-    let file = XlsFile::from_bytes_compatible(&bytes)
-        .expect("compatibly open XLS ActiveX fixture")
-        .value;
+    let file = XlsFile::from_bytes(&bytes).expect("compatibly open XLS ActiveX fixture");
     let before = xls_activex_persistence_snapshot(&file);
     assert_eq!(before.len(), 1);
     assert_eq!(before[0].stream_path, Path::new("/Ctls"));
     assert_eq!(before[0].offset, 0);
     assert_eq!(before[0].data.len(), 104);
 
-    let saved = file
-        .to_bytes_preserving_compatibility()
-        .expect("save XLS ActiveX fixture");
-    let reopened = XlsFile::from_bytes_compatible(&saved)
-        .expect("compatibly reopen XLS ActiveX fixture")
-        .value;
+    let saved = file.to_bytes().expect("save XLS ActiveX fixture");
+    let reopened = XlsFile::from_bytes(&saved).expect("compatibly reopen XLS ActiveX fixture");
     assert_eq!(xls_activex_persistence_snapshot(&reopened), before);
     assert_second_cycle_logically_stable(
         reopened.source_compound_file(),
         &reopened
-            .to_bytes_preserving_compatibility()
+            .to_bytes()
             .expect("save XLS ActiveX fixture second cycle"),
     );
 }
@@ -1660,155 +1629,74 @@ fn assert_metadata_edit(shared: &OfficeSharedContent, edit: &MetadataEdit) {
 }
 
 #[test]
-fn compatible_doc_input_is_diagnosed_then_canonicalized_by_strict_save() {
+fn doc_save_canonicalizes_the_compound_file() {
     let path = fixture("Apache-POI/test-data/document/Bug44431.doc");
-    let bytes = fs::read(&path).expect("read compatible DOC fixture");
-    assert!(DocFile::from_bytes(&bytes).is_err());
-
-    let opened = DocFile::open_compatible(&path).expect("open compatible DOC path");
-    let outcome = DocFile::from_bytes_compatible(&bytes).expect("open compatible DOC bytes");
-    assert!(!outcome.diagnostics.is_empty());
-    assert_eq!(opened.diagnostics, outcome.diagnostics);
-
-    // The diagnostic belongs to the physical source CFB. Rebuilding the file
-    // canonicalizes that CFB, so no compatibility payload needs preserving.
-    let canonical = outcome
-        .value
-        .to_bytes_with_options(SaveOptions::default())
-        .expect("strict DOC save canonicalizes the source CFB");
-    DocFile::from_bytes(&canonical).expect("canonicalized DOC reopens strictly");
+    let file = DocFile::open(path).expect("open DOC with noncanonical CFB");
+    assert!(
+        file.diagnostics()
+            .iter()
+            .any(|entry| { entry.code == ParseDiagnosticCode::NoncanonicalCompoundFile })
+    );
+    let saved = file.to_bytes().expect("save DOC");
+    let container = CompoundFile::from_bytes(&saved).expect("read saved CFB");
+    container.validate_strict().expect("verify canonical CFB");
 }
 
 #[test]
-fn compatible_doc_nodes_require_an_explicit_preserving_save_policy() {
+fn doc_ordinary_save_retains_compatible_records() {
     let path = fixture("Apache-POI/test-data/document/47304.doc");
-    let bytes = fs::read(&path).expect("read compatible DOC fixture");
-    assert!(DocFile::from_bytes(&bytes).is_err());
-
-    let opened = DocFile::open_compatible(&path).expect("open compatible DOC path");
-    let outcome = DocFile::from_bytes_compatible(&bytes).expect("open compatible DOC bytes");
-    assert!(!outcome.diagnostics.is_empty());
-    assert_eq!(opened.diagnostics, outcome.diagnostics);
-    assert!(
-        outcome
-            .value
-            .to_bytes_with_options(SaveOptions::default())
-            .is_err()
-    );
-
-    let strict_output = TempOutput::new("doc");
-    fs::write(strict_output.path(), b"do not overwrite").expect("seed DOC output sentinel");
-    assert!(
-        outcome
-            .value
-            .save_with_options(strict_output.path(), SaveOptions::default())
-            .is_err()
-    );
+    let bytes = fs::read(&path).expect("read Doc fixture");
+    let file = DocFile::open(&path).expect("open Doc path");
+    assert!(!file.diagnostics().is_empty());
     assert_eq!(
-        fs::read(strict_output.path()).expect("read DOC output sentinel"),
-        b"do not overwrite"
+        DocFile::from_bytes(&bytes).unwrap().diagnostics(),
+        file.diagnostics()
     );
 
-    let preserving = SaveOptions::preserving_compatibility();
-    let serialized = outcome
-        .value
-        .to_bytes_with_options(preserving)
-        .expect("preserve explicitly compatible DOC nodes");
-    DocFile::from_bytes_compatible(&serialized).expect("reopen preserved DOC bytes");
+    let saved = file.to_bytes().expect("save Doc bytes");
     let output = TempOutput::new("doc");
-    outcome
-        .value
-        .save_with_options(output.path(), preserving)
-        .expect("save compatible DOC path with explicit policy");
-    DocFile::open_compatible(output.path()).expect("reopen preserved DOC path");
+    file.save(output.path()).expect("save Doc path");
+    assert_eq!(fs::read(output.path()).unwrap(), saved);
+    let reopened = DocFile::from_bytes(&saved).expect("reopen Doc");
+    assert_eq!(reopened.to_bytes().unwrap(), saved);
 }
 
 #[test]
-fn compatible_xls_nodes_require_an_explicit_preserving_save_policy() {
+fn xls_ordinary_save_retains_compatible_records() {
     let path = fixture("Apache-POI/test-data/spreadsheet/blankworkbook.xls");
-    let bytes = fs::read(&path).expect("read compatible XLS fixture");
-    assert!(XlsFile::from_bytes(&bytes).is_err());
-
-    let opened = XlsFile::open_compatible(&path).expect("open compatible XLS path");
-    let outcome = XlsFile::from_bytes_compatible(&bytes).expect("open compatible XLS bytes");
-    assert!(!outcome.diagnostics.is_empty());
-    assert_eq!(opened.diagnostics, outcome.diagnostics);
-    assert!(
-        outcome
-            .value
-            .to_bytes_with_options(SaveOptions::default())
-            .is_err()
-    );
-
-    let strict_output = TempOutput::new("xls");
-    fs::write(strict_output.path(), b"do not overwrite").expect("seed XLS output sentinel");
-    assert!(
-        outcome
-            .value
-            .save_with_options(strict_output.path(), SaveOptions::default())
-            .is_err()
-    );
+    let bytes = fs::read(&path).expect("read Xls fixture");
+    let file = XlsFile::open(&path).expect("open Xls path");
+    assert!(!file.diagnostics().is_empty());
     assert_eq!(
-        fs::read(strict_output.path()).expect("read XLS output sentinel"),
-        b"do not overwrite"
+        XlsFile::from_bytes(&bytes).unwrap().diagnostics(),
+        file.diagnostics()
     );
 
-    let preserving = SaveOptions::preserving_compatibility();
-    let serialized = outcome
-        .value
-        .to_bytes_with_options(preserving)
-        .expect("preserve explicitly compatible XLS nodes");
-    XlsFile::from_bytes_compatible(&serialized).expect("reopen preserved XLS bytes");
+    let saved = file.to_bytes().expect("save Xls bytes");
     let output = TempOutput::new("xls");
-    outcome
-        .value
-        .save_with_options(output.path(), preserving)
-        .expect("save compatible XLS path with explicit policy");
-    XlsFile::open_compatible(output.path()).expect("reopen preserved XLS path");
+    file.save(output.path()).expect("save Xls path");
+    assert_eq!(fs::read(output.path()).unwrap(), saved);
+    let reopened = XlsFile::from_bytes(&saved).expect("reopen Xls");
+    assert_eq!(reopened.to_bytes().unwrap(), saved);
 }
 
 #[test]
-fn compatible_ppt_nodes_require_an_explicit_preserving_save_policy() {
+fn ppt_ordinary_save_retains_compatible_records() {
     let path = fixture("Apache-POI/test-data/slideshow/missing_core_records.ppt");
-    let bytes = fs::read(&path).expect("read compatible PPT fixture");
-    assert!(PptFile::from_bytes(&bytes).is_err());
-
-    let opened = PptFile::open_compatible(&path).expect("open compatible PPT path");
-    let outcome = PptFile::from_bytes_compatible(&bytes).expect("open compatible PPT bytes");
-    assert!(!outcome.diagnostics.is_empty());
-    assert_eq!(opened.diagnostics, outcome.diagnostics);
-    assert!(
-        outcome
-            .value
-            .to_bytes_with_options(SaveOptions::default())
-            .is_err()
-    );
-
-    let strict_output = TempOutput::new("ppt");
-    fs::write(strict_output.path(), b"do not overwrite").expect("seed PPT output sentinel");
-    assert!(
-        outcome
-            .value
-            .save_with_options(strict_output.path(), SaveOptions::default())
-            .is_err()
-    );
+    let bytes = fs::read(&path).expect("read Ppt fixture");
+    let file = PptFile::open(&path).expect("open Ppt path");
+    assert!(!file.diagnostics().is_empty());
     assert_eq!(
-        fs::read(strict_output.path()).expect("read PPT output sentinel"),
-        b"do not overwrite"
+        PptFile::from_bytes(&bytes).unwrap().diagnostics(),
+        file.diagnostics()
     );
 
-    let preserving = SaveOptions::preserving_compatibility();
-    let serialized = outcome
-        .value
-        .to_bytes_with_options(preserving)
-        .expect("preserve explicitly compatible PPT nodes");
-    PptFile::from_bytes_compatible(&serialized).expect("reopen preserved PPT bytes");
+    let saved = file.to_bytes().expect("save Ppt bytes");
     let output = TempOutput::new("ppt");
-    outcome
-        .value
-        .save_with_options(output.path(), preserving)
-        .expect("save compatible PPT path with explicit policy");
-    PptFile::open_compatible(output.path()).expect("reopen preserved PPT path");
+    file.save(output.path()).expect("save Ppt path");
+    assert_eq!(fs::read(output.path()).unwrap(), saved);
+    let reopened = PptFile::from_bytes(&saved).expect("reopen Ppt");
+    assert_eq!(reopened.to_bytes().unwrap(), saved);
 }
 
 fn fixture(relative_path: &str) -> PathBuf {
@@ -2047,7 +1935,10 @@ fn assert_xls_merged_range(file: &XlsFile) {
 }
 
 fn assert_second_cycle_logically_stable(first: &CompoundFile, bytes: &[u8]) {
-    let second = CompoundFile::from_bytes_strict(bytes).expect("reopen second-cycle CFB strictly");
+    let second = CompoundFile::from_bytes(bytes).expect("reopen second-cycle CFB");
+    second
+        .validate_strict()
+        .expect("verify canonical second-cycle CFB");
     assert!(first.logical_eq(&second));
 }
 

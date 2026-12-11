@@ -5,11 +5,11 @@ use std::process::ExitCode;
 use std::time::Duration;
 
 use ooxmlsdk_pdf_test::office_pdf_campaign::{
-    audit_one_with_candidate, import_reference_recoveries, render_batch_with_task,
+    OfficeSourceFormat, audit_one_with_candidate, capture_campaign_environment_for,
+    generate_campaign_assignments_for, import_reference_recoveries, render_batch_with_task,
 };
 use ooxmlsdk_pdf_test::{
-    CampaignAuditSelection, audit_campaign_selection, audit_worker_loop,
-    capture_campaign_environment, convert_campaign, generate_campaign_assignments,
+    CampaignAuditSelection, audit_campaign_selection, audit_worker_loop, convert_campaign,
     prepare_audit_one, read_audit_configuration_ids, read_plan, render_native_one_with_task,
     render_one_with_task, scan_campaign_font_references, scan_local_font_candidates,
     validate_assignments, workspace_root, write_plan,
@@ -37,17 +37,23 @@ fn run() -> Result<(), String> {
             println!("recovered={}", import_reference_recoveries(&root, &path)?);
         }
         "capture-environment" => {
-            reject_unknown_options(&arguments, &["--pwsh"])?;
+            reject_unknown_options(&arguments, &["--pwsh", "--format"])?;
+            let format = source_format(&arguments)?;
             let pwsh = option_value(&arguments, "--pwsh")?.unwrap_or_else(|| "pwsh.exe".into());
-            capture_campaign_environment(&root, &pwsh)?;
+            capture_campaign_environment_for(&root, &pwsh, format)?;
             println!(
                 "environment={}",
-                root.join("corpus_pdf_conv/environment.json").display()
+                root.join(format.directory())
+                    .join("environment.json")
+                    .display()
             );
         }
         "generate-plan" => {
-            let plan_path = plan_path(&root, &arguments)?;
-            let assignments = generate_campaign_assignments(&root)?;
+            reject_unknown_options(&arguments, &["--plan", "--format"])?;
+            let format = source_format(&arguments)?;
+            let plan_path = optional_path(&root, &arguments, "--plan")?
+                .unwrap_or_else(|| root.join(format.directory()).join("plan.jsonl"));
+            let assignments = generate_campaign_assignments_for(&root, format)?;
             let summary = validate_assignments(&root, &assignments)?;
             write_plan(&plan_path, &assignments)?;
             println!(
@@ -259,6 +265,14 @@ fn run() -> Result<(), String> {
     Ok(())
 }
 
+fn source_format(arguments: &[String]) -> Result<OfficeSourceFormat, String> {
+    match option_value(arguments, "--format")?.as_deref() {
+        None | Some("open-xml") => Ok(OfficeSourceFormat::OpenXml),
+        Some("binary") => Ok(OfficeSourceFormat::Binary),
+        Some(value) => Err(format!("invalid Office source format {value:?}")),
+    }
+}
+
 fn plan_path(root: &Path, arguments: &[String]) -> Result<PathBuf, String> {
     let path = optional_path(root, arguments, "--plan")?
         .unwrap_or_else(|| root.join("corpus_pdf_conv/plan.jsonl"));
@@ -366,7 +380,7 @@ fn reject_unknown_options(arguments: &[String], known: &[&str]) -> Result<(), St
 }
 
 fn usage() -> String {
-    "usage:\n  office_pdf_campaign capture-environment [--pwsh PATH]\n  office_pdf_campaign generate-plan [--plan PATH]\n  office_pdf_campaign validate-plan [--plan PATH]\n  office_pdf_campaign font-scan [--plan PATH] [--output PATH]\n  office_pdf_campaign local-font-candidates [--references PATH] [--output PATH]\n  office_pdf_campaign convert [--plan PATH] [--selection pilot-300|full] [--configuration-ids PATH] [--pwsh PATH] [--jobs N] [--timeout-seconds N] [--max-attempts N]\n  office_pdf_campaign import-recoveries --requests PATH\n  office_pdf_campaign audit [--plan PATH] [--selection pilot-300|full] [--configuration-ids PATH] [--jobs N] [--timeout-seconds N]\n  office_pdf_campaign prepare-audit-one --configuration-id ID --task PATH [--plan PATH]\n  office_pdf_campaign audit-one --task PATH --result PATH [--write-artifacts true|false] [--candidate NEW.pdf]\n  office_pdf_campaign render-one --task PATH --input PATH --output PATH\n  office_pdf_campaign render-batch --task PATH --jobs-file PATH\n  office_pdf_campaign audit-worker"
+    "usage:\n  office_pdf_campaign capture-environment [--format open-xml|binary] [--pwsh PATH]\n  office_pdf_campaign generate-plan [--format open-xml|binary] [--plan PATH]\n  office_pdf_campaign validate-plan [--plan PATH]\n  office_pdf_campaign font-scan [--plan PATH] [--output PATH]\n  office_pdf_campaign local-font-candidates [--references PATH] [--output PATH]\n  office_pdf_campaign convert [--plan PATH] [--selection pilot-300|full] [--configuration-ids PATH] [--pwsh PATH] [--jobs N] [--timeout-seconds N] [--max-attempts N]\n  office_pdf_campaign import-recoveries --requests PATH\n  office_pdf_campaign audit [--plan PATH] [--selection pilot-300|full] [--configuration-ids PATH] [--jobs N] [--timeout-seconds N]\n  office_pdf_campaign prepare-audit-one --configuration-id ID --task PATH [--plan PATH]\n  office_pdf_campaign audit-one --task PATH --result PATH [--write-artifacts true|false] [--candidate NEW.pdf]\n  office_pdf_campaign render-one --task PATH --input PATH --output PATH\n  office_pdf_campaign render-batch --task PATH --jobs-file PATH\n  office_pdf_campaign audit-worker"
         .to_string()
 }
 

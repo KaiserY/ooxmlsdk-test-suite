@@ -17,7 +17,7 @@ use sha2::{Digest, Sha256};
 use unicode_bidi::{BidiClass, bidi_class};
 use unicode_bidi_mirroring::get_mirrored;
 
-use crate::office_pdf_campaign::OfficeFamily;
+use crate::office_pdf_campaign::{OfficeFamily, OfficeSourceFormat};
 use crate::pdf_extract::{
     ImageSummary, PdfTextScope, PopplerLayoutPages, RenderedPagePairError,
     first_pdf_page_text_mismatch, pdf_font_structure, pdf_page_dimensions, pdftotext_page,
@@ -364,12 +364,12 @@ fn compare_office_golden_detailed_inner(
     let mut stage_trace = OfficeGoldenStageTrace::new(case);
     let root = workspace_root();
     let source_path = root.join("corpus").join(case.corpus).join(case.source);
-    let family = source_path
+    let extension = source_path
         .extension()
-        .and_then(|extension| extension.to_str())
-        .and_then(OfficeFamily::from_extension);
+        .and_then(|extension| extension.to_str());
+    let family = extension.and_then(OfficeFamily::from_extension);
     let golden_path = root
-        .join("corpus_pdf_conv")
+        .join(OfficeSourceFormat::from_path(&source_path).directory())
         .join(case.corpus)
         .join(format!("{}.pdf", case.source));
     let manifest_record = verify_conversion_manifest
@@ -1014,6 +1014,7 @@ impl<'a> OfficeGoldenStageTrace<'a> {
 
 #[derive(Clone, Debug)]
 struct ConversionManifestIdentity {
+    format: OfficeSourceFormat,
     configuration_id: String,
     status: String,
     reference_engine: String,
@@ -1030,13 +1031,20 @@ type ConversionManifestIdentities =
     std::result::Result<BTreeMap<(String, String), ConversionManifestIdentity>, String>;
 
 static CONVERSION_MANIFEST_IDENTITIES: OnceLock<ConversionManifestIdentities> = OnceLock::new();
+static BINARY_CONVERSION_MANIFEST_IDENTITIES: OnceLock<ConversionManifestIdentities> =
+    OnceLock::new();
 
 fn verify_manifest_record(
     root: &Path,
     case: OfficeGoldenCase<'_>,
 ) -> Result<ConversionManifestIdentity> {
-    let records = CONVERSION_MANIFEST_IDENTITIES
-        .get_or_init(|| load_conversion_manifest_identities(root))
+    let format = OfficeSourceFormat::from_path(Path::new(case.source));
+    let identities = match format {
+        OfficeSourceFormat::OpenXml => &CONVERSION_MANIFEST_IDENTITIES,
+        OfficeSourceFormat::Binary => &BINARY_CONVERSION_MANIFEST_IDENTITIES,
+    };
+    let records = identities
+        .get_or_init(|| load_conversion_manifest_identities(root, format))
         .as_ref()
         .map_err(|error| CalibrationError::OfficeGolden(error.clone()))?;
     let key = (case.corpus.to_string(), case.source.to_string());
@@ -1088,8 +1096,9 @@ fn verify_manifest_record(
 
 fn load_conversion_manifest_identities(
     root: &Path,
+    format: OfficeSourceFormat,
 ) -> std::result::Result<BTreeMap<(String, String), ConversionManifestIdentity>, String> {
-    let conversion_root = root.join("corpus_pdf_conv");
+    let conversion_root = root.join(format.directory());
     let mut manifest_paths = fs::read_dir(&conversion_root)
         .map_err(|error| format!("could not scan {}: {error}", conversion_root.display()))?
         .filter_map(|entry| entry.ok())
@@ -1140,6 +1149,7 @@ fn load_conversion_manifest_identities(
             let source = string("file")?;
             let key = (corpus.to_string(), source.clone());
             let identity = ConversionManifestIdentity {
+                format,
                 configuration_id: string("configuration_id")?,
                 status: string("status")?,
                 reference_engine: string("reference_engine")?,
@@ -1177,13 +1187,23 @@ type ReferenceEnvironmentsResult =
     std::result::Result<crate::office_reference_environment::ReferenceEnvironments, String>;
 
 static REFERENCE_ENVIRONMENTS: OnceLock<ReferenceEnvironmentsResult> = OnceLock::new();
+static BINARY_REFERENCE_ENVIRONMENTS: OnceLock<ReferenceEnvironmentsResult> = OnceLock::new();
 
 fn reference_environment(
     root: &Path,
     manifest: &ConversionManifestIdentity,
 ) -> Result<&'static crate::office_reference_environment::ReferenceEnvironment> {
-    REFERENCE_ENVIRONMENTS
-        .get_or_init(|| crate::office_reference_environment::ReferenceEnvironments::load(root))
+    let environments = match manifest.format {
+        OfficeSourceFormat::OpenXml => &REFERENCE_ENVIRONMENTS,
+        OfficeSourceFormat::Binary => &BINARY_REFERENCE_ENVIRONMENTS,
+    };
+    environments
+        .get_or_init(|| {
+            crate::office_reference_environment::ReferenceEnvironments::load_for(
+                root,
+                manifest.format,
+            )
+        })
         .as_ref()
         .map_err(|error| CalibrationError::OfficeGolden(error.clone()))?
         .get(

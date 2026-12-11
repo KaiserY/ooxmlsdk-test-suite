@@ -39,8 +39,11 @@ pub fn assert_cfb_round_trip(path: &Path, file_name: &str) {
     let saved = original
         .to_bytes()
         .unwrap_or_else(|err| panic!("{file_name}: save CFB: {err}"));
-    let reopened = CompoundFile::from_bytes_strict(&saved)
-        .unwrap_or_else(|err| panic!("{file_name}: strict reopen saved CFB: {err}"));
+    let reopened = CompoundFile::from_bytes(&saved)
+        .unwrap_or_else(|err| panic!("{file_name}: reopen saved CFB: {err}"));
+    reopened
+        .validate_strict()
+        .unwrap_or_else(|err| panic!("{file_name}: validate saved CFB: {err}"));
     assert_streaming_matches(&saved, &reopened, true, file_name);
     assert!(
         original.logical_eq(&reopened),
@@ -59,12 +62,13 @@ pub fn assert_cfb_round_trip(path: &Path, file_name: &str) {
 
 fn assert_streaming_matches(bytes: &[u8], expected: &CompoundFile, strict: bool, file_name: &str) {
     let cursor = Cursor::new(bytes);
-    let streamed = if strict {
-        CompoundFileReader::from_reader_strict(cursor)
-    } else {
-        CompoundFileReader::from_reader(cursor)
+    let streamed = CompoundFileReader::from_reader(cursor)
+        .unwrap_or_else(|err| panic!("{file_name}: open streaming CFB: {err}"));
+    if strict {
+        streamed
+            .validate_strict()
+            .unwrap_or_else(|err| panic!("{file_name}: validate streaming CFB: {err}"));
     }
-    .unwrap_or_else(|err| panic!("{file_name}: open streaming CFB: {err}"));
     assert_eq!(
         streamed.entries().len(),
         expected.entries().len(),
