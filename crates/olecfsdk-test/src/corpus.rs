@@ -1878,7 +1878,7 @@ fn attempt_cfb(bytes: &[u8]) -> (Attempt, bool) {
     let recovered = file.validate_strict().is_err();
     let result = file
         .to_bytes()
-        .and_then(|bytes| CompoundFile::from_vec(bytes))
+        .and_then(CompoundFile::from_vec)
         .and_then(|reopened| {
             reopened.validate_strict()?;
             if file.logical_eq(&reopened) {

@@ -449,6 +449,91 @@ fn doc_paragraph_style_outline_and_block_order_are_native() {
 }
 
 #[test]
+fn doc_rows_include_nested_tables_before_the_first_paragraph() {
+    let file = DocFile::open(fixture("Apache-POI/test-data/document/Bug51890.doc")).unwrap();
+    let tree = file.content_tree_compatible().unwrap();
+    let main = tree.part(FieldDocumentPart::Main).unwrap();
+    let tables = main.tables().unwrap();
+    let outer = &tables.tables()[0];
+    assert_eq!(outer.table_depth(), 1);
+    assert_eq!(outer.rows().len(), 8);
+    // The third row begins with two consecutive levels of nested tables.
+    let row = outer.rows()[2];
+    assert_eq!(row.global_cp_range().start.value(), 1551);
+    let cell = row.cells().unwrap().cells()[0];
+    let mut children = tables.tables_in_cell(cell);
+    let inner = children.next().unwrap();
+    assert!(children.next().is_none());
+    assert_eq!(inner.table_depth(), 2);
+    assert_eq!(inner.global_cp_range().start, row.global_cp_range().start);
+    let cells = inner.rows()[0].cells().unwrap();
+    assert_eq!(cells.cells().len(), 2);
+    for &cell in cells.cells() {
+        let nested = tables.tables_in_cell(cell).next().unwrap();
+        assert_eq!(nested.table_depth(), 3);
+        assert_eq!(nested.global_cp_range().start, cell.global_cp_range().start);
+    }
+}
+
+#[test]
+fn doc_surplus_cell_marks_preserve_story_text_between_complete_rows() {
+    let file = DocFile::open(fixture(
+        "LibreOffice/sw/qa/core/data/ww8/pass/forcepoint50-rows-1.doc",
+    ))
+    .unwrap();
+    let tree = file.content_tree_compatible().unwrap();
+    let main = tree.part(FieldDocumentPart::Main).unwrap();
+    let raw = main.table_rows().unwrap();
+    let row = raw
+        .rows()
+        .iter()
+        .find(|row| row.cell_count() == 21)
+        .unwrap();
+    assert_eq!(row.defined_cell_count(), Some(4));
+    assert_eq!(row.cells().unwrap().cells().len(), 21);
+
+    let blocks = main.blocks().unwrap();
+    assert_eq!(blocks.diagnostics(), raw.diagnostics());
+    let range = row.local_cp_range();
+    let mut cursor = range.start;
+    for block in blocks.blocks() {
+        let span = block.local_cp_range();
+        if span.start < range.end && range.start < span.end {
+            assert!(matches!(block, DocBlockRef::Paragraph(_)));
+            assert_eq!(span.start, cursor);
+            cursor = span.end;
+        }
+    }
+    assert_eq!(cursor, range.end);
+    assert!(blocks.blocks().iter().any(|block| {
+        matches!(block, DocBlockRef::Table(table) if table.local_cp_range().start == cursor)
+    }));
+}
+
+#[test]
+fn doc_table_without_outer_cell_marks_keeps_inner_rows_and_trailing_text() {
+    let file = DocFile::open(fixture("LibreOffice/sw/qa/core/data/ww8/pass/crash-4.doc")).unwrap();
+    let tree = file.content_tree_compatible().unwrap();
+    let main = tree.part(FieldDocumentPart::Main).unwrap();
+    let raw = main.table_rows().unwrap();
+    assert_eq!(raw.rows()[0].cell_count(), 0);
+    assert!(!raw.diagnostics().is_empty());
+
+    let blocks = main.blocks().unwrap();
+    assert!(!blocks.diagnostics().is_empty());
+    let DocBlockRef::Table(table) = &blocks.blocks()[1] else {
+        panic!("expected the completed inner rows");
+    };
+    assert_eq!(table.rows().len(), 3);
+    let first = table.rows()[0].cells().unwrap().cells()[0].local_cp_range();
+    assert_eq!((first.start.value(), first.end.value()), (1, 205));
+    let DocBlockRef::Paragraph(after) = &blocks.blocks()[2] else {
+        panic!("expected the text after the last complete row");
+    };
+    assert_eq!(after.local_cp_range().start.value(), 547);
+}
+
+#[test]
 fn doc_blocks_emit_tables_once_and_preserve_nested_table_identity() {
     let strict = DocFile::open(fixture("Apache-POI/test-data/document/simple-table.doc"))
         .expect("strictly open DOC table fixture");
@@ -1213,6 +1298,69 @@ struct XlsActiveXPersistenceSnapshot {
 }
 
 #[test]
+fn xls_partial_blip_store_resolves_the_embedded_png_across_save() {
+    use olecfsdk::{office_art::OfficeArtImageFormat, xls::XlsPictureImageLink};
+
+    fn logo(file: &XlsFile) -> &[u8] {
+        let view = file.workbooks[0].relationships_compatible().unwrap();
+        let pictures = view.pictures().unwrap();
+        let [picture] = pictures.as_slice() else {
+            panic!("expected one picture");
+        };
+        assert_eq!(picture.blip_identifier(), 1);
+        assert_eq!(view.drawing_blip(0).unwrap(), XlsPictureImageLink::Missing);
+        assert_eq!(view.drawing_blip(1).unwrap(), picture.image());
+        let XlsPictureImageLink::Resolved(image) = picture.image() else {
+            panic!("truncated FBSE length hid an intact PNG");
+        };
+        assert_eq!(image.format, OfficeArtImageFormat::Png);
+        image.data
+    }
+
+    let file = XlsFile::open(fixture("LibreOffice/sc/qa/unit/data/xls/emptyAnchor.xls")).unwrap();
+    let reopened = XlsFile::from_bytes(&file.to_bytes().unwrap()).unwrap();
+    assert_eq!(logo(&reopened), logo(&file));
+}
+
+#[test]
+fn xls_grouped_pictures_keep_child_coordinates_across_save() {
+    use olecfsdk::office_art::{OfficeArtAnchor, OfficeArtRect};
+    let anchors = |file: &XlsFile| {
+        file.workbooks[0]
+            .relationships_compatible()
+            .unwrap()
+            .pictures()
+            .unwrap()
+            .into_iter()
+            .filter_map(|p| match p.anchor() {
+                OfficeArtAnchor::Child(rect) => Some((p.shape().shape_id, rect)),
+                OfficeArtAnchor::Client(_) => None,
+            })
+            .collect::<Vec<_>>()
+    };
+    let file = XlsFile::open(fixture(
+        "Apache-POI/test-data/spreadsheet/45538_form_Footer.xls",
+    ))
+    .unwrap();
+    let before = anchors(&file);
+    assert_eq!(before.len(), 27);
+    assert_eq!(
+        before[0],
+        (
+            2101,
+            OfficeArtRect {
+                left: 9,
+                top: 1206,
+                right: 31,
+                bottom: 1229
+            }
+        )
+    );
+    let reopened = XlsFile::from_bytes(&file.to_bytes().unwrap()).unwrap();
+    assert_eq!(anchors(&reopened), before);
+}
+
+#[test]
 fn xls_activex_host_relationship_resolves_exact_ctls_slices_across_save() {
     let path = fixture("Apache-POI/test-data/spreadsheet/WithCheckBoxes.xls");
     let bytes = fs::read(&path).expect("read XLS ActiveX fixture");
@@ -1662,6 +1810,86 @@ fn doc_ordinary_save_retains_compatible_records() {
 }
 
 #[test]
+fn doc_preserves_cleared_proofing_tables_and_unknown_weekday() {
+    let file = DocFile::open(fixture("Apache-POI/test-data/document/test.doc")).unwrap();
+    for label in ["PlcfSpl", "PlcfGram"] {
+        let table = file
+            .table
+            .compatibility_tables
+            .iter()
+            .find(|table| table.label == label)
+            .expect("preserved proofing cache");
+        assert_eq!(table.physical_bytes.as_deref(), Some([0; 16].as_slice()));
+    }
+    let properties = file.table.document_properties.as_ref().unwrap();
+    assert_eq!(properties.value.word97.base.created.weekday, 7);
+    assert!(file.diagnostics().iter().any(|diagnostic| {
+        diagnostic.structure == "DTTM"
+            && diagnostic.code == ParseDiagnosticCode::NonconformingRecord
+    }));
+    let reopened = DocFile::from_bytes(&file.to_bytes().unwrap()).unwrap();
+    assert_eq!(
+        reopened.table.compatibility_tables,
+        file.table.compatibility_tables
+    );
+    assert_eq!(
+        reopened.table.document_properties,
+        file.table.document_properties
+    );
+    assert_eq!(
+        reopened.word_document.text_pieces,
+        file.word_document.text_pieces
+    );
+}
+
+#[test]
+fn doc_short_style_sheet_preserves_the_following_table_on_save_and_resize() {
+    let mut file = DocFile::open(fixture(
+        "Apache-POI/test-data/document/testCroppedPictures.doc",
+    ))
+    .unwrap();
+    assert!(
+        file.diagnostics()
+            .iter()
+            .any(|entry| entry.structure == "STSH")
+    );
+    let original = file.word_document.fib.style_sheet_location().unwrap();
+    let theme = file.word_document.fib.fc_lcb[181];
+    let saved = DocFile::from_bytes(&file.to_bytes().unwrap()).unwrap();
+    assert_eq!(
+        saved.word_document.fib.style_sheet_location(),
+        Some(original)
+    );
+    assert_eq!(saved.word_document.fib.fc_lcb[181], theme);
+    assert_eq!(saved.table.styles, file.table.styles);
+
+    // The last LPStd ends where the theme begins. Extending its name
+    // by one code unit must move the theme by just those two bytes.
+    let styles = &mut Arc::make_mut(&mut file.table)
+        .styles
+        .as_mut()
+        .unwrap()
+        .value;
+    let last = styles
+        .styles
+        .last_mut()
+        .unwrap()
+        .definition
+        .as_mut()
+        .unwrap();
+    last.name.characters.push(u16::from(b'1'));
+    last.base.byte_count += 2;
+    let reopened = DocFile::from_bytes(&file.to_bytes().unwrap()).unwrap();
+    let updated = reopened.word_document.fib.style_sheet_location().unwrap();
+    assert_eq!(updated.fc + updated.lcb, theme.fc + 2);
+    assert_eq!(reopened.word_document.fib.fc_lcb[181].fc, theme.fc + 2);
+    assert_eq!(
+        reopened.table.styles.as_ref().unwrap().value,
+        file.table.styles.as_ref().unwrap().value
+    );
+}
+
+#[test]
 fn xls_ordinary_save_retains_compatible_records() {
     let path = fixture("Apache-POI/test-data/spreadsheet/blankworkbook.xls");
     let bytes = fs::read(&path).expect("read Xls fixture");
@@ -1678,6 +1906,34 @@ fn xls_ordinary_save_retains_compatible_records() {
     assert_eq!(fs::read(output.path()).unwrap(), saved);
     let reopened = XlsFile::from_bytes(&saved).expect("reopen Xls");
     assert_eq!(reopened.to_bytes().unwrap(), saved);
+}
+
+#[test]
+fn ppt_incremental_save_retains_the_padded_first_edit() {
+    let path = fixture("Apache-POI/test-data/slideshow/38256.ppt");
+    let mut file = PptFile::open(&path).unwrap();
+    let original = file
+        .source_compound_file()
+        .stream("/PowerPoint Document")
+        .unwrap()
+        .to_vec();
+    let check = |file: &PptFile| {
+        let live = file.live_presentation().unwrap();
+        let chain = &live.persist_object_directory.incremental_save_chain;
+        let offsets = chain
+            .edits
+            .iter()
+            .map(|edit| edit.user_edit_offset)
+            .collect::<Vec<_>>();
+        assert_eq!(offsets, [7532, 6527, 3573]);
+        let slides = live.slides().unwrap();
+        assert_eq!(slides.len(), 1);
+        assert_eq!(slides[0].object.record_text_bodies().len(), 4);
+        assert_eq!(file.document.to_bytes().unwrap(), original);
+    };
+    check(&file);
+    file.relayout().unwrap();
+    check(&PptFile::from_bytes(&file.to_bytes().unwrap()).unwrap());
 }
 
 #[test]

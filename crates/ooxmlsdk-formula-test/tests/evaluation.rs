@@ -966,9 +966,11 @@ fn evaluates_lookup_match_and_datedif_cases() {
         "MONTHS(DATE(2010,4,3),DATE(2011,6,17),2)",
         FormulaErrorValue::IllegalArgument,
     );
-    assert_error(
+    assert_error(&book, "WEEKNUM(DATE(2016,7,24),3)", FormulaErrorValue::Num);
+    assert_error_with_grammar(
         &book,
         "WEEKNUM(DATE(2016,7,24),3)",
+        FormulaGrammar::CalcA1,
         FormulaErrorValue::IllegalArgument,
     );
 }
@@ -4066,10 +4068,11 @@ fn evaluates_apache_poi_financial_function_cases() {
         101.333333333333,
         1e-12,
     );
-    assert_error(
+    assert_number_with_epsilon(
         &book,
         "ODDLPRICE(DATE(1999,2,7),DATE(1999,6,15),DATE(1998,10,15),0,0.0405,100,2,0)",
-        FormulaErrorValue::Num,
+        98.58044164037855,
+        1e-12,
     );
     assert_number_with_epsilon(
         &book,
@@ -4121,7 +4124,7 @@ fn evaluates_apache_poi_financial_function_cases() {
     assert_number_with_epsilon(
         &book,
         "RECEIVED(\"2008-09-01\",\"2009-03-31\",10000,0.05,1)",
-        10296.8068645379,
+        10297.644237551136,
         1e-10,
     );
     assert_number_with_epsilon(
@@ -4130,10 +4133,11 @@ fn evaluates_apache_poi_financial_function_cases() {
         73.1917808219178,
         1e-13,
     );
+    // Excel uses the length of the coupon ending on March 3, 2009.
     assert_number_with_epsilon(
         &book,
         "ACCRINT(DATE(2008,3,3),DATE(2009,3,3),DATE(2009,1,1),4.33/100,10000000,1,1)",
-        359650.273224044,
+        360635.61643835617,
         1e-7,
     );
     assert_number_with_epsilon(
@@ -4623,6 +4627,8 @@ fn text_uses_excel_1900_display_dates() {
         ("60.5", "1900-02-29 12:00:00"),
         ("61", "1900-03-01 00:00:00"),
         ("1462", "1904-01-01 00:00:00"),
+        ("40293+49467.5/86400", "2010-04-25 13:44:27"),
+        ("40293+49183.5/86400", "2010-04-25 13:39:44"),
         ("2958465.5", "9999-12-31 12:00:00"),
     ] {
         assert_text(

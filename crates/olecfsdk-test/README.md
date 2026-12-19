@@ -101,8 +101,10 @@ have an explicit ratchet ceiling. A new record type therefore cannot enter the
 corpus as an unexplained generic unknown.
 
 The current PPT evidence audit distinguishes producer compatibility from true
-unknown extensions. Type `0x0000` is known producer padding/legacy framing and
-type `0x200A` is an observed fixed-size handout compatibility atom. The only
+unknown extensions. Type `0x0000` covers 36 preserved records in three files.
+The first-save gap and the outer PowerPoint 95 stream in a dual-format file
+are excluded from the active record sequence. Type `0x200A` is an observed
+fixed-size handout compatibility atom. The only
 remaining unassigned PPT types are `0x0080` and `0x779F`, one record each.
 Legacy BIFF `Unknown` records are likewise classified as compatibility in their
 host context rather than mislabeled as BIFF8 extensions. The remaining

@@ -818,8 +818,8 @@ fn compare_office_golden_detailed_inner(
                 OfficeGoldenFailure::new(OfficeGoldenComparisonLayer::PdfExtraction, error)
             })?;
             let metrics = visual_diff_metrics(
-                &candidate_page,
-                &golden_page,
+                candidate_page,
+                golden_page,
                 tolerance.significant_channel_delta,
                 text_masks.get(page_index).map(Vec::as_slice).unwrap_or(&[]),
                 &localized_graphics,
@@ -842,8 +842,8 @@ fn compare_office_golden_detailed_inner(
                         .as_deref()
                         .expect("page artifact directory should be initialized"),
                     page_index,
-                    &candidate_page,
-                    &golden_page,
+                    candidate_page,
+                    golden_page,
                 )
                 .map_err(|error| {
                     OfficeGoldenFailure::new(OfficeGoldenComparisonLayer::ComparisonArtifact, error)
@@ -891,8 +891,8 @@ fn compare_office_golden_detailed_inner(
                         write_failure_page_artifacts(
                             artifact_dir,
                             page_index,
-                            &candidate_page,
-                            &golden_page,
+                            candidate_page,
+                            golden_page,
                         )
                         .map_err(|error| {
                             OfficeGoldenFailure::new(
@@ -1280,7 +1280,7 @@ pub(crate) fn parse_utc_datetime_in_reference_time_zone(
     field_update_datetime_in_reference_time_zone(timestamp, time_zone, culture)
 }
 
-fn field_update_datetime_in_reference_time_zone(
+pub(crate) fn field_update_datetime_in_reference_time_zone(
     timestamp: Timestamp,
     time_zone: &str,
     culture: &str,
@@ -3854,38 +3854,39 @@ fn visual_diff_metrics(
         .zip(&text_mask_rows)
         .take(comparison_height_px as usize)
     {
-        let mut text_mask_index = 0usize;
-        for (pixel_x, (candidate_pixel, golden_pixel)) in candidate_row
-            .as_chunks::<4>()
-            .0
-            .iter()
-            .zip(golden_row.as_chunks::<4>().0.iter())
-            .enumerate()
-        {
-            while text_mask_spans
-                .get(text_mask_index)
-                .is_some_and(|span| span.end <= pixel_x as u32)
+        // Mask spans are sorted and merged. Count every unmasked pixel, but
+        // only calculate RGB deltas for runs whose bytes differ.
+        let mut compare_run = |start: usize, end: usize| {
+            let candidate = &candidate_row[start * 4..end * 4];
+            let golden = &golden_row[start * 4..end * 4];
+            total_pixels += end - start;
+            if candidate == golden {
+                return;
+            }
+            for (left, right) in candidate
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .zip(golden.as_chunks::<4>().0)
             {
-                text_mask_index += 1;
+                let mut pixel_max = 0u8;
+                for channel in 0..3 {
+                    let delta = left[channel].abs_diff(right[channel]);
+                    absolute_delta_sum += u64::from(delta);
+                    pixel_max = pixel_max.max(delta);
+                }
+                max_channel_delta = max_channel_delta.max(pixel_max);
+                if pixel_max > significant_channel_delta {
+                    significant_pixels += 1;
+                }
             }
-            if text_mask_spans
-                .get(text_mask_index)
-                .is_some_and(|span| pixel_x as u32 >= span.start)
-            {
-                continue;
-            }
-            total_pixels += 1;
-            let mut pixel_max = 0u8;
-            for channel in 0..3 {
-                let delta = candidate_pixel[channel].abs_diff(golden_pixel[channel]);
-                absolute_delta_sum += u64::from(delta);
-                pixel_max = pixel_max.max(delta);
-                max_channel_delta = max_channel_delta.max(delta);
-            }
-            if pixel_max > significant_channel_delta {
-                significant_pixels += 1;
-            }
+        };
+        let mut start = 0;
+        for span in text_mask_spans {
+            compare_run(start, span.start as usize);
+            start = span.end as usize;
         }
+        compare_run(start, candidate.width_px as usize);
     }
     let mut localized_graphics_regions = 0usize;
     let mut max_localized_graphics_significant_pixel_fraction = 0.0_f64;
@@ -6212,6 +6213,47 @@ mod tests {
                 image.rgba[offset..offset + 4].copy_from_slice(&[rgb[0], rgb[1], rgb[2], 255]);
             }
         }
+    }
+
+    #[test]
+    fn visual_diff_counts_equal_runs_and_compares_rgb_between_masks() {
+        let mut candidate = white_page(13, 2);
+        let mut golden = white_page(13, 3);
+        let page = PdfBounds {
+            left: 0.0,
+            right: 13.0,
+            bottom: 0.0,
+            top: 3.0,
+        };
+        // Including the one-point padding, the masks cover [1, 4) and [7, 11).
+        let masks = [
+            PdfBounds {
+                left: 8.0,
+                right: 10.0,
+                ..page
+            },
+            PdfBounds {
+                left: 2.0,
+                right: 3.0,
+                ..page
+            },
+        ];
+        fill_black(&mut golden, 0, 2, 13, 1);
+        fill_black(&mut candidate, 1, 1, 3, 1);
+        fill_black(&mut candidate, 7, 1, 4, 1);
+        fill_rgb(&mut candidate, 0, 1, 1, 1, [239, 254, 255]);
+        fill_rgb(&mut candidate, 4, 1, 1, 1, [238, 253, 254]);
+        fill_rgb(&mut candidate, 12, 1, 1, 1, [233, 235, 236]);
+        candidate.rgba[(13 + 6) * 4 + 3] = 0;
+
+        let metrics = visual_diff_metrics(&candidate, &golden, 16, &masks, &[], page).unwrap();
+        assert_eq!(metrics.page_pixels, 26);
+        assert_eq!(metrics.masked_pixels, 14);
+        assert_eq!(metrics.total_pixels, 12);
+        assert_eq!(metrics.significant_pixels, 2);
+        assert_eq!(metrics.significant_pixel_fraction, 2.0 / 12.0);
+        assert_eq!(metrics.mean_absolute_channel_delta, 98.0 / 36.0);
+        assert_eq!(metrics.max_channel_delta, 22);
     }
 
     #[test]

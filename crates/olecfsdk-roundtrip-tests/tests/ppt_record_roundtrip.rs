@@ -637,12 +637,12 @@ fn legacy_powerpoint_document_streams_round_trip() {
         "PPT color mapping: {color_mapping_payloads} payloads/{color_mapping_payload_bytes} bytes; notes styles {notes_style_packages}"
     );
     eprintln!("PPT animation OPC: {animation_packages} packages/{animation_payload_bytes} bytes");
-    assert_eq!(checked, 176, "supported PPT97 stream coverage changed");
-    assert_eq!(current_user_streams, 176);
-    assert_eq!(current_user_parsed, 175);
+    assert_eq!(checked, 177, "supported PPT97 stream coverage changed");
+    assert_eq!(current_user_streams, 177);
+    assert_eq!(current_user_parsed, 176);
     assert_eq!(current_user_compatibility, 0);
     assert_eq!(current_user_truncated, 1);
-    assert_eq!(current_edit_links, 168);
+    assert_eq!(current_edit_links, 169);
     assert_eq!(current_edit_broken_links, 7);
     assert_eq!(current_user_trailing_bytes, 72_628);
     assert!(
@@ -651,16 +651,16 @@ fn legacy_powerpoint_document_streams_round_trip() {
             .all(|(_, all_zero)| *all_zero),
         "Current User stream retained non-padding trailing bytes"
     );
-    assert_eq!(persist_chains, 167);
+    assert_eq!(persist_chains, 168);
     assert_eq!(persist_chain_failures, 1);
-    assert_eq!(persist_chain_edits, 249);
-    assert_eq!(effective_persist_objects, 2_338);
+    assert_eq!(persist_chain_edits, 250);
+    assert_eq!(effective_persist_objects, 2_343);
     eprintln!(
         "PPT tag kinds: {prog_binary_tags:?}; records {record_count}/containers {container_count}"
     );
-    assert_eq!(record_count, 226_831);
-    assert_eq!(container_count, 65_944);
-    assert_eq!(binary_tag_data_blobs, 2_622);
+    assert_eq!(record_count, 227_128);
+    assert_eq!(container_count, 66_038);
+    assert_eq!(binary_tag_data_blobs, 2_623);
     assert_eq!(binary_tag_trailing_bytes, 0);
     assert_eq!(prog_binary_tags.len(), 7);
     assert_eq!(
@@ -669,7 +669,7 @@ fn legacy_powerpoint_document_streams_round_trip() {
     );
     assert_eq!(
         prog_binary_tags.get(&Some(ProgrammableTagKind::Ppt10)),
-        Some(&1_504)
+        Some(&1_505)
     );
     assert_eq!(
         prog_binary_tags.get(&Some(ProgrammableTagKind::Ppt11)),
@@ -691,28 +691,28 @@ fn legacy_powerpoint_document_streams_round_trip() {
         prog_binary_tags.get(&Some(ProgrammableTagKind::Other)),
         Some(&45)
     );
-    assert_eq!(user_edit_count, 259);
+    assert_eq!(user_edit_count, 260);
     assert_eq!(encrypted_user_edits, 0);
-    assert_eq!(persist_directory_count, 259);
-    assert_eq!(persist_directory_entries, 728);
-    assert_eq!(persist_offsets, 2_766);
-    assert_eq!(document_atoms, 260);
-    assert_eq!(slide_atoms, 1_541);
-    assert_eq!(notes_atoms, 667);
-    assert_eq!(office_art_records, 69_426);
-    assert_eq!(office_art_bytes, 5_302_645);
+    assert_eq!(persist_directory_count, 260);
+    assert_eq!(persist_directory_entries, 729);
+    assert_eq!(persist_offsets, 2_771);
+    assert_eq!(document_atoms, 261);
+    assert_eq!(slide_atoms, 1_543);
+    assert_eq!(notes_atoms, 669);
+    assert_eq!(office_art_records, 69_491);
+    assert_eq!(office_art_bytes, 5_304_629);
     assert_eq!(office_art_layout.local_count_mismatches, 0);
-    assert_eq!(office_art_layout.bstore_count_mismatches, 13);
+    assert_eq!(office_art_layout.bstore_count_mismatches, 14);
     assert_eq!(office_art_layout.bstore_invalid_children, 0);
     assert_eq!(outline_text_refs, 1_300);
-    assert_eq!(text_headers, 11_190);
-    assert_eq!(text_chars_records, 2_065);
-    assert_eq!(text_chars_units, 233_624);
+    assert_eq!(text_headers, 11_203);
+    assert_eq!(text_chars_records, 2_075);
+    assert_eq!(text_chars_units, 233_844);
     assert_eq!(text_bytes_records, 7_401);
     assert_eq!(text_bytes_characters, 391_831);
-    assert_eq!(style_text_prop_atoms, 8_553);
-    assert_eq!(style_paragraph_runs, 12_290);
-    assert_eq!(style_character_runs, 18_524);
+    assert_eq!(style_text_prop_atoms, 8_561);
+    assert_eq!(style_paragraph_runs, 12_298);
+    assert_eq!(style_character_runs, 18_532);
     assert_eq!(style_tab_stops, 13);
     assert_eq!(style_trailing_bytes, 0);
     assert_eq!(malformed_style_text_prop, 0);
@@ -730,24 +730,24 @@ fn legacy_powerpoint_document_streams_round_trip() {
     assert_eq!(style_text_prop9_smart_tags, 0);
     assert_eq!(malformed_style_text_prop9, 0);
     assert_eq!(malformed_style_text_prop9_bytes, 0);
-    assert_eq!(c_string_records, 4_937);
-    assert_eq!(c_string_units, 61_376);
-    assert_eq!(slide_persist_atoms, 3_960);
-    assert_eq!(color_scheme_atoms, 3_772);
+    assert_eq!(c_string_records, 4_938);
+    assert_eq!(c_string_units, 61_384);
+    assert_eq!(slide_persist_atoms, 3_963);
+    assert_eq!(color_scheme_atoms, 3_783);
     assert_eq!(external_object_refs, 201);
-    assert_eq!(placeholder_atoms, 4_228);
-    assert_eq!(headers_footers_atoms, 565);
-    assert_eq!(master_text_prop_atoms, 528);
-    assert_eq!(master_text_prop_runs, 1_663);
-    assert_eq!(text_master_style_atoms, 1_971);
-    assert_eq!(text_master_style_levels, 8_242);
+    assert_eq!(placeholder_atoms, 4_241);
+    assert_eq!(headers_footers_atoms, 569);
+    assert_eq!(master_text_prop_atoms, 530);
+    assert_eq!(master_text_prop_runs, 1_671);
+    assert_eq!(text_master_style_atoms, 1_980);
+    assert_eq!(text_master_style_levels, 8_287);
     assert_eq!(text_master_style_trailing_bytes, 32);
     assert_eq!(text_master_style_truncated_tails, 1);
     assert_eq!(text_master_style_compatibility_tails, 0);
     assert_eq!(malformed_text_master_style, 0);
     assert_eq!(malformed_text_master_style_bytes, 0);
-    assert_eq!(text_ruler_atoms, 3_971);
-    assert_eq!(text_ruler_tab_stops, 16_590);
+    assert_eq!(text_ruler_atoms, 3_979);
+    assert_eq!(text_ruler_tab_stops, 16_649);
     assert_eq!(text_ruler_trailing_bytes, 0);
     assert_eq!(malformed_text_rulers, 0);
     assert_eq!(malformed_text_ruler_bytes, 0);
@@ -775,8 +775,8 @@ fn legacy_powerpoint_document_streams_round_trip() {
     assert_eq!(notes_style_packages, 30);
     assert_eq!(table_style_packages, 53);
     assert_eq!(style_payload_bytes, 345_319);
-    assert_eq!(text_special_info_atoms, 7_387);
-    assert_eq!(text_special_info_runs, 15_367);
+    assert_eq!(text_special_info_atoms, 7_397);
+    assert_eq!(text_special_info_runs, 15_377);
     assert_eq!(text_special_info_smart_tags, 0);
     assert_eq!(malformed_text_special_info, 2);
     assert_eq!(malformed_text_special_info_bytes, 110);
@@ -792,17 +792,17 @@ fn legacy_powerpoint_document_streams_round_trip() {
     assert_eq!(typed_time_atoms.get(&MAC_LEGACY_PRINT_INFO_ATOM), Some(&2));
     assert_eq!(typed_time_atoms.get(&MAC_PRINT_DRIVER_INFO_ATOM), Some(&1));
     assert_eq!(typed_time_atoms.get(&HANDOUT_COMPATIBILITY_ATOM), Some(&1));
-    assert_eq!(typed_time_atoms.get(&TEXT_CF_EXCEPTION_ATOM), Some(&248));
+    assert_eq!(typed_time_atoms.get(&TEXT_CF_EXCEPTION_ATOM), Some(&249));
     assert_eq!(typed_time_atoms.get(&TEXT_PF_EXCEPTION_ATOM), Some(&229));
-    assert_eq!(typed_time_atoms.get(&TEXT_SI_EXCEPTION_ATOM), Some(&259));
+    assert_eq!(typed_time_atoms.get(&TEXT_SI_EXCEPTION_ATOM), Some(&260));
     assert_eq!(typed_time_atoms.get(&TEXT_MASTER_STYLE9_ATOM), Some(&13));
     assert_eq!(typed_time_atoms.get(&STYLE_TEXT_PROP10_ATOM), Some(&115));
     assert_eq!(typed_time_atoms.get(&TEXT_MASTER_STYLE10_ATOM), Some(&1));
     assert_eq!(typed_time_atoms.get(&TEXT_DEFAULTS10_ATOM), Some(&1));
     assert_eq!(typed_time_atoms.get(&STYLE_TEXT_PROP11_ATOM), Some(&11));
     assert_eq!(typed_time_atoms.get(&RECOLOR_INFO_ATOM), Some(&71));
-    assert_eq!(typed_time_atoms.get(&TIME_NODE_ATOM), Some(&1_838));
-    assert_eq!(typed_time_atoms.get(&TIME_CONDITION_ATOM), Some(&1_275));
+    assert_eq!(typed_time_atoms.get(&TIME_NODE_ATOM), Some(&1_840));
+    assert_eq!(typed_time_atoms.get(&TIME_CONDITION_ATOM), Some(&1_277));
     assert_eq!(typed_time_atoms.get(&TIME_MODIFIER_ATOM), Some(&20));
     assert_eq!(typed_time_atoms.get(&TIME_BEHAVIOR_ATOM), Some(&542));
     assert_eq!(
@@ -814,21 +814,21 @@ fn legacy_powerpoint_document_streams_round_trip() {
     assert_eq!(typed_time_atoms.get(&TIME_SCALE_BEHAVIOR_ATOM), Some(&2));
     assert_eq!(typed_time_atoms.get(&TIME_SET_BEHAVIOR_ATOM), Some(&276));
     assert_eq!(typed_time_atoms.get(&TIME_COMMAND_BEHAVIOR_ATOM), Some(&1));
-    assert_eq!(typed_time_atoms.get(&TIME_SEQUENCE_DATA_ATOM), Some(&152));
+    assert_eq!(typed_time_atoms.get(&TIME_SEQUENCE_DATA_ATOM), Some(&153));
     assert_eq!(typed_time_atoms.get(&TIME_ANIMATION_VALUE_ATOM), Some(&406));
-    assert_eq!(typed_time_atoms.get(&TIME_VARIANT_ATOM), Some(&3_519));
+    assert_eq!(typed_time_atoms.get(&TIME_VARIANT_ATOM), Some(&3_521));
     assert_eq!(malformed_time_variants, 0);
     assert_eq!(typed_time_atoms.get(&VISUAL_SHAPE_ATOM), Some(&542));
-    assert_eq!(typed_time_atoms.get(&HASH_CODE_ATOM), Some(&455));
-    assert_eq!(typed_time_atoms.get(&VISUAL_PAGE_ATOM), Some(&306));
+    assert_eq!(typed_time_atoms.get(&HASH_CODE_ATOM), Some(&456));
+    assert_eq!(typed_time_atoms.get(&VISUAL_PAGE_ATOM), Some(&308));
     assert_eq!(typed_time_atoms.get(&BUILD_ATOM), Some(&67));
     assert_eq!(typed_time_atoms.get(&PARA_BUILD_ATOM), Some(&67));
     assert_eq!(typed_time_atoms.get(&LEVEL_INFO_ATOM), Some(&3));
-    assert_eq!(typed_time_atoms.get(&SLIDE_TIME_10_ATOM), Some(&1_023));
-    assert_eq!(typed_time_atoms.get(&FONT_ENTITY_ATOM), Some(&829));
+    assert_eq!(typed_time_atoms.get(&SLIDE_TIME_10_ATOM), Some(&1_024));
+    assert_eq!(typed_time_atoms.get(&FONT_ENTITY_ATOM), Some(&833));
     assert_eq!(typed_time_atoms.get(&EXTERNAL_OLE_OBJECT_ATOM), Some(&501));
     assert_eq!(typed_time_atoms.get(&EXTERNAL_OLE_EMBED_ATOM), Some(&501));
-    assert_eq!(typed_time_atoms.get(&KINSOKU_ATOM), Some(&311));
+    assert_eq!(typed_time_atoms.get(&KINSOKU_ATOM), Some(&312));
     assert_eq!(typed_time_atoms.get(&EXTERNAL_HYPERLINK_ATOM), Some(&560));
     assert_eq!(
         typed_time_atoms.get(&EXTERNAL_HYPERLINK_FLAGS_ATOM),
@@ -836,7 +836,7 @@ fn legacy_powerpoint_document_streams_round_trip() {
     );
     assert_eq!(
         typed_time_atoms.get(&SLIDE_NUMBER_META_CHARACTER_ATOM),
-        Some(&441)
+        Some(&443)
     );
     assert_eq!(
         typed_time_atoms.get(&TEXT_INTERACTIVE_INFO_ATOM),
@@ -850,14 +850,14 @@ fn legacy_powerpoint_document_streams_round_trip() {
     );
     assert_eq!(
         typed_time_atoms.get(&GENERIC_DATE_META_CHARACTER_ATOM),
-        Some(&254)
+        Some(&256)
     );
-    assert_eq!(typed_time_atoms.get(&HEADER_META_CHARACTER_ATOM), Some(&95));
+    assert_eq!(typed_time_atoms.get(&HEADER_META_CHARACTER_ATOM), Some(&96));
     assert_eq!(
         typed_time_atoms.get(&FOOTER_META_CHARACTER_ATOM),
-        Some(&184)
+        Some(&186)
     );
-    assert_eq!(typed_time_atoms.get(&VIEW_INFO_ATOM), Some(&813));
+    assert_eq!(typed_time_atoms.get(&VIEW_INFO_ATOM), Some(&816));
     assert_eq!(typed_time_atoms.get(&BLIP_ENTITY9_ATOM), Some(&58));
     assert_eq!(
         typed_time_atoms.get(&ROUND_TRIP_ANIMATION_HASH_12_ATOM),
@@ -865,12 +865,12 @@ fn legacy_powerpoint_document_streams_round_trip() {
     );
     assert_eq!(
         typed_time_atoms.get(&SLIDE_SHOW_SLIDE_INFO_ATOM),
-        Some(&587)
+        Some(&588)
     );
-    assert_eq!(typed_time_atoms.get(&GUIDE_ATOM), Some(&767));
-    assert_eq!(typed_time_atoms.get(&SLIDE_VIEW_INFO_ATOM), Some(&378));
-    assert_eq!(typed_time_atoms.get(&VBA_INFO_ATOM), Some(&198));
-    assert_eq!(typed_time_atoms.get(&SLIDE_SHOW_DOC_INFO_ATOM), Some(&68));
+    assert_eq!(typed_time_atoms.get(&GUIDE_ATOM), Some(&771));
+    assert_eq!(typed_time_atoms.get(&SLIDE_VIEW_INFO_ATOM), Some(&380));
+    assert_eq!(typed_time_atoms.get(&VBA_INFO_ATOM), Some(&199));
+    assert_eq!(typed_time_atoms.get(&SLIDE_SHOW_DOC_INFO_ATOM), Some(&69));
     assert_eq!(typed_time_atoms.get(&EXTERNAL_OBJECT_LIST_ATOM), Some(&85));
     assert_eq!(typed_time_atoms.get(&GRID_SPACING_10_ATOM), Some(&179));
     assert_eq!(
@@ -909,7 +909,7 @@ fn legacy_powerpoint_document_streams_round_trip() {
         typed_time_atoms.get(&ROUND_TRIP_SHAPE_CHECKSUM_12_ATOM),
         Some(&28)
     );
-    assert_eq!(typed_time_atoms.get(&END_DOCUMENT_ATOM), Some(&259));
+    assert_eq!(typed_time_atoms.get(&END_DOCUMENT_ATOM), Some(&260));
     assert_eq!(typed_time_atoms.get(&SOUND_COLLECTION_ATOM), Some(&2));
     assert_eq!(typed_time_atoms.get(&SOUND_DATA_BLOB), Some(&2));
     assert_eq!(typed_time_atoms.get(&TEXT_BOOKMARK_ATOM), Some(&9));
@@ -938,7 +938,7 @@ fn legacy_powerpoint_document_streams_round_trip() {
     assert_eq!(blip_entity9_types.get(&0xf01e), Some(&58));
     assert_eq!(malformed_blip_entity9, 0);
     assert_eq!(malformed_blip_entity9_bytes, 0);
-    assert_eq!(pictures_streams, 86);
+    assert_eq!(pictures_streams, 87);
     assert_eq!(picture_partial_streams, 5);
     assert_eq!(picture_compatibility_streams, 1);
     assert_eq!(picture_records, 1_724);

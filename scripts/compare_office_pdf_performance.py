@@ -63,11 +63,11 @@ def audit_worker(binary, log):
         proc.stdout.close()
 
 
-def measure(worker, key, task, result, expected):
+def measure(worker, key, task, result, expected, timeout_seconds):
     worker.stdin.write(json.dumps(dict(configuration_id=key, task_path=str(task),
                                        result_path=str(result))) + "\n")
     worker.stdin.flush()
-    if not select.select([worker.stdout], [], [], 180)[0]:
+    if not select.select([worker.stdout], [], [], timeout_seconds)[0]:
         raise TimeoutError(f"worker timed out on {key}")
     line = worker.stdout.readline()
     if not line:
@@ -84,12 +84,14 @@ def measure(worker, key, task, result, expected):
 
 
 def reviewed_reference_change(key, task):
-    archive = SUITE / "corpus_pdf_conv/reference-revisions" / key
-    review_path = archive / "review.json"
     current_conversion = task["conversion"]
+    binary_office = current_conversion["campaign_id"] == "office-binary-pdf-options-v2"
+    root = SUITE / ("corpus_legacy_pdf_conv" if binary_office else "corpus_pdf_conv")
+    archive = root / "reference-revisions" / key
+    review_path = archive / "review.json"
     if not review_path.is_file():
         relative = f"reference-input-context/{key}.json"
-        context_path = SUITE / "corpus_pdf_conv" / relative
+        context_path = root / relative
         context = json.loads(context_path.read_text())
         annotations = [annotation for annotation in current_conversion["annotations"]
                        if annotation["kind"] == "reference-input-context"]
@@ -180,6 +182,8 @@ def compare(args):
         raise ValueError("selected executable differs from its measured checkpoint")
     if not audit["accepted"]:
         raise ValueError("current full audit has unresolved regressions")
+    # Both workers need the same per-case time budget as the full audit.
+    timeout_seconds = audit["manifest"].get("timeout_seconds", 180)
     cases = select_cases(selections, previous["rows"], old, new)
     additions_sha = sha256(args.additions)
     repeated = None
@@ -221,7 +225,8 @@ def compare(args):
     record = dict(binaries={k: str(v) for k, v in binaries.items()}, hashes=hashes,
                   baseline_receipt=str(receipt), current_audit=str(args.full.resolve()),
                   additions_sha256=additions_sha, repeated_selection=repeated, cases=cases,
-                  reference_changes=reference_changes, adaptive_repeats=args.adaptive_repeats)
+                  reference_changes=reference_changes, adaptive_repeats=args.adaptive_repeats,
+                  timeout_seconds=timeout_seconds)
     write_json(out / "pins.json", record)
     logs = {label: out / f"{label}.log" for label in binaries}
     rows = []
@@ -244,7 +249,8 @@ def compare(args):
                 for label in order:
                     expected = baseline if label == "baseline" else current
                     result = out / f"{label}-{key}-{repeat}.json"
-                    samples[label].append(measure(workers[label], key, tasks[label, key], result, expected))
+                    samples[label].append(measure(workers[label], key, tasks[label, key], result, expected,
+                                                  timeout_seconds))
                     if label == "baseline" and key in revised and repeat == 0:
                         baseline = json.loads(result.read_text())
                 if repeat == 0 and offsets:
@@ -294,6 +300,7 @@ def main():
                         help="compare both binaries on a reviewed reference revision or storage backfill since the last checkpoint")
     args = parser.parse_args()
     lock = SUITE / "target/office-pdf-campaign/selected-wrapper.lock"
+    lock.parent.mkdir(parents=True, exist_ok=True)
     with lock.open("a") as handle:
         fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
         compare(args)

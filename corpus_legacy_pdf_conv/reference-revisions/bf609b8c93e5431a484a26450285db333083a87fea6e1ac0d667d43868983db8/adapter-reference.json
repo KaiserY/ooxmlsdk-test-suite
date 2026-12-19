@@ -1,0 +1,11 @@
+{
+  "environment_id": "f4519b2566eb7d3b82bd5fdfac56f04ae5b2b547f7da7f034b1ed7fd073e44d8",
+  "path": "reference-adapters/050f081bf7c27a46fa14dd127fecb361a5031363e6c5e5b2a231c7d1367ea64c",
+  "files": {
+    "invoke_office_pdf_worker.ps1": "4defe65afeae06fa42170d913c5f5ab768aa11c9714f9bc73975974f87f9e9f0",
+    "office_pdf_environment.ps1": "16f0694a8b9c0c11223263f16c3158fa96d312eaf9affe6dc3d312671eb9dcc2",
+    "probe_office_pdf_campaign_environment.ps1": "4c0af271e9d7646ea05636d2cbeef79692db7e79a7d038a14a09efe212881ef9",
+    "probe_office_pdf_options.ps1": "1aea1d4ce30f8802b8638875d29be0afd4197f19d3931679302f26b92f9e3a6a"
+  },
+  "reproduction": "Run the archived worker on the original file under its assigned options and locale. Recalculate, up to 128 times, until the invalid WEEKNUM mode returns the error stored in the independent expected cell. Export only if all eight formulas match their corresponding controls. Read B9 again after export."
+}

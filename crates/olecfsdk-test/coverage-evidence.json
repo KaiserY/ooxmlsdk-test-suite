@@ -76,7 +76,7 @@
     "ppt": {
       "debt.compatibility.type_0x0000": {
         "disposition": "compatibility",
-        "summary": "Producer padding and legacy envelopes use recType 0x0000; preserve them, but do not treat them as a new MS-PPT extension.",
+        "summary": "Preserve unassigned type-zero records in the active presentation. A first-save sector gap and the outer PowerPoint 95 stream in a dual-format file are separate from these records.",
         "specification": [
           "[MS-PPT] 2.1.2 permits unknown child records to be ignored and optionally preserved; 2.13.24 does not assign recType 0x0000."
         ],
@@ -84,8 +84,9 @@
           "Apache POI RecordTypes declares Unknown(0, null), preserves it through UnknownRecordPlaceholder, and TestBugs.bug38256 locks a real type-0 producer regression."
         ],
         "corpus_examples": [
-          "Apache-POI/test-data/slideshow/38256.ppt (60 zero-length padding records)",
-          "Apache-POI/test-data/slideshow/bug56240.ppt (one 65,535-byte legacy producer envelope)"
+          "LibreOffice/sd/qa/unit/data/ppt/pass/CVE-2006-3655-1.ppt (12 empty records)",
+          "LibreOffice/sd/qa/unit/data/ppt/pass/CVE-2006-3656-1.ppt (12 empty records and one 14-byte payload)",
+          "LibreOffice/sd/qa/unit/data/ppt/pass/CVE-2006-3660-1.ppt (11 empty records)"
         ]
       },
       "debt.compatibility.type_0x200a": {

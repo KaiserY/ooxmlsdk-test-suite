@@ -11,10 +11,45 @@ fn binary_word_prints_the_main_story() {
 
 #[test]
 fn binary_excel_prints_cells_and_omits_empty_sheets() {
-    let fixture = workspace_root().join("corpus/Apache-POI/test-data/spreadsheet/Simple.xls");
+    let dir = workspace_root().join("corpus/Apache-POI/test-data/spreadsheet");
+    for (name, expected) in [
+        ("Simple.xls", "replaceMe"),
+        // Excel opens this FilePass workbook without a prompt and omits its comment.
+        ("50833.xls", "test cell value"),
+    ] {
+        let summary = pdf_summary_for_fixture(&dir.join(name)).unwrap();
+        assert_eq!(summary.page_count, 1, "{name}");
+        assert_eq!(summary.text.as_deref().unwrap().trim(), expected, "{name}");
+    }
+}
+
+#[test]
+fn excel_5_prints_byte_string_cells_from_the_book_stream() {
+    let fixture = workspace_root().join("corpus/Apache-POI/test-data/spreadsheet/59074.xls");
     let summary = pdf_summary_for_fixture(&fixture).unwrap();
-    assert_eq!(summary.page_count, 1);
-    assert_eq!(summary.text.as_deref().unwrap().trim(), "replaceMe");
+    let text = summary.text.expect("extract BIFF5 labels");
+    assert!(text.contains("NL0011622006"));
+    assert!(text.contains("XPAR"));
+}
+
+#[test]
+fn excel_95_prints_cached_formulas_and_skips_module_sheets() {
+    let fixture = workspace_root().join("corpus/Apache-POI/test-data/spreadsheet/60284.xls");
+    let summary = pdf_summary_for_fixture(&fixture).unwrap();
+    assert_eq!(summary.page_count, 5);
+    let text = summary.text.expect("extract cached BIFF5 results");
+    assert!(text.contains("8.57E-03 mW"));
+    assert!(text.contains(">60 dB"));
+}
+
+#[test]
+fn excel_macro_sheet_prints_literal_formulas() {
+    let fixture = workspace_root().join("corpus/Apache-POI/test-data/spreadsheet/60405.xls");
+    let summary = pdf_summary_for_fixture(&fixture).unwrap();
+    assert_eq!(summary.page_count, 2);
+    let text = summary.text.expect("extract displayed formulas");
+    assert!(text.contains("=ALIGNMENT("));
+    assert!(text.contains("=COLUMN.WIDTH("));
 }
 
 #[test]

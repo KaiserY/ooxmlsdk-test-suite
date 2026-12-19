@@ -221,13 +221,22 @@ def main():
     parser.add_argument("--update-progress", action=argparse.BooleanOptionalAction, default=True,
                         help="publish the case, build and comparison together (default: enabled)")
     parser.add_argument("--profile", choices=("debug", "release"), default="release")
+    parser.add_argument("--retained-build", type=Path,
+                        help="use the release executable and SHA-256 from a retained checkpoint JSON")
     parser.add_argument("--page", type=int, help="one-based page, defaults to the reported page, then the last reviewed page of this configuration")
     args = parser.parse_args()
     if args.page is not None and args.page < 1:
         parser.error("--page must be at least 1")
+    binary = ROOT / "target" / args.profile / "office_pdf_campaign"
+    if args.retained_build:
+        if args.profile != "release":
+            parser.error("--retained-build requires the release profile")
+        retained = json.loads(args.retained_build.read_text())
+        binary = Path(retained["binary"]).resolve()
+        if sha256(binary) != retained["binary_sha256"]:
+            parser.error("retained executable differs from its checkpoint")
     out = args.output_dir.resolve()
     out.mkdir(parents=True, exist_ok=True)
-    binary = ROOT / "target" / args.profile / "office_pdf_campaign"
     result, candidate = out / "audit.json", out / "candidate.pdf"
     task = args.task.resolve()
     task_data = json.loads(task.read_text())

@@ -729,7 +729,15 @@ impl CampaignAssignment {
             )?,
         );
         options.field_update_time_zone = Some(observed.time_zone.clone());
-        if self.family == OfficeFamily::Word {
+        if self.family == OfficeFamily::PowerPoint
+            && OfficeSourceFormat::from_extension(&self.source_extension)
+                == OfficeSourceFormat::Binary
+        {
+            // Repeated exports of the same open presentation keep slide fields
+            // fixed but refresh master fields during ExportAsFixedFormat.
+            options.field_open_datetime = options.field_update_datetime;
+            options.field_update_datetime = Some(observed.export_midpoint()?);
+        } else if self.family == OfficeFamily::Word {
             // Word DATE/TIME retain the opening snapshot throughout this
             // headless transaction. Preserve the independent print clock.
             options.field_open_datetime = Some(
@@ -750,7 +758,7 @@ impl CampaignAssignment {
             &crate::workspace_root(),
             self,
             record,
-            options.source_file_name.as_deref().unwrap_or_default(),
+            &mut options.source_file_name,
         )?;
         validate_reference_user_profile(&crate::workspace_root(), self, record)?;
         options.field_user_name = observed.user_name.clone();
@@ -849,7 +857,7 @@ fn reference_opened_file_path(
     root: &Path,
     assignment: &CampaignAssignment,
     record: &CampaignConversionRecord,
-    expected_name: &str,
+    source_name: &mut Option<String>,
 ) -> Result<Option<String>, String> {
     let path = record
         .render_environment
@@ -862,6 +870,30 @@ fn reference_opened_file_path(
         }
         return Ok(None);
     };
+    let expected_name = source_name.as_deref().unwrap_or_default();
+    if context.is_none()
+        && assignment.family == OfficeFamily::Excel
+        && OfficeSourceFormat::from_extension(&assignment.source_extension)
+            == OfficeSourceFormat::Binary
+    {
+        // Excel can return an empty FullName immediately after Workbooks.Open.
+        // A BIFF TEMPLATE instead opens as an unsaved workbook. Its FullName
+        // is the generated display name (stem plus serial) and Path is empty.
+        if path.is_empty() {
+            return Ok(None);
+        }
+        if let Some((stem, _)) = expected_name.rsplit_once('.')
+            && !stem.is_empty()
+            && !path.contains(['/', '\\', ':', '\0'])
+            && path.strip_prefix(stem).is_some_and(|serial| {
+                matches!(serial.as_bytes().first(), Some(b'1'..=b'9'))
+                    && serial.bytes().all(|b| b.is_ascii_digit())
+            })
+        {
+            *source_name = Some(path.to_owned());
+            return Ok(None);
+        }
+    }
     validate_reference_opened_file_path(path, expected_name)?;
     if context.is_some_and(|context| context["opened_file_path"] != path) {
         return Err("reference input context storage path drift".into());
@@ -1238,6 +1270,26 @@ pub struct OfficeRenderEnvironment {
 }
 
 impl OfficeRenderEnvironment {
+    // The receipt brackets the export call. Its midpoint minimizes worst-case
+    // clock error when the exact instant of field evaluation was not recorded.
+    fn export_midpoint(&self) -> Result<FieldUpdateDateTime, String> {
+        let nanos = |value: &str| {
+            value
+                .parse::<jiff::Timestamp>()
+                .map(|time| time.as_nanosecond())
+                .map_err(|e| e.to_string())
+        };
+        let start = nanos(&self.clock.export_started_at_utc)?;
+        let end = nanos(&self.clock.export_completed_at_utc)?;
+        let time =
+            jiff::Timestamp::from_nanosecond(start.midpoint(end)).map_err(|e| e.to_string())?;
+        crate::office_golden::field_update_datetime_in_reference_time_zone(
+            time,
+            &self.time_zone,
+            &self.format_locale,
+        )
+    }
+
     fn validate(&self, request: &OfficeEnvironmentRequest) -> Result<(), String> {
         if self.ui_language != request.ui_language
             || self.format_locale != request.format_locale
@@ -3611,7 +3663,13 @@ pub fn audit_campaign_selection(
     }
 
     let report_path = work_root.join(format!("{selection_name}-audit.jsonl"));
-    let serial_task_count = prioritize_audit_tasks(&mut tasks, &report_path, timeout);
+    // A selected audit can expand from one importer to all Word inputs.
+    // Recover missing timings from this campaign's full audit. The selected
+    // report still owns every ID that it measured.
+    let full_history = matches!(selection, CampaignAuditSelection::ConfigurationIds(_))
+        .then(|| work_root.join("full-audit.jsonl"));
+    let serial_task_count =
+        prioritize_audit_tasks(&mut tasks, &report_path, full_history.as_deref(), timeout);
     let mut pending = tasks
         .into_iter()
         .enumerate()
@@ -3827,24 +3885,31 @@ enum AuditWorkerEvent {
     Disconnected,
 }
 
-fn prioritize_audit_tasks(tasks: &mut [AuditTask], report_path: &Path, timeout: Duration) -> usize {
-    let Ok(file) = File::open(report_path) else {
-        return 0;
-    };
-    let history_by_id = BufReader::new(file)
-        .lines()
-        .map_while(Result::ok)
-        .filter_map(|line| serde_json::from_str::<CampaignAuditRecord>(&line).ok())
-        .map(|record| {
+fn prioritize_audit_tasks(
+    tasks: &mut [AuditTask],
+    report_path: &Path,
+    fallback: Option<&Path>,
+    timeout: Duration,
+) -> usize {
+    let mut history_by_id = BTreeMap::new();
+    for path in fallback.into_iter().chain([report_path]) {
+        let Ok(file) = File::open(path) else {
+            continue;
+        };
+        for record in BufReader::new(file)
+            .lines()
+            .map_while(Result::ok)
+            .filter_map(|line| serde_json::from_str::<CampaignAuditRecord>(&line).ok())
+        {
             // A successful slow case still uses an ordinary worker slot.
             // Isolate only observed timeouts or work already exceeding the
             // current budget. A half-budget heuristic serializes previously
             // passing work and can double a warm full campaign's makespan.
             let isolate =
                 record.verdict == "INFRA_TIMEOUT" || record.elapsed_ms >= timeout.as_millis();
-            (record.configuration_id, (isolate, record.elapsed_ms))
-        })
-        .collect::<BTreeMap<_, _>>();
+            history_by_id.insert(record.configuration_id, (isolate, record.elapsed_ms));
+        }
+    }
     if history_by_id.is_empty() {
         return 0;
     }
@@ -4720,7 +4785,7 @@ mod tests {
         write_json_lines(&history, &records).unwrap();
         let mut scheduled = tasks.iter().rev().cloned().collect::<Vec<_>>();
         assert_eq!(
-            prioritize_audit_tasks(&mut scheduled, &history, Duration::from_secs(180)),
+            prioritize_audit_tasks(&mut scheduled, &history, None, Duration::from_secs(180)),
             0,
             "a previous PASS below the real deadline must not reduce worker concurrency",
         );
@@ -4731,7 +4796,7 @@ mod tests {
         records[2] = record(2, "INFRA_TIMEOUT", 120_000);
         write_json_lines(&history, &records).unwrap();
         assert_eq!(
-            prioritize_audit_tasks(&mut scheduled, &history, Duration::from_secs(180)),
+            prioritize_audit_tasks(&mut scheduled, &history, None, Duration::from_secs(180)),
             1,
         );
         assert_eq!(
@@ -4746,7 +4811,7 @@ mod tests {
 
         // Lowering the budget also isolates a measured over-budget PASS.
         assert_eq!(
-            prioritize_audit_tasks(&mut scheduled, &history, Duration::from_secs(150)),
+            prioritize_audit_tasks(&mut scheduled, &history, None, Duration::from_secs(150)),
             2,
         );
         assert_eq!(
@@ -4758,6 +4823,38 @@ mod tests {
                 tasks[3].clone(),
             ])
         );
+        // The narrow run omitted task 3. Its full-run timing starts it
+        // first, while task 0's newer PASS supersedes the old timeout.
+        let full = history.with_extension("full.jsonl");
+        write_json_lines(
+            &full,
+            &[
+                record(0, "INFRA_TIMEOUT", 210_000),
+                record(3, "PASS", 175_000),
+            ],
+        )
+        .unwrap();
+        records[2] = record(2, "PASS", 20_000);
+        write_json_lines(&history, &records).unwrap();
+        assert_eq!(
+            prioritize_audit_tasks(
+                &mut scheduled,
+                &history,
+                Some(&full),
+                Duration::from_secs(180)
+            ),
+            0,
+        );
+        assert_eq!(
+            order(&scheduled),
+            order(&[
+                tasks[3].clone(),
+                tasks[0].clone(),
+                tasks[1].clone(),
+                tasks[2].clone()
+            ])
+        );
+        fs::remove_file(full).unwrap();
         fs::remove_file(history).unwrap();
     }
 
@@ -5006,6 +5103,36 @@ mod tests {
             r"C:\Temp\",
         ] {
             assert!(validate_reference_opened_file_path(path, "MiXeD.docx").is_err());
+        }
+    }
+
+    #[test]
+    fn binary_excel_full_name_distinguishes_unsaved_and_unreported_locations() {
+        let root = crate::workspace_root();
+        let directory = root.join(OfficeSourceFormat::Binary.directory());
+        let assignment = read_plan(&directory.join("plan.jsonl"))
+            .unwrap()
+            .into_iter()
+            .find(|row| row.file == "sc/qa/unit/data/xls/chartx2.xls")
+            .unwrap();
+        let records = read_conversion_records_from(&directory).unwrap();
+        let mut record = records[&(assignment.corpus.clone(), assignment.file.clone())].clone();
+        let options = assignment.reference_pdf_options(&record).unwrap();
+        assert_eq!(options.source_file_name.as_deref(), Some("chartx21"));
+        assert!(options.source_file_path.is_none());
+        record.render_environment.as_mut().unwrap().opened_file_path = Some(String::new());
+        let unnamed = assignment.reference_pdf_options(&record).unwrap();
+        assert_eq!(unnamed.source_file_name.as_deref(), Some("chartx2.xls"));
+        assert!(unnamed.source_file_path.is_none());
+        for invalid in [
+            "other1",
+            "chartx2",
+            "chartx2.xls",
+            r"Temp\chartx21",
+            "chartx21/2",
+        ] {
+            record.render_environment.as_mut().unwrap().opened_file_path = Some(invalid.into());
+            assert!(assignment.reference_pdf_options(&record).is_err());
         }
     }
 

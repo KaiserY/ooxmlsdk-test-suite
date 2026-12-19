@@ -111,6 +111,7 @@ fn legacy_office_workbook_streams_round_trip() {
     let mut table_two_variable = 0usize;
     let mut table_compatibility_padding = 0usize;
     let mut standalone_obj_records = 0usize;
+    let mut resumed_drawing_objects = 0usize;
     let mut standalone_obj_raw_subrecords = 0usize;
     let mut standalone_obj_raw_shapes = BTreeMap::<(u16, usize), usize>::new();
     let mut standalone_obj_truncated_picture_flags = 0usize;
@@ -375,6 +376,8 @@ fn legacy_office_workbook_streams_round_trip() {
     let mut root_pivot_cache_diagnostics = 0usize;
     let mut root_revision_stream_diagnostics = 0usize;
     let mut root_user_names_diagnostics = 0usize;
+    let mut root_guts_diagnostics = 0usize;
+    let mut root_auto_filter_info_diagnostics = 0usize;
     let mut root_bof_diagnostic_shapes = BTreeMap::<String, usize>::new();
     let mut root_workbook_diagnostic_shapes = BTreeMap::<(String, String), usize>::new();
     let mut root_workbook_diagnostic_samples = Vec::new();
@@ -432,6 +435,9 @@ fn legacy_office_workbook_streams_round_trip() {
                         root_pivot_cache_diagnostics += usize::from(diagnostic.structure == "SXDB");
                         root_revision_stream_diagnostics +=
                             usize::from(diagnostic.structure == "Revision Stream");
+                        root_guts_diagnostics += usize::from(diagnostic.structure == "Guts");
+                        root_auto_filter_info_diagnostics +=
+                            usize::from(diagnostic.structure == "AutoFilterInfo");
                         root_user_names_diagnostics +=
                             usize::from(diagnostic.structure == "User Names Stream");
                         if diagnostic.structure == "BOF" {
@@ -1680,6 +1686,19 @@ fn legacy_office_workbook_streams_round_trip() {
                         BiffRecordData::MsoDrawing(drawing) => {
                             drawing_records += 1;
                             drawing_segments += drawing.physical_segments.len();
+                            // A sheet drawing can resume with Continue after a chart EOF.
+                            // Its Obj records still belong to the resumed OfficeArt stream.
+                            if drawing
+                                .physical_segments
+                                .first()
+                                .is_some_and(|s| s.record_type == 0x003c)
+                            {
+                                resumed_drawing_objects += drawing
+                                    .host_records
+                                    .iter()
+                                    .filter(|host| matches!(host.data, MsoDrawingHostData::Obj(_)))
+                                    .count();
+                            }
                             drawing_id_compatibility_segments += drawing
                                 .physical_segments
                                 .iter()
@@ -2934,13 +2953,13 @@ fn legacy_office_workbook_streams_round_trip() {
         sst_edit_resegmented,
         "no continued SST corpus edit was exercised"
     );
-    assert_eq!(checked, 734, "XLS file-root coverage changed");
+    assert_eq!(checked, 738, "XLS file-root coverage changed");
     assert_eq!(
-        root_parsed_files, 725,
+        root_parsed_files, 729,
         "XLS file-root parse coverage changed"
     );
     assert_eq!(
-        root_reopened_files, 725,
+        root_reopened_files, 729,
         "XLS file-root reopen coverage changed"
     );
     assert!(biff8 > 0, "no BIFF8 workbook streams found in XLS corpus");
@@ -2999,11 +3018,13 @@ fn legacy_office_workbook_streams_round_trip() {
             + root_isstinf_diagnostics
             + root_pivot_cache_diagnostics
             + root_revision_stream_diagnostics
-            + root_user_names_diagnostics,
+            + root_user_names_diagnostics
+            + root_guts_diagnostics
+            + root_auto_filter_info_diagnostics,
         "every retained nonconforming XLS structure requires one root diagnostic"
     );
     assert_eq!(
-        root_workbook_structure_diagnostics, 37,
+        root_workbook_structure_diagnostics, 34,
         "Workbook stream name/version/topology compatibility coverage changed"
     );
     assert_eq!(
@@ -3015,7 +3036,7 @@ fn legacy_office_workbook_streams_round_trip() {
         "EndObject iObjectKind compatibility coverage changed"
     );
     assert_eq!(
-        root_isstinf_diagnostics, 24,
+        root_isstinf_diagnostics, 27,
         "ISSTInf compatibility coverage changed"
     );
     assert_eq!(
@@ -3030,6 +3051,8 @@ fn legacy_office_workbook_streams_round_trip() {
         root_user_names_diagnostics, 3,
         "typed User Names compatibility coverage changed"
     );
+    assert_eq!(root_guts_diagnostics, 2);
+    assert_eq!(root_auto_filter_info_diagnostics, 1);
     assert_eq!(drawing_obj_raw, 0, "Obj records fell back to raw payloads");
     assert_eq!(
         formula_unparsed_rgce_bytes, 0,
@@ -3084,7 +3107,7 @@ fn legacy_office_workbook_streams_round_trip() {
         linked_data_missing_extra, 0,
         "LinkedData formulas require unsupported extra-data structures"
     );
-    assert_eq!(sup_book_records, 781);
+    assert_eq!(sup_book_records, 790);
     assert_eq!(sup_book_compatibility, 0);
     assert_eq!(sup_book_trailing_bytes, 0);
     assert_eq!(extern_name_records, 730);
@@ -3136,9 +3159,9 @@ fn legacy_office_workbook_streams_round_trip() {
         "ContinueFrt12 corpus coverage changed"
     );
     assert_eq!(sx_addl_records, 329, "SXAddl corpus coverage changed");
-    assert_eq!(ent_ex_u2_records, 154, "EntExU2 corpus coverage changed");
+    assert_eq!(ent_ex_u2_records, 157, "EntExU2 corpus coverage changed");
     assert_eq!(
-        ent_ex_u2_cache_bytes, 7008,
+        ent_ex_u2_cache_bytes, 7_056,
         "EntExU2 cache byte coverage changed"
     );
     assert_eq!(bk_him_records, 4, "BkHim corpus coverage changed");
@@ -3209,8 +3232,12 @@ fn legacy_office_workbook_streams_round_trip() {
         "Table compatibility-padding coverage changed"
     );
     assert_eq!(
-        standalone_obj_records, 4,
+        standalone_obj_records, 1,
         "standalone Obj corpus coverage changed"
+    );
+    assert_eq!(
+        resumed_drawing_objects, 3,
+        "resumed drawing Obj coverage changed"
     );
     assert_eq!(
         standalone_obj_raw_subrecords, 0,
@@ -3349,7 +3376,7 @@ fn legacy_office_workbook_streams_round_trip() {
     );
     assert_eq!(drawing_txo_formula_opaque, 0);
     assert_eq!(drawing_txo_trailing_bytes, 0);
-    assert_eq!(name_records, 8_145);
+    assert_eq!(name_records, 8_148);
     assert_eq!(name_continued_records, 0);
     assert_eq!(name_unparsed_rgce_bytes, 0);
     assert_eq!(name_rgcb_tail_bytes, 0);
@@ -3383,7 +3410,7 @@ fn legacy_office_workbook_streams_round_trip() {
     );
     assert_eq!(drawing_graph_drawings, 521);
     assert_eq!(drawing_graph_shapes, 3_690);
-    assert_eq!(drawing_graph_absent, 380);
+    assert_eq!(drawing_graph_absent, 384);
     assert_eq!(drawing_graph_blip_stores, 64);
     assert_eq!(drawing_graph_blip_entries, 296);
     assert_eq!(drawing_graph_blip_references, 395);
@@ -3523,7 +3550,8 @@ fn legacy_office_workbook_streams_round_trip() {
             .values()
             .map(|stats| stats.records)
             .sum::<usize>(),
-        1_133,
+        // The three resumed chart objects contribute one shape name each.
+        1_136,
         "OfficeArt UTF-16 property coverage changed"
     );
     assert_eq!(
@@ -3531,7 +3559,7 @@ fn legacy_office_workbook_streams_round_trip() {
             .values()
             .map(|stats| stats.bytes)
             .sum::<usize>(),
-        24_668,
+        24_722,
         "OfficeArt UTF-16 property byte coverage changed"
     );
     assert!(

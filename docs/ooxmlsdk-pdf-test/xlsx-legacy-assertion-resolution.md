@@ -46,6 +46,10 @@ Office processes.
   for long-label wrapping.
 - `empty-sheet-probe/validation.json`: four zero-page originals and four
   one-page A1 controls. The separate tdf100709 Open failure is explicitly retained.
+- [Header font controls](/tmp/olecfsdk-pdf-20261211/checkpoint/checks/header8/language.ps1) for `tdf134826.xlsx`
+  reproduce the A1 edit. English and German Excel print both Hungarian style
+  names in regular weight with no slant. English names give a bold face and a
+  0.3333 italic shear in both UIs. German names apply only in the German UI.
 - `height-matrix-lexical/validation.json` and
   `grid-precision-probe/validation.json`: font-specific custom/default row
   behavior, automatic row markers, explicit-font controls and pivot column widths.

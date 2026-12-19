@@ -1,0 +1,38 @@
+{
+  "schema_version": 2,
+  "file": "Apache-POI/test-data/spreadsheet/WeekNumFunctionTestCaseData.xls",
+  "application": "Excel",
+  "application_version": "16.0",
+  "application_build": "20625",
+  "options": {
+    "quality": "print",
+    "include_document_properties": false,
+    "page_from": null,
+    "page_to": null,
+    "tagged_pdf": true,
+    "bookmarks": "none",
+    "pdf_a_1": false,
+    "bitmap_missing_fonts": true,
+    "print_hidden_slides": false
+  },
+  "source_sha256": "412ac3c961af66c897102b92260f5ba6b5c51045e1fd92dcadfc92c648291bdd",
+  "output": "case-000.pdf",
+  "output_bytes": 102652,
+  "output_sha256": "54032002a5e81d1b860d5bc270a03846a73112542b53533acceeb5c2f7e887b9",
+  "elapsed_ms": 1408,
+  "environment": {
+    "ui_language": "ko-KR",
+    "format_locale": "zh-CN",
+    "document_language": "zh-CN",
+    "time_zone": "Asia/Shanghai",
+    "windows_time_zone": "China Standard Time",
+    "clock": {
+      "opened_at_utc": "2026-12-17T01:31:50.3286172Z",
+      "refresh_started_at_utc": "2026-12-17T01:31:50.9490629Z",
+      "refresh_completed_at_utc": "2026-12-17T01:31:51.0871622Z",
+      "export_started_at_utc": "2026-12-17T01:31:51.1038158Z",
+      "export_completed_at_utc": "2026-12-17T01:31:51.5612942Z"
+    },
+    "opened_file_path": "C:\\Users\\kazeno\\AppData\\Local\\Temp\\ooxmlsdk-pdf-options-probe-17018cea147f4ae5836ec1131c7cb072\\case-000\\WeekNumFunctionTestCaseData.xls"
+  }
+}

@@ -6,10 +6,13 @@ use std::{
 
 use olecfsdk::doc::{
     DocBlockRef, DocDataNodeValue, DocFile, DocOfficeArtColor, DocOfficeArtFill,
-    DocOfficeArtImageLink, DocOfficeArtLine, DocParagraphRef, DocSpecialContentRef,
-    DocTextPieceValueRef, FieldDocumentPart, KnownSprm, SprmKind, SprmOperand, StyleFormatting,
+    DocOfficeArtImageLink, DocOfficeArtLine, DocOfficeArtLineCompound, DocParagraphRef,
+    DocSpecialContentRef, DocTextPieceValueRef, FieldDocumentPart, KnownSprm, SprmKind,
+    SprmOperand, StyleFormatting,
 };
-use olecfsdk::office_art::{OfficeArtClientAnchor, OfficeArtImageFormat, OfficeArtShapeFlags};
+use olecfsdk::office_art::{
+    OfficeArtAnchor, OfficeArtClientAnchor, OfficeArtImageFormat, OfficeArtShapeFlags,
+};
 use olecfsdk::ppt::{
     PptFile, PptLiveImageLink, PptLiveNotesLink, PptLiveShapeRef, PptLiveTextAtomRef,
 };
@@ -969,7 +972,18 @@ fn doc_conversion_preserves_inline_jpeg_png_payloads_and_scaled_extents() {
 #[test]
 fn doc_conversion_preserves_decoded_inline_emf_payload_and_scaled_extent() {
     let source = DocFile::open(fixture("Apache-POI/test-data/document/vector_image.doc"))
-        .expect("strictly open DOC inline-EMF fixture");
+        .expect("open DOC inline-EMF fixture");
+    // The terminal PlcfSed CP includes the text box story. The last
+    // section covers only the two characters in the main story.
+    let tree = source.content_tree().expect("read DOC stories");
+    let main = tree.part(FieldDocumentPart::Main).unwrap();
+    let sections = main.sections().expect("resolve the final DOC section");
+    assert_eq!(sections.sections().len(), 1);
+    assert_eq!(main.local_cp_range().end.value(), 2);
+    assert_eq!(
+        sections.sections()[0].local_cp_range(),
+        main.local_cp_range()
+    );
     let expected = source_inline_images(&source);
     assert_eq!(expected.len(), 1);
     assert_eq!(expected[0].content_type, "image/x-emf");
@@ -981,18 +995,13 @@ fn doc_conversion_preserves_decoded_inline_emf_payload_and_scaled_extent() {
             unsupported: LossPolicy::Report,
         },
     )
-    .expect("convert DOC inline EMF with explicit malformed-section degradation");
-    assert!(
-        converted
-            .report
-            .issues()
-            .iter()
-            .any(|issue| { issue.code == ConversionCode::SectionBoundaryNotMapped })
-    );
+    .expect("convert DOC inline EMF and its enclosing section");
     assert!(converted.report.issues().iter().all(|issue| {
         !matches!(
             issue.code,
-            ConversionCode::InlinePictureNotMapped | ConversionCode::ControlCharacterNotMapped
+            ConversionCode::SectionBoundaryNotMapped
+                | ConversionCode::InlinePictureNotMapped
+                | ConversionCode::ControlCharacterNotMapped
         )
     }));
     let mut bytes = Cursor::new(Vec::new());
@@ -1002,6 +1011,7 @@ fn doc_conversion_preserves_decoded_inline_emf_payload_and_scaled_extent() {
         .expect("save DOCX inline-EMF conversion");
     let mut reopened = WordprocessingDocument::new(Cursor::new(bytes.into_inner()))
         .expect("reopen DOCX inline-EMF conversion");
+    assert_eq!(target_section_count(&mut reopened), 1);
     assert_eq!(target_inline_images(&mut reopened), expected);
 
     let mut second_bytes = Cursor::new(Vec::new());
@@ -1010,6 +1020,7 @@ fn doc_conversion_preserves_decoded_inline_emf_payload_and_scaled_extent() {
         .expect("save DOCX inline-EMF conversion a second time");
     let mut second = WordprocessingDocument::new(Cursor::new(second_bytes.into_inner()))
         .expect("reopen DOCX inline-EMF conversion a second time");
+    assert_eq!(target_section_count(&mut second), 1);
     assert_eq!(target_inline_images(&mut second), expected);
 }
 
@@ -3605,7 +3616,9 @@ fn source_xls_pictures(file: &XlsFile) -> Vec<XlsPictureSnapshot> {
                 .iter()
                 .position(|sheet| sheet.id() == picture.sheet().id())
                 .expect("picture sheet belongs to workbook view");
-            let OfficeArtClientAnchor::Words18 { flags, coordinates } = picture.anchor() else {
+            let OfficeArtAnchor::Client(OfficeArtClientAnchor::Words18 { flags, coordinates }) =
+                picture.anchor()
+            else {
                 panic!("fixture picture uses the BIFF client anchor")
             };
             let XlsPictureImageLink::Resolved(image) = picture.image() else {
@@ -7186,7 +7199,11 @@ enum FloatingFillSnapshot {
 #[derive(Debug, PartialEq, Eq)]
 enum FloatingLineSnapshot {
     None,
-    Solid { color: [u8; 3], width_emu: i32 },
+    Solid {
+        color: [u8; 3],
+        width_emu: i32,
+        compound: DocOfficeArtLineCompound,
+    },
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -7252,15 +7269,8 @@ fn source_floating_shapes(file: &DocFile) -> BTreeMap<u32, FloatingShapeSnapshot
                     panic!("fixture uses unsupported shape fill type {fill_type}")
                 }
             };
-            let line = match shape.line() {
-                DocOfficeArtLine::None => FloatingLineSnapshot::None,
-                DocOfficeArtLine::Solid { color, width_emu } => FloatingLineSnapshot::Solid {
-                    color: source_floating_color(color)
-                        .expect("fixture uses direct RGB shape outline"),
-                    width_emu,
-                },
-                DocOfficeArtLine::Other => panic!("fixture uses unsupported shape outline"),
-            };
+            let line =
+                source_floating_line(shape.line()).expect("fixture uses a supported shape outline");
             Some((
                 shape.shape().shape_id,
                 FloatingShapeSnapshot {
@@ -7439,12 +7449,7 @@ fn source_floating_textboxes(file: &DocFile) -> (BTreeMap<u32, FloatingTextboxSn
                 }
                 DocOfficeArtFill::Other { .. } => None,
             };
-            let line = match shape.line() {
-                DocOfficeArtLine::None => Some(FloatingLineSnapshot::None),
-                DocOfficeArtLine::Solid { color, width_emu } => source_floating_color(color)
-                    .map(|color| FloatingLineSnapshot::Solid { color, width_emu }),
-                DocOfficeArtLine::Other => None,
-            };
+            let line = source_floating_line(shape.line());
             let wrap_distances = [
                 distances.left(),
                 distances.top(),
@@ -7485,6 +7490,22 @@ fn source_floating_textboxes(file: &DocFile) -> (BTreeMap<u32, FloatingTextboxSn
         .collect();
     formatting_losses.sort_unstable();
     (snapshots, formatting_losses)
+}
+
+fn source_floating_line(line: DocOfficeArtLine) -> Option<FloatingLineSnapshot> {
+    match line {
+        DocOfficeArtLine::None => Some(FloatingLineSnapshot::None),
+        DocOfficeArtLine::Solid {
+            color,
+            width_emu,
+            compound,
+        } => Some(FloatingLineSnapshot::Solid {
+            color: source_floating_color(color)?,
+            width_emu,
+            compound,
+        }),
+        DocOfficeArtLine::Other => None,
+    }
 }
 
 fn source_floating_color(color: DocOfficeArtColor) -> Option<[u8; 3]> {
@@ -7626,15 +7647,7 @@ fn collect_target_floating_shape_paragraph(
         let line = properties
             .outline
             .as_deref()
-            .map(|outline| match outline.outline_choice1.as_ref() {
-                Some(a::OutlineChoice::NoFill(_)) => FloatingLineSnapshot::None,
-                Some(a::OutlineChoice::SolidFill(fill)) => FloatingLineSnapshot::Solid {
-                    color: target_floating_color(fill)
-                        .expect("floating shape has direct RGB outline"),
-                    width_emu: outline.width.expect("floating shape outline has a width"),
-                },
-                value => panic!("unexpected converted floating shape outline {value:?}"),
-            })
+            .and_then(target_floating_line)
             .expect("floating shape retains an explicit outline");
         let left = match anchor
             .horizontal_position
@@ -7899,19 +7912,7 @@ fn collect_target_floating_textbox_paragraph(
             None => None,
             value => panic!("unexpected converted textbox fill {value:?}"),
         };
-        let line = properties.outline.as_deref().and_then(|outline| {
-            match outline.outline_choice1.as_ref() {
-                Some(a::OutlineChoice::NoFill(_)) => Some(FloatingLineSnapshot::None),
-                Some(a::OutlineChoice::SolidFill(fill)) => {
-                    target_floating_color(fill).map(|color| FloatingLineSnapshot::Solid {
-                        color,
-                        width_emu: outline.width.expect("solid textbox outline has a width"),
-                    })
-                }
-                None => None,
-                value => panic!("unexpected converted textbox outline {value:?}"),
-            }
-        });
+        let line = properties.outline.as_deref().and_then(target_floating_line);
         let body_properties = shape
             .text_body_properties
             .as_deref()
@@ -7966,6 +7967,24 @@ fn collect_target_floating_textbox_paragraph(
                 .is_none(),
             "floating textbox shape identity is unique"
         );
+    }
+}
+
+fn target_floating_line(outline: &a::Outline) -> Option<FloatingLineSnapshot> {
+    match outline.outline_choice1.as_ref()? {
+        a::OutlineChoice::NoFill(_) => Some(FloatingLineSnapshot::None),
+        a::OutlineChoice::SolidFill(fill) => Some(FloatingLineSnapshot::Solid {
+            color: target_floating_color(fill)?,
+            width_emu: outline.width.expect("solid outline has a width"),
+            compound: match outline.compound_line_type.unwrap_or_default() {
+                a::CompoundLineValues::Single => DocOfficeArtLineCompound::Single,
+                a::CompoundLineValues::Double => DocOfficeArtLineCompound::Double,
+                a::CompoundLineValues::ThickThin => DocOfficeArtLineCompound::ThickThin,
+                a::CompoundLineValues::ThinThick => DocOfficeArtLineCompound::ThinThick,
+                a::CompoundLineValues::Triple => DocOfficeArtLineCompound::Triple,
+            },
+        }),
+        value => panic!("unexpected converted outline {value:?}"),
     }
 }
 

@@ -1,0 +1,420 @@
+{
+  "configuration_id": "bf609b8c93e5431a484a26450285db333083a87fea6e1ac0d667d43868983db8",
+  "reason": "Excel recalculation of WEEKNUM(E9,-1) varied across runs. The selected native refresh agrees with the documented #NUM! error, the stored formula cache and the independent expected cell C9. The original workbook, print settings and requested locales are unchanged.",
+  "previous_conversion": {
+    "schema_version": 4,
+    "campaign_id": "office-binary-pdf-options-v2",
+    "assignment_algorithm": "sha256-balanced-marginals-v1",
+    "file": "test-data/spreadsheet/WeekNumFunctionTestCaseData.xls",
+    "family": "excel",
+    "source_extension": "xls",
+    "source_bytes": 35840,
+    "source_sha256": "412ac3c961af66c897102b92260f5ba6b5c51045e1fd92dcadfc92c648291bdd",
+    "configuration_id": "bf609b8c93e5431a484a26450285db333083a87fea6e1ac0d667d43868983db8",
+    "requested": {
+      "standards": [
+        "pdf17"
+      ],
+      "compress_content_streams": true,
+      "ui_language": "ko-KR",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": true,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": true,
+      "open_bookmark_levels": 0,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 60,
+        "reduce_resolution": true,
+        "max_resolution_dpi": 96
+      },
+      "link_action": "uri",
+      "export_form_fields": false,
+      "viewer": {
+        "page_mode": "use_outlines",
+        "page_layout": "default",
+        "magnification": "default",
+        "initial_page": 1,
+        "hide_toolbar": true,
+        "hide_menubar": true,
+        "hide_window_controls": true,
+        "fit_window": false,
+        "center_window": false,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": null,
+        "author": null,
+        "subject": null,
+        "keywords": null,
+        "creator": null,
+        "producer": null,
+        "creation_date": null
+      },
+      "embed_campaign_attachment": true
+    },
+    "effective": {
+      "standards": [
+        "pdf17"
+      ],
+      "compress_content_streams": true,
+      "ui_language": "ko-KR",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": true,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": true,
+      "open_bookmark_levels": 0,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 60,
+        "reduce_resolution": true,
+        "max_resolution_dpi": 96
+      },
+      "link_action": "uri",
+      "export_form_fields": false,
+      "viewer": {
+        "page_mode": "use_outlines",
+        "page_layout": "default",
+        "magnification": "default",
+        "initial_page": 1,
+        "hide_toolbar": true,
+        "hide_menubar": true,
+        "hide_window_controls": true,
+        "fit_window": false,
+        "center_window": false,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": null,
+        "author": null,
+        "subject": null,
+        "keywords": null,
+        "creator": null,
+        "producer": null,
+        "creation_date": null
+      },
+      "embed_campaign_attachment": true
+    },
+    "adjustments": [
+      {
+        "feature": "ui-language",
+        "reason": "application-generated UI strings currently fall back to English outside English and Chinese resource packs"
+      }
+    ],
+    "office_options": {
+      "quality": "print",
+      "include_document_properties": false,
+      "page_from": null,
+      "page_to": null,
+      "tagged_pdf": true,
+      "bookmarks": "none",
+      "pdf_a_1": false,
+      "bitmap_missing_fonts": true,
+      "print_hidden_slides": false
+    },
+    "status": "converted",
+    "reference_engine": "Microsoft Office",
+    "environment_id": "b2253380439eafcd3ab677e8c8892d22e3763e966c5ba7a6f51ba7b7dbb944a3",
+    "application": "Excel",
+    "application_version": "16.0",
+    "application_build": "20625",
+    "output": "test-data/spreadsheet/WeekNumFunctionTestCaseData.xls.pdf",
+    "output_bytes": 102655,
+    "output_sha256": "49fca331b66ca18de3a35b741372d276e6c111d79185c82cf55a635f735d146e",
+    "observed_pdf": {
+      "header_version": "1.7",
+      "page_count": 4,
+      "tagged_pdf": true,
+      "has_outlines": false,
+      "pdf_a_part": null,
+      "pdf_a_conformance": null
+    },
+    "render_environment": {
+      "ui_language": "ko-KR",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "time_zone": "Asia/Shanghai",
+      "windows_time_zone": "China Standard Time",
+      "opened_file_path": "C:\\Users\\kazeno\\AppData\\Local\\Temp\\ooxmlsdk-pdf-options-probe-89b0cb80577648c886b3679156a36d35\\case-000\\WeekNumFunctionTestCaseData.xls",
+      "clock": {
+        "opened_at_utc": "2026-12-11T04:04:27.3152126Z",
+        "refresh_started_at_utc": "2026-12-11T04:04:27.7236785Z",
+        "refresh_completed_at_utc": "2026-12-11T04:04:27.7271878Z",
+        "export_started_at_utc": "2026-12-11T04:04:27.7435622Z",
+        "export_completed_at_utc": "2026-12-11T04:04:28.1123782Z"
+      }
+    },
+    "converted_at_utc": "2026-12-11T04:04:30.833024562Z",
+    "elapsed_ms": 5105,
+    "attempts": 1,
+    "annotations": [],
+    "failure_class": "",
+    "error_code": "",
+    "error": ""
+  },
+  "revised_conversion": {
+    "schema_version": 4,
+    "campaign_id": "office-binary-pdf-options-v2",
+    "assignment_algorithm": "sha256-balanced-marginals-v1",
+    "file": "test-data/spreadsheet/WeekNumFunctionTestCaseData.xls",
+    "family": "excel",
+    "source_extension": "xls",
+    "source_bytes": 35840,
+    "source_sha256": "412ac3c961af66c897102b92260f5ba6b5c51045e1fd92dcadfc92c648291bdd",
+    "configuration_id": "bf609b8c93e5431a484a26450285db333083a87fea6e1ac0d667d43868983db8",
+    "requested": {
+      "standards": [
+        "pdf17"
+      ],
+      "compress_content_streams": true,
+      "ui_language": "ko-KR",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": true,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": true,
+      "open_bookmark_levels": 0,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 60,
+        "reduce_resolution": true,
+        "max_resolution_dpi": 96
+      },
+      "link_action": "uri",
+      "export_form_fields": false,
+      "viewer": {
+        "page_mode": "use_outlines",
+        "page_layout": "default",
+        "magnification": "default",
+        "initial_page": 1,
+        "hide_toolbar": true,
+        "hide_menubar": true,
+        "hide_window_controls": true,
+        "fit_window": false,
+        "center_window": false,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": null,
+        "author": null,
+        "subject": null,
+        "keywords": null,
+        "creator": null,
+        "producer": null,
+        "creation_date": null
+      },
+      "embed_campaign_attachment": true
+    },
+    "effective": {
+      "standards": [
+        "pdf17"
+      ],
+      "compress_content_streams": true,
+      "ui_language": "ko-KR",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "field_update": null,
+      "tagged_pdf": true,
+      "pdf_ua_compliance": false,
+      "export_bookmarks": true,
+      "open_bookmark_levels": 0,
+      "page_range": null,
+      "images": {
+        "use_lossless_compression": false,
+        "jpeg_quality": 60,
+        "reduce_resolution": true,
+        "max_resolution_dpi": 96
+      },
+      "link_action": "uri",
+      "export_form_fields": false,
+      "viewer": {
+        "page_mode": "use_outlines",
+        "page_layout": "default",
+        "magnification": "default",
+        "initial_page": 1,
+        "hide_toolbar": true,
+        "hide_menubar": true,
+        "hide_window_controls": true,
+        "fit_window": false,
+        "center_window": false,
+        "display_document_title": true,
+        "full_screen": false,
+        "first_page_left": false
+      },
+      "metadata": {
+        "title": null,
+        "author": null,
+        "subject": null,
+        "keywords": null,
+        "creator": null,
+        "producer": null,
+        "creation_date": null
+      },
+      "embed_campaign_attachment": true
+    },
+    "adjustments": [
+      {
+        "feature": "ui-language",
+        "reason": "application-generated UI strings currently fall back to English outside English and Chinese resource packs"
+      }
+    ],
+    "office_options": {
+      "quality": "print",
+      "include_document_properties": false,
+      "page_from": null,
+      "page_to": null,
+      "tagged_pdf": true,
+      "bookmarks": "none",
+      "pdf_a_1": false,
+      "bitmap_missing_fonts": true,
+      "print_hidden_slides": false
+    },
+    "status": "converted",
+    "reference_engine": "Microsoft Office",
+    "environment_id": "f4519b2566eb7d3b82bd5fdfac56f04ae5b2b547f7da7f034b1ed7fd073e44d8",
+    "application": "Excel",
+    "application_version": "16.0",
+    "application_build": "20625",
+    "output": "test-data/spreadsheet/WeekNumFunctionTestCaseData.xls.pdf",
+    "output_bytes": 102652,
+    "output_sha256": "54032002a5e81d1b860d5bc270a03846a73112542b53533acceeb5c2f7e887b9",
+    "observed_pdf": {
+      "header_version": "1.7",
+      "page_count": 4,
+      "tagged_pdf": true,
+      "has_outlines": false,
+      "pdf_a_part": null,
+      "pdf_a_conformance": null
+    },
+    "render_environment": {
+      "ui_language": "ko-KR",
+      "format_locale": "zh-CN",
+      "document_language": "zh-CN",
+      "time_zone": "Asia/Shanghai",
+      "windows_time_zone": "China Standard Time",
+      "clock": {
+        "opened_at_utc": "2026-12-17T01:31:50.3286172Z",
+        "refresh_started_at_utc": "2026-12-17T01:31:50.9490629Z",
+        "refresh_completed_at_utc": "2026-12-17T01:31:51.0871622Z",
+        "export_started_at_utc": "2026-12-17T01:31:51.1038158Z",
+        "export_completed_at_utc": "2026-12-17T01:31:51.5612942Z"
+      },
+      "opened_file_path": "C:\\Users\\kazeno\\AppData\\Local\\Temp\\ooxmlsdk-pdf-options-probe-17018cea147f4ae5836ec1131c7cb072\\case-000\\WeekNumFunctionTestCaseData.xls"
+    },
+    "converted_at_utc": "2026-12-17T01:31:51.5612942Z",
+    "elapsed_ms": 1408,
+    "attempts": 1,
+    "annotations": [
+      {
+        "kind": "reference-revision",
+        "configuration_id": "bf609b8c93e5431a484a26450285db333083a87fea6e1ac0d667d43868983db8",
+        "source_sha256": "412ac3c961af66c897102b92260f5ba6b5c51045e1fd92dcadfc92c648291bdd",
+        "output_sha256": "54032002a5e81d1b860d5bc270a03846a73112542b53533acceeb5c2f7e887b9",
+        "previous_environment_id": "b2253380439eafcd3ab677e8c8892d22e3763e966c5ba7a6f51ba7b7dbb944a3",
+        "environment_id": "f4519b2566eb7d3b82bd5fdfac56f04ae5b2b547f7da7f034b1ed7fd073e44d8",
+        "previous_output_sha256": "49fca331b66ca18de3a35b741372d276e6c111d79185c82cf55a635f735d146e",
+        "reason": "Excel recalculation of WEEKNUM(E9,-1) varied across runs. The selected native refresh agrees with the documented #NUM! error, the stored formula cache and the independent expected cell C9. The original workbook, print settings and requested locales are unchanged.",
+        "approved_by": "user",
+        "approved_on": "2026-12-17"
+      }
+    ],
+    "failure_class": "",
+    "error_code": "",
+    "error": ""
+  },
+  "verified": {
+    "documentation": "https://support.microsoft.com/en-us/excel/functions/weeknum-function",
+    "formula_cache_biff_error": "0x24",
+    "expected_cell_biff_error": "0x24",
+    "calculation": {
+      "sheet": "WeekNum",
+      "cell": "$B$9",
+      "formula": "=WEEKNUM(E9,-1)",
+      "expected_cell": "$C$9",
+      "expected": "#NUM!",
+      "recalculations": [
+        "11",
+        "10",
+        "11",
+        "11",
+        "11",
+        "11",
+        "11",
+        "11",
+        "11",
+        "11",
+        "11",
+        "11",
+        "11",
+        "10",
+        "#NUM!"
+      ],
+      "multithreaded": true,
+      "values": [
+        "11",
+        "10",
+        "1",
+        "43",
+        "#VALUE!",
+        "#NUM!",
+        "#NUM!",
+        "#VALUE!"
+      ],
+      "controls": [
+        "11",
+        "10",
+        "1",
+        "43",
+        "#VALUE!",
+        "#NUM!",
+        "#NUM!",
+        "#VALUE!"
+      ],
+      "after_export": "#NUM!"
+    },
+    "repeat_counts": {
+      "multithreaded": {
+        "11": 20,
+        "10": 11,
+        "#NUM!": 1
+      },
+      "single_threaded": {
+        "11": 32
+      }
+    },
+    "comparison_dpi": 144,
+    "changed_pages": [
+      {
+        "page": 3,
+        "previous": "10",
+        "current": "#NUM!",
+        "pixels_changed": 541,
+        "changed_bounds_px": [
+          306,
+          336,
+          488,
+          352
+        ]
+      }
+    ],
+    "other_pages_pixel_identical": [
+      1,
+      2,
+      4
+    ]
+  }
+}

@@ -3526,75 +3526,64 @@ fn legacy_word_fibs_round_trip() {
                     .filter(|boundary| matches!(boundary, HeaderStoryBoundary::Missing))
                     .count();
             }
-            if let Some((reference_location, text_location)) = fib.footnote_locations() {
-                let lengths = [reference_location.lcb, text_location.lcb];
-                if lengths.iter().any(|length| *length != 0) {
-                    if lengths.contains(&0) {
-                        return Err("parallel footnote PLC is missing".to_owned());
-                    }
-                    let reference_bytes = bounded_slice(
-                        table,
-                        reference_location.fc,
-                        reference_location.lcb,
-                        "PlcffndRef",
-                    )?;
-                    let text_bytes =
-                        bounded_slice(table, text_location.fc, text_location.lcb, "PlcffndTxt")?;
-                    let references = NoteReferenceTable::from_bytes(reference_bytes)
-                        .map_err(|error| format!("PlcffndRef: {error}"))?;
-                    let text = CpOnlyTable::from_bytes(text_bytes)
-                        .map_err(|error| format!("PlcffndTxt: {error}"))?;
-                    if text.positions.len() != references.indices.len() + 2 {
-                        return Err("footnote reference/text cardinality differs".to_owned());
-                    }
-                    if references.to_bytes().map_err(|error| error.to_string())? != reference_bytes
-                        || text.to_bytes().map_err(|error| error.to_string())? != text_bytes
-                    {
-                        return Err("footnote PLC writer changed physical bytes".to_owned());
-                    }
-                    footnote_sets += 1;
-                    footnote_references += references.indices.len();
-                    footnote_custom_references += references
-                        .indices
-                        .iter()
-                        .filter(|value| **value == 0)
-                        .count();
+            for (locations, length, label, sets, count, custom) in [
+                (
+                    fib.footnote_locations(),
+                    fib.rg_lw.ccp_footnote,
+                    "footnote",
+                    &mut footnote_sets,
+                    &mut footnote_references,
+                    &mut footnote_custom_references,
+                ),
+                (
+                    fib.endnote_locations(),
+                    fib.rg_lw.ccp_endnote,
+                    "endnote",
+                    &mut endnote_sets,
+                    &mut endnote_references,
+                    &mut endnote_custom_references,
+                ),
+            ] {
+                let Some((reference, text)) = locations else {
+                    continue;
+                };
+                if reference.lcb == 0 && text.lcb == 0 {
+                    continue;
                 }
-            }
-            if let Some((reference_location, text_location)) = fib.endnote_locations() {
-                let lengths = [reference_location.lcb, text_location.lcb];
-                if lengths.iter().any(|length| *length != 0) {
-                    if lengths.contains(&0) {
-                        return Err("parallel endnote PLC is missing".to_owned());
-                    }
-                    let reference_bytes = bounded_slice(
-                        table,
-                        reference_location.fc,
-                        reference_location.lcb,
-                        "PlcfendRef",
-                    )?;
-                    let text_bytes =
-                        bounded_slice(table, text_location.fc, text_location.lcb, "PlcfendTxt")?;
-                    let references = NoteReferenceTable::from_bytes(reference_bytes)
-                        .map_err(|error| format!("PlcfendRef: {error}"))?;
-                    let text = CpOnlyTable::from_bytes(text_bytes)
-                        .map_err(|error| format!("PlcfendTxt: {error}"))?;
-                    if text.positions.len() != references.indices.len() + 2 {
-                        return Err("endnote reference/text cardinality differs".to_owned());
-                    }
-                    if references.to_bytes().map_err(|error| error.to_string())? != reference_bytes
-                        || text.to_bytes().map_err(|error| error.to_string())? != text_bytes
-                    {
-                        return Err("endnote PLC writer changed physical bytes".to_owned());
-                    }
-                    endnote_sets += 1;
-                    endnote_references += references.indices.len();
-                    endnote_custom_references += references
-                        .indices
-                        .iter()
-                        .filter(|value| **value == 0)
-                        .count();
+                let raw = bounded_slice(table, reference.fc, reference.lcb, label)?;
+                let references = NoteReferenceTable::from_bytes(raw)
+                    .map_err(|error| format!("{label} reference PLC: {error}"))?;
+                if references.to_bytes().map_err(|error| error.to_string())? != raw {
+                    return Err(format!(
+                        "{label} reference PLC writer changed physical bytes"
+                    ));
                 }
+                if text.lcb == 0 {
+                    // An empty reference PLC retains the ignored final CP only.
+                    if length != 0
+                        || !references.indices.is_empty()
+                        || references.positions.len() != 1
+                    {
+                        return Err(format!("parallel {label} text PLC is missing"));
+                    }
+                    continue;
+                }
+                let raw = bounded_slice(table, text.fc, text.lcb, label)?;
+                let text = CpOnlyTable::from_bytes(raw)
+                    .map_err(|error| format!("{label} text PLC: {error}"))?;
+                if text.positions.len() != references.indices.len() + 2 {
+                    return Err(format!("{label} reference/text cardinality differs"));
+                }
+                if text.to_bytes().map_err(|error| error.to_string())? != raw {
+                    return Err(format!("{label} text PLC writer changed physical bytes"));
+                }
+                *sets += 1;
+                *count += references.indices.len();
+                *custom += references
+                    .indices
+                    .iter()
+                    .filter(|value| **value == 0)
+                    .count();
             }
             let mut annotation_metadata_references = None;
             if let Some((reference_location, text_location)) = fib.annotation_locations() {
@@ -4611,7 +4600,7 @@ fn legacy_word_fibs_round_trip() {
             ([0x0003_0003, 0x0358_0367], 1),
         ])
     );
-    assert_eq!(typed_command_customizations, 353);
+    assert_eq!(typed_command_customizations, 354);
     assert_eq!(toolbar_control_records, 2);
     assert_eq!(toolbar_control_bytes, 262);
     assert_eq!(custom_toolbar_records, 0);
@@ -4633,7 +4622,7 @@ fn legacy_word_fibs_round_trip() {
     assert_eq!(
         command_customization_shapes,
         BTreeMap::from([
-            ((2, 0xff, 0x40), 349),
+            ((2, 0xff, 0x40), 350),
             ((151, 0xff, 0x01), 1),
             ((187, 0xff, 0x01), 1),
             ((324, 0xff, 0x12), 1),
@@ -4652,29 +4641,29 @@ fn legacy_word_fibs_round_trip() {
     assert_eq!(observed_plcf_wkb_exclusions.len(), 1);
     assert_eq!(encrypted_exclusions, 3);
     assert_eq!(invalid_exclusions, 36);
-    assert_eq!(checked, 403);
-    assert_eq!(zero_last_saved_file_times, 70);
-    assert_eq!(nonzero_last_saved_file_times, 333);
-    assert_eq!(distinct_last_saved_file_times.len(), 329);
+    assert_eq!(checked, 408);
+    assert_eq!(zero_last_saved_file_times, 74);
+    assert_eq!(nonzero_last_saved_file_times, 334);
+    assert_eq!(distinct_last_saved_file_times.len(), 330);
     assert_eq!(minimum_last_saved_file_time, 0x0000_0000_c4ee_20b1);
-    assert_eq!(maximum_last_saved_file_time, 0x01dc_f8fb_bd7b_33c0);
+    assert_eq!(maximum_last_saved_file_time, 0x01dd_30e7_8c54_a8c0);
     assert_eq!(last_saved_high_zero_nonzero, 2);
     assert_eq!(last_saved_file_time_part_mismatches, 0);
     assert_eq!(
         nonzero_fib_pairs,
         BTreeMap::from([
-            (0, 399),
-            (1, 403),
-            (2, 14),
+            (0, 404),
+            (1, 408),
+            (2, 15),
             (3, 14),
             (4, 13),
             (5, 13),
-            (6, 403),
+            (6, 408),
             (8, 3),
-            (11, 209),
-            (12, 403),
-            (13, 403),
-            (15, 403),
+            (11, 210),
+            (12, 408),
+            (13, 408),
+            (15, 408),
             (16, 94),
             (17, 73),
             (18, 2),
@@ -4682,30 +4671,30 @@ fn legacy_word_fibs_round_trip() {
             (21, 77),
             (22, 77),
             (23, 77),
-            (24, 353),
+            (24, 354),
             (27, 8),
             (28, 8),
             (29, 8),
             (30, 306),
-            (31, 403),
-            (32, 351),
-            (33, 403),
+            (31, 408),
+            (32, 352),
+            (33, 408),
             (36, 13),
             (37, 10),
-            (40, 90),
+            (40, 92),
             (41, 28),
             (42, 10),
             (43, 10),
             (44, 1),
-            (46, 7),
-            (47, 7),
+            (46, 9),
+            (47, 8),
             (48, 1),
-            (50, 301),
-            (51, 319),
+            (50, 303),
+            (51, 320),
             (53, 1),
             (54, 1),
-            (55, 313),
-            (56, 49),
+            (55, 314),
+            (56, 50),
             (57, 11),
             (58, 14),
             (59, 6),
@@ -4715,22 +4704,22 @@ fn legacy_word_fibs_round_trip() {
             (63, 8),
             (64, 8),
             (71, 56),
-            (73, 164),
-            (74, 165),
-            (75, 49),
+            (73, 165),
+            (74, 166),
+            (75, 50),
             (76, 14),
             (84, 5),
             (85, 8),
             (86, 114),
-            (87, 331),
+            (87, 332),
             (88, 27),
-            (90, 296),
-            (91, 164),
-            (93, 345),
-            (94, 313),
+            (90, 297),
+            (91, 165),
+            (93, 350),
+            (94, 314),
             (96, 132),
             (97, 1),
-            (98, 218),
+            (98, 219),
             (99, 113),
             (100, 6),
             (102, 3),
@@ -4739,7 +4728,7 @@ fn legacy_word_fibs_round_trip() {
             (110, 2),
             (111, 2),
             (112, 14),
-            (113, 284),
+            (113, 285),
             (114, 16),
             (115, 16),
             (116, 1),
@@ -4747,7 +4736,7 @@ fn legacy_word_fibs_round_trip() {
             (118, 16),
             (129, 16),
             (130, 9),
-            (132, 100),
+            (132, 101),
             (146, 3),
             (147, 4),
             (148, 50),
@@ -4755,14 +4744,14 @@ fn legacy_word_fibs_round_trip() {
             (154, 3),
             (155, 3),
             (156, 3),
-            (181, 219),
-            (182, 219),
+            (181, 220),
+            (182, 220),
         ])
     );
-    assert_eq!(font_tables, 403);
-    assert_eq!(fonts, 2_817);
-    assert_eq!(alternate_font_names, 290);
-    assert_eq!(font_name_units, 33_001);
+    assert_eq!(font_tables, 408);
+    assert_eq!(fonts, 2_861);
+    assert_eq!(alternate_font_names, 298);
+    assert_eq!(font_name_units, 33_624);
     assert_eq!(padded_font_names, 2);
     assert_eq!(font_name_padding_units, 5);
     assert_eq!(embedded_font_tables, 1);
@@ -4774,8 +4763,8 @@ fn legacy_word_fibs_round_trip() {
     assert_eq!(embedded_font_table_shapes, BTreeMap::from([((0, 10), 1)]));
     assert!(embedded_font_subsets.is_empty());
     assert_eq!(embedded_font_nonzero_ignored_flags, 0);
-    assert_eq!(associated_string_tables, 351);
-    assert_eq!(associated_string_units, 13_593);
+    assert_eq!(associated_string_tables, 352);
+    assert_eq!(associated_string_units, 13_617);
     assert_eq!(
         nonempty_associated_strings,
         BTreeMap::from([
@@ -4784,8 +4773,8 @@ fn legacy_word_fibs_round_trip() {
             (3, 22),
             (4, 15),
             (5, 1),
-            (6, 306),
-            (7, 328)
+            (6, 307),
+            (7, 329)
         ])
     );
     assert_eq!(
@@ -4813,7 +4802,7 @@ fn legacy_word_fibs_round_trip() {
     );
     assert_eq!(
         associated_string_padding,
-        BTreeMap::from([(0, 350), (15, 1)])
+        BTreeMap::from([(0, 351), (15, 1)])
     );
     assert_eq!(user_variable_tables, 5);
     assert_eq!(user_variables, 42);
@@ -4892,17 +4881,17 @@ fn legacy_word_fibs_round_trip() {
     assert_eq!(auto_caption_tables, 0);
     assert_eq!(auto_caption_definitions, 0);
     assert_eq!(ignored_non_template_caption_pairs, 1);
-    assert_eq!(revision_author_tables, 319);
-    assert_eq!(revision_authors, 343);
-    assert_eq!(revision_author_units, 2_441);
+    assert_eq!(revision_author_tables, 320);
+    assert_eq!(revision_authors, 344);
+    assert_eq!(revision_author_units, 2_448);
     assert_eq!(maximum_revision_author_length, 30);
     assert_eq!(revision_author_zero_placeholders, 1);
     assert_eq!(
         revision_author_count_shapes,
-        BTreeMap::from([(0, 1), (1, 304), (2, 11), (3, 1), (4, 1), (10, 1)])
+        BTreeMap::from([(0, 1), (1, 305), (2, 11), (3, 1), (4, 1), (10, 1)])
     );
-    assert_eq!(spelling_state_tables, 313);
-    assert_eq!(spelling_ranges, 14_745);
+    assert_eq!(spelling_state_tables, 314);
+    assert_eq!(spelling_ranges, 14_746);
     assert_eq!(spelling_duplicate_positions, 259);
     assert_eq!(
         spelling_state_shapes,
@@ -4912,14 +4901,14 @@ fn legacy_word_fibs_round_trip() {
             ((SpellingStateKind::Edit, false), 701),
             ((SpellingStateKind::Edit, true), 1),
             ((SpellingStateKind::Foreign, false), 1_131),
-            ((SpellingStateKind::Clean, false), 7_341),
+            ((SpellingStateKind::Clean, false), 7_342),
             ((SpellingStateKind::RepeatWord, true), 10),
             ((SpellingStateKind::UnknownWord, true), 4_936),
             ((SpellingStateKind::Compatibility13, true), 7),
         ])
     );
-    assert_eq!(grammar_state_tables, 296);
-    assert_eq!(grammar_ranges, 6_777);
+    assert_eq!(grammar_state_tables, 297);
+    assert_eq!(grammar_ranges, 6_778);
     assert_eq!(grammar_duplicate_positions, 219);
     assert_eq!(
         grammar_state_shapes,
@@ -4929,14 +4918,14 @@ fn legacy_word_fibs_round_trip() {
             ((GrammarStateKind::Dirty, true, true, false), 618),
             ((GrammarStateKind::Edit, false, false, false), 693),
             ((GrammarStateKind::Foreign, false, false, false), 809),
-            ((GrammarStateKind::Clean, false, false, false), 3_172),
+            ((GrammarStateKind::Clean, false, false, false), 3_173),
             ((GrammarStateKind::ErrorMin, true, false, false), 441),
             ((GrammarStateKind::ErrorMin, true, true, false), 66),
             ((GrammarStateKind::ErrorMin, true, true, true), 144),
         ])
     );
-    assert_eq!(language_detection_state_tables, 218);
-    assert_eq!(language_detection_ranges, 4_833);
+    assert_eq!(language_detection_state_tables, 219);
+    assert_eq!(language_detection_ranges, 4_835);
     assert_eq!(language_detection_duplicate_positions, 385);
     assert_eq!(
         language_detection_state_shapes,
@@ -4944,8 +4933,8 @@ fn legacy_word_fibs_round_trip() {
             ((LanguageDetectionStateKind::MaybeDirty, false), 444),
             ((LanguageDetectionStateKind::Dirty, false), 448),
             ((LanguageDetectionStateKind::Edit, false), 1_088),
-            ((LanguageDetectionStateKind::Foreign, false), 1_016),
-            ((LanguageDetectionStateKind::Clean, false), 1_809),
+            ((LanguageDetectionStateKind::Foreign, false), 1_017),
+            ((LanguageDetectionStateKind::Clean, false), 1_810),
             ((LanguageDetectionStateKind::NoLanguageDetection, false), 28,),
         ])
     );
@@ -5006,17 +4995,17 @@ fn legacy_word_fibs_round_trip() {
             ((1, 5129, 131078, 64), 1),
         ])
     );
-    assert_eq!(smart_tag_state_tables, 100);
-    assert_eq!(smart_tag_state_ranges, 3_911);
-    assert_eq!(smart_tag_duplicate_positions, 1_245);
+    assert_eq!(smart_tag_state_tables, 101);
+    assert_eq!(smart_tag_state_ranges, 3_916);
+    assert_eq!(smart_tag_duplicate_positions, 1_247);
     assert_eq!(
         smart_tag_state_shapes,
         BTreeMap::from([
             (SmartTagRecognizerStateKind::Pending, 1),
             (SmartTagRecognizerStateKind::MaybeDirty, 318),
-            (SmartTagRecognizerStateKind::Dirty, 919),
-            (SmartTagRecognizerStateKind::Edit, 1_644),
-            (SmartTagRecognizerStateKind::Clean, 1_029),
+            (SmartTagRecognizerStateKind::Dirty, 921),
+            (SmartTagRecognizerStateKind::Edit, 1_646),
+            (SmartTagRecognizerStateKind::Clean, 1_030),
         ])
     );
     assert_eq!(paragraph_group_tables, 31);
@@ -5117,16 +5106,16 @@ fn legacy_word_fibs_round_trip() {
             1
         )])
     );
-    assert_eq!(table_character_cache_tables, 345);
-    assert_eq!(table_character_cache_ranges, 5_845);
-    assert_eq!(table_character_unknown_ranges, 355);
+    assert_eq!(table_character_cache_tables, 350);
+    assert_eq!(table_character_cache_ranges, 5_851);
+    assert_eq!(table_character_unknown_ranges, 356);
     assert_eq!(table_character_nonzero_unused, 5_124);
-    assert_eq!(table_character_canonical_undefined, 218);
+    assert_eq!(table_character_canonical_undefined, 219);
     assert_eq!(
         table_character_cache_shapes,
         BTreeMap::from([
-            (1, 70),
-            (2, 226),
+            (1, 74),
+            (2, 227),
             (3, 2),
             (4, 3),
             (5, 3),
@@ -5189,8 +5178,8 @@ fn legacy_word_fibs_round_trip() {
         ])
     );
     assert_eq!(smart_tag_property_bag_count_mismatches, 0);
-    assert_eq!(revision_threading_tables, 313);
-    assert_eq!(revision_thread_messages, 329);
+    assert_eq!(revision_threading_tables, 314);
+    assert_eq!(revision_thread_messages, 330);
     assert_eq!(revision_thread_message_units, 0);
     assert_eq!(revision_thread_style_units, 0);
     assert_eq!(revision_thread_nonempty_messages, 0);
@@ -5200,7 +5189,7 @@ fn legacy_word_fibs_round_trip() {
     assert_eq!(
         revision_thread_author_indexes,
         BTreeMap::from([
-            (0, 313),
+            (0, 314),
             (1, 8),
             (2, 1),
             (3, 1),
@@ -5219,15 +5208,15 @@ fn legacy_word_fibs_round_trip() {
     assert_eq!(revision_thread_author_count_mismatches, 0);
     assert_eq!(
         revision_thread_message_count_shapes,
-        BTreeMap::from([(1, 305), (2, 7), (10, 1)])
+        BTreeMap::from([(1, 306), (2, 7), (10, 1)])
     );
-    assert_eq!(revision_save_id_tables, 284);
-    assert_eq!(revision_save_ids, 37_728);
+    assert_eq!(revision_save_id_tables, 285);
+    assert_eq!(revision_save_ids, 37_733);
     assert_eq!(zero_revision_save_ids, 0);
     assert_eq!(duplicate_revision_save_ids, 0);
-    assert_eq!(distinct_revision_save_ids.len(), 37_043);
-    assert_eq!(revision_save_id_reserved2, BTreeMap::from([(0, 284)]));
-    assert_eq!(nonzero_revision_save_id_reserved3, 276);
+    assert_eq!(distinct_revision_save_ids.len(), 37_048);
+    assert_eq!(revision_save_id_reserved2, BTreeMap::from([(0, 285)]));
+    assert_eq!(nonzero_revision_save_id_reserved3, 277);
     assert_eq!(
         revision_save_id_count_shapes,
         BTreeMap::from([
@@ -5235,7 +5224,7 @@ fn legacy_word_fibs_round_trip() {
             (2, 30),
             (3, 24),
             (4, 21),
-            (5, 19),
+            (5, 20),
             (6, 17),
             (7, 15),
             (8, 13),
@@ -5323,9 +5312,9 @@ fn legacy_word_fibs_round_trip() {
             ((0, false, 0), 2),
             ((0, false, 1), 14),
             ((0, false, 2), 3),
-            ((0, true, 0), 58),
-            ((0, true, 1), 19),
-            ((0, true, 2), 34),
+            ((0, true, 0), 59),
+            ((0, true, 1), 21),
+            ((0, true, 2), 38),
             ((0, true, 3), 13),
             ((0, true, 4), 1),
             ((0, true, 5), 1),
@@ -5340,24 +5329,24 @@ fn legacy_word_fibs_round_trip() {
             ((2, false, 1), 50),
             ((2, false, 2), 17),
             ((2, false, 5), 1),
-            ((2, true, 0), 331),
-            ((2, true, 1), 1_168),
-            ((2, true, 2), 943),
+            ((2, true, 0), 344),
+            ((2, true, 1), 1_182),
+            ((2, true, 2), 952),
             ((2, true, 3), 1),
             ((2, true, 4), 5),
-            ((2, true, 5), 3),
+            ((2, true, 5), 4),
         ])
     );
     assert_eq!(
         font_character_sets,
         BTreeMap::from([
-            (0, 1_540),
-            (1, 223),
-            (2, 493),
+            (0, 1_553),
+            (1, 246),
+            (2, 499),
             (77, 1),
             (128, 160),
             (129, 4),
-            (134, 46),
+            (134, 48),
             (136, 17),
             (161, 4),
             (177, 1),
@@ -5375,18 +5364,18 @@ fn legacy_word_fibs_round_trip() {
             ((0x00d9, 544), 26),
             ((0x00d9, 600), 11),
             ((0x0101, 594), 16),
-            ((0x0101, 610), 57),
+            ((0x0101, 610), 61),
             ((0x010c, 616), 52),
             ((0x010c, 674), 2),
             ((0x010c, 690), 1),
             ((0x0112, 674), 60),
             ((0x0112, 690), 60),
-            ((0x0112, 694), 97),
+            ((0x0112, 694), 98),
         ])
     );
     assert_eq!(
         document_classifications,
-        BTreeMap::from([(DocumentClassification::NotSpecified, 403)])
+        BTreeMap::from([(DocumentClassification::NotSpecified, 408)])
     );
     assert_eq!(document_undefined_space_shapes, BTreeSet::from([[0; 30]]));
     assert_eq!(document_nonzero_undefined_spaces, 0);
@@ -5396,12 +5385,12 @@ fn legacy_word_fibs_round_trip() {
         BTreeSet::from([(0, 0), (0, 1), (0, 5), (0, 19)])
     );
     assert_eq!(document_nonzero_last_list_indexes, 3);
-    assert_eq!(document_last_list_index_matches, 401);
+    assert_eq!(document_last_list_index_matches, 406);
     assert_eq!(
         document_last_list_index_mismatches,
         BTreeMap::from([((0, 1, 1), 1), ((0, 19, 19), 1)])
     );
-    assert_eq!(document_cleanup_limit_matches, 264);
+    assert_eq!(document_cleanup_limit_matches, 265);
     assert_eq!(
         document_cleanup_limit_mismatches,
         BTreeMap::from([
@@ -5418,7 +5407,7 @@ fn legacy_word_fibs_round_trip() {
     assert_eq!(
         document_numbering_cache_states,
         BTreeMap::from([
-            ((false, false), 265),
+            ((false, false), 270),
             ((false, true), 24),
             ((true, false), 45),
             ((true, true), 69),
@@ -5450,7 +5439,7 @@ fn legacy_word_fibs_round_trip() {
         document_note_number_formats,
         BTreeMap::from([
             ((0x00, 0x00), 9),
-            ((0x00, 0x02), 392),
+            ((0x00, 0x02), 397),
             ((0x00, 0x04), 1),
             ((0x04, 0x04), 1)
         ])
@@ -5458,7 +5447,7 @@ fn legacy_word_fibs_round_trip() {
     assert_eq!(
         document_pagination_display_shapes,
         BTreeMap::from([
-            ((0, 0), 389),
+            ((0, 0), 394),
             ((0, 368), 4),
             ((0, 448), 1),
             ((0, 506), 1),
@@ -5492,13 +5481,13 @@ fn legacy_word_fibs_round_trip() {
         BTreeMap::from([
             ((false, false, false, true), 32),
             ((false, false, true, true), 118),
-            ((false, true, true, true), 247),
+            ((false, true, true, true), 252),
             ((true, false, true, true), 6),
         ])
     );
-    assert_eq!(document_reserved3a_values, BTreeMap::from([(0, 403)]));
-    assert_eq!(document_main_statistic_shapes.len(), 296);
-    assert_eq!(document_subdocument_statistic_shapes.len(), 276);
+    assert_eq!(document_reserved3a_values, BTreeMap::from([(0, 408)]));
+    assert_eq!(document_main_statistic_shapes.len(), 299);
+    assert_eq!(document_subdocument_statistic_shapes.len(), 279);
     assert_eq!(document_negative_statistics, 0);
     assert_eq!(document_statistic_relation_mismatches, 29);
     assert_eq!(
@@ -5506,15 +5495,15 @@ fn legacy_word_fibs_round_trip() {
         BTreeMap::from([
             ((false, false, false), 29),
             ((false, false, true), 121),
-            ((false, true, true), 247),
+            ((false, true, true), 252),
             ((true, false, true), 6),
         ])
     );
     assert_eq!(document_exact_statistic_character_bound_mismatches, 0);
-    assert_eq!(document_created_timestamps.len(), 381);
-    assert_eq!(document_revised_timestamps.len(), 367);
+    assert_eq!(document_created_timestamps.len(), 385);
+    assert_eq!(document_revised_timestamps.len(), 371);
     assert_eq!(document_last_printed_timestamps.len(), 89);
-    assert_eq!(document_ignored_timestamp_counts, [6, 25, 294]);
+    assert_eq!(document_ignored_timestamp_counts, [7, 26, 298]);
     assert_eq!(document_revision_counts.len(), 33);
     assert_eq!(document_revision_counts.first(), Some(&1));
     assert_eq!(document_revision_counts.last(), Some(&135));
@@ -5528,7 +5517,7 @@ fn legacy_word_fibs_round_trip() {
     assert_eq!(
         document_protection_hash_states,
         BTreeMap::from([
-            ((false, false), 383),
+            ((false, false), 388),
             ((true, false), 13),
             ((true, true), 7),
         ])
@@ -5542,7 +5531,7 @@ fn legacy_word_fibs_round_trip() {
     assert_eq!(
         document_web_code_pages,
         BTreeMap::from([
-            (0, 360),
+            (0, 365),
             (932, 1),
             (950, 1),
             (1_250, 2),
@@ -5562,7 +5551,7 @@ fn legacy_word_fibs_round_trip() {
         document_consecutive_hyphen_limits,
         BTreeSet::from([0, 28_257])
     );
-    assert_eq!(document_reserved2_values, BTreeMap::from([(0, 403)]));
+    assert_eq!(document_reserved2_values, BTreeMap::from([(0, 408)]));
     assert_eq!(document_lock_revision_marking_mismatches, 0);
     assert_eq!(document_lock_revision_annotation_conflicts, 0);
     assert_eq!(
@@ -5594,7 +5583,7 @@ fn legacy_word_fibs_round_trip() {
                     0,
                     0,
                 ),
-                72,
+                76,
             ),
             (
                 (
@@ -5608,7 +5597,7 @@ fn legacy_word_fibs_round_trip() {
                     0,
                     0,
                 ),
-                191,
+                192,
             ),
             (
                 (
@@ -5704,7 +5693,7 @@ fn legacy_word_fibs_round_trip() {
         document_compatibility_option_shapes,
         BTreeMap::from([
             ((0x0000, 0x0000_0000), 42),
-            ((0x0000, 0x0000_2000), 41),
+            ((0x0000, 0x0000_2000), 45),
             ((0x0000, 0x0000_3000), 1),
             ((0x0000, 0x0008_0000), 3),
             ((0x0000, 0x0010_f000), 11),
@@ -5717,7 +5706,7 @@ fn legacy_word_fibs_round_trip() {
             ((0x0c56, 0x8400_0c56), 1),
             ((0x0cd6, 0x8400_0cd6), 1),
             ((0x2000, 0x0000_2000), 22),
-            ((0xf000, 0x0010_f000), 263),
+            ((0xf000, 0x0010_f000), 264),
             ((0xf000, 0x0410_f000), 1),
             ((0xf000, 0x8410_f000), 3),
             ((0xf029, 0x0410_f029), 1),
@@ -5730,22 +5719,22 @@ fn legacy_word_fibs_round_trip() {
     );
     assert_eq!(
         document_compatibility_option_mismatches,
-        BTreeMap::from([(0x2000, 41), (0x3000, 1), (0xf000, 11)])
+        BTreeMap::from([(0x2000, 45), (0x3000, 1), (0xf000, 11)])
     );
     assert_eq!(
         document_format_flag_shapes,
         BTreeMap::from([
             (0x20, 9),
             (0x21, 1),
-            (0x22, 304),
+            (0x22, 305),
             (0x23, 16),
             (0x26, 1),
-            (0x42, 72),
+            (0x42, 76),
         ])
     );
     assert_eq!(
         document_footnote_numbering_shapes,
-        BTreeMap::from([(0x0004, 397), (0x0005, 2), (0x0006, 4)])
+        BTreeMap::from([(0x0004, 402), (0x0005, 2), (0x0006, 4)])
     );
     assert_eq!(document_state_flag_shapes.len(), 75);
     let document_state_bit_frequencies: [usize; 32] = std::array::from_fn(|bit| {
@@ -5758,13 +5747,13 @@ fn legacy_word_fibs_round_trip() {
     assert_eq!(
         document_state_bit_frequencies,
         [
-            394, 6, 0, 0, 262, 262, 163, 108, 7, 5, 0, 384, 6, 0, 3, 7, 77, 6, 185, 352, 0, 3, 0,
-            398, 1, 13, 5, 398, 386, 0, 1, 0,
+            399, 6, 0, 0, 263, 263, 164, 109, 7, 5, 0, 389, 6, 0, 3, 7, 81, 6, 189, 356, 0, 3, 0,
+            403, 1, 13, 5, 403, 391, 0, 1, 0,
         ]
     );
     assert_eq!(
         document_endnote_numbering_shapes,
-        BTreeMap::from([(0x0004, 403)])
+        BTreeMap::from([(0x0004, 408)])
     );
     assert_eq!(
         document_endnote_option_shapes,
@@ -5777,26 +5766,26 @@ fn legacy_word_fibs_round_trip() {
             (0x1083, 9),
             (0x8003, 1),
             (0x9000, 1),
-            (0x9003, 146),
-            (0x9080, 3),
-            (0x9083, 96),
+            (0x9003, 147),
+            (0x9080, 4),
+            (0x9083, 99),
         ])
     );
-    assert_eq!(document_saved_view_shapes.len(), 59);
+    assert_eq!(document_saved_view_shapes.len(), 60);
     assert_eq!(
         document_saved_view_kinds,
         BTreeMap::from([
-            (SavedViewKind::Print, 322),
+            (SavedViewKind::Print, 323),
             (SavedViewKind::Normal, 11),
             (SavedViewKind::Web, 2),
-            (SavedViewKind::Compatibility7, 68),
+            (SavedViewKind::Compatibility7, 72),
         ])
     );
     assert_eq!(
         document_saved_zoom_kinds,
-        BTreeMap::from([(0, 391), (1, 2), (2, 9), (3, 1)])
+        BTreeMap::from([(0, 396), (1, 2), (2, 9), (3, 1)])
     );
-    assert_eq!(document_saved_zoom_percentages.len(), 47);
+    assert_eq!(document_saved_zoom_percentages.len(), 48);
     assert_eq!(document_saved_zoom_percentages.first(), Some(&0));
     assert_eq!(document_saved_zoom_percentages.last(), Some(&348));
     assert_eq!(
@@ -5809,10 +5798,10 @@ fn legacy_word_fibs_round_trip() {
             (0x0432, 1),
             (0x043e, 1),
             (0x0472, 2),
-            (0x3012, 179),
+            (0x3012, 183),
             (0x3032, 26),
             (0x303e, 1),
-            (0x3072, 85),
+            (0x3072, 86),
             (0x3412, 41),
             (0x3432, 16),
             (0x3472, 29),
@@ -5821,16 +5810,16 @@ fn legacy_word_fibs_round_trip() {
     assert_eq!(
         document_outline_levels,
         BTreeMap::from([
-            (SavedOutlineLevel::All9, 401),
+            (SavedOutlineLevel::All9, 406),
             (SavedOutlineLevel::All15, 2)
         ])
     );
-    assert_eq!(document_version_flag_shapes, BTreeMap::from([(0, 403)]));
-    assert_eq!(document_event_shapes, BTreeMap::from([(0, 401), (2, 2)]));
+    assert_eq!(document_version_flag_shapes, BTreeMap::from([(0, 408)]));
+    assert_eq!(document_event_shapes, BTreeMap::from([(0, 406), (2, 2)]));
     assert_eq!(
         document_virus_flag_shapes,
         BTreeMap::from([
-            ((false, false), 383),
+            ((false, false), 388),
             ((true, false), 17),
             ((true, true), 3)
         ])
@@ -5873,12 +5862,12 @@ fn legacy_word_fibs_round_trip() {
         drawing_grid_horizontal_spacings.insert(*horizontal_spacing);
         drawing_grid_vertical_spacings.insert(*vertical_spacing);
     }
-    assert_eq!(document_drawing_grid_shapes.len(), 80);
+    assert_eq!(document_drawing_grid_shapes.len(), 81);
     assert_eq!(
         drawing_grid_vertical_frequencies,
         BTreeMap::from([
-            (GridDisplayFrequency::DisabledCompatibility, 161),
-            (GridDisplayFrequency::Every(1), 211),
+            (GridDisplayFrequency::DisabledCompatibility, 165),
+            (GridDisplayFrequency::Every(1), 212),
             (GridDisplayFrequency::Every(2), 26),
             (GridDisplayFrequency::Every(3), 5),
         ])
@@ -5886,24 +5875,24 @@ fn legacy_word_fibs_round_trip() {
     assert_eq!(
         drawing_grid_horizontal_frequencies,
         BTreeMap::from([
-            (GridDisplayFrequency::DisabledCompatibility, 177),
-            (GridDisplayFrequency::Every(1), 195),
+            (GridDisplayFrequency::DisabledCompatibility, 181),
+            (GridDisplayFrequency::Every(1), 196),
             (GridDisplayFrequency::Every(2), 31),
         ])
     );
     assert_eq!(
         drawing_grid_flag_shapes,
         BTreeMap::from([
-            ((false, false), 110),
+            ((false, false), 114),
             ((false, true), 5),
             ((true, false), 52),
-            ((true, true), 236),
+            ((true, true), 237),
         ])
     );
     assert_eq!(drawing_grid_horizontal_origins.len(), 27);
     assert_eq!(drawing_grid_horizontal_origins.first(), Some(&0));
     assert_eq!(drawing_grid_horizontal_origins.last(), Some(&2_160));
-    assert_eq!(drawing_grid_vertical_origins.len(), 35);
+    assert_eq!(drawing_grid_vertical_origins.len(), 36);
     assert_eq!(drawing_grid_vertical_origins.first(), Some(&0));
     assert_eq!(drawing_grid_vertical_origins.last(), Some(&2_999));
     assert_eq!(drawing_grid_horizontal_spacings.len(), 13);
@@ -5912,8 +5901,8 @@ fn legacy_word_fibs_round_trip() {
     assert_eq!(drawing_grid_vertical_spacings.len(), 10);
     assert_eq!(drawing_grid_vertical_spacings.first(), Some(&0));
     assert_eq!(drawing_grid_vertical_spacings.last(), Some(&360));
-    assert_eq!(document_2000_extensions, 383);
-    assert_eq!(document_2000_level_shapes, BTreeMap::from([((0, 0), 383)]));
+    assert_eq!(document_2000_extensions, 388);
+    assert_eq!(document_2000_level_shapes, BTreeMap::from([((0, 0), 388)]));
     let dop2000_flag_bit_frequencies: [usize; 32] = std::array::from_fn(|bit| {
         document_2000_flag_shapes
             .iter()
@@ -5921,18 +5910,18 @@ fn legacy_word_fibs_round_trip() {
             .map(|(_, count)| *count)
             .sum()
     });
-    assert_eq!(document_2000_flag_shapes.len(), 72);
+    assert_eq!(document_2000_flag_shapes.len(), 73);
     assert_eq!(
         dop2000_flag_bit_frequencies,
         [
-            76, 0, 56, 64, 0, 0, 0, 0, 132, 308, 7, 117, 165, 165, 143, 0, 308, 308, 0, 0, 0, 11,
-            6, 303, 308, 0, 0, 0, 307, 38, 88, 0,
+            77, 0, 56, 64, 0, 0, 0, 0, 133, 308, 7, 117, 165, 165, 143, 0, 308, 308, 0, 0, 0, 11,
+            6, 303, 308, 0, 0, 0, 307, 38, 89, 0,
         ]
     );
     assert_eq!(
         document_2000_screen_sizes,
         BTreeMap::from([
-            (WebTargetScreenSize::Size544x376, 75),
+            (WebTargetScreenSize::Size544x376, 80),
             (WebTargetScreenSize::Size800x600, 165),
             (WebTargetScreenSize::Size1024x768, 143),
         ])
@@ -5949,26 +5938,26 @@ fn legacy_word_fibs_round_trip() {
             .map(|(_, count)| *count)
             .sum()
     });
-    assert_eq!(document_copts_named_shapes.len(), 41);
+    assert_eq!(document_copts_named_shapes.len(), 42);
     assert_eq!(
         copts_named_bit_frequencies,
         [
-            43, 43, 110, 282, 43, 2, 43, 43, 42, 43, 58, 59, 55, 7, 60, 59, 97, 98, 247, 247, 247,
-            247, 247, 247, 247, 17, 247, 247, 248, 247, 247, 247,
+            43, 43, 114, 283, 43, 2, 43, 43, 42, 43, 58, 59, 55, 7, 60, 59, 97, 98, 248, 248, 248,
+            248, 248, 248, 248, 17, 248, 248, 252, 248, 248, 248,
         ]
     );
-    assert_eq!(document_copts_cached_column_balance, 236);
+    assert_eq!(document_copts_cached_column_balance, 237);
     assert_eq!(document_copts_nonzero_empty1, 1);
     assert_eq!(document_copts_nonzero_empty_dwords, 1);
     assert_eq!(document_copts_word8_mismatches, 0);
     assert_eq!(
         document_2000_pre_word10_shapes,
-        BTreeMap::from([(0x0000, 173), (0x0200, 1), (0x0800, 209)])
+        BTreeMap::from([(0x0000, 178), (0x0200, 1), (0x0800, 209)])
     );
     assert_eq!(
         document_2000_flag2_shapes,
         BTreeMap::from([
-            (0x0000, 91),
+            (0x0000, 95),
             (0x0008, 2),
             (0x0040, 1),
             (0x0048, 9),
@@ -5978,7 +5967,7 @@ fn legacy_word_fibs_round_trip() {
             (0x5000, 1),
             (0x5008, 10),
             (0x500c, 1),
-            (0x5040, 42),
+            (0x5040, 43),
             (0x5048, 78),
             (0x504b, 3),
             (0x50c0, 3),
@@ -5992,12 +5981,12 @@ fn legacy_word_fibs_round_trip() {
             (0x5a58, 3),
         ])
     );
-    assert_eq!(document_2002_extensions, 356);
+    assert_eq!(document_2002_extensions, 361);
     assert_eq!(
         document_2002_flag_shapes,
         BTreeMap::from([
             (0x0000, 11),
-            (0x3000, 57),
+            (0x3000, 61),
             (0x3008, 1),
             (0xe000, 1),
             (0xe008, 1),
@@ -6014,17 +6003,17 @@ fn legacy_word_fibs_round_trip() {
             (0xf02d, 1),
             (0xf108, 1),
             (0xf109, 1),
-            (0xf10b, 1),
+            (0xf10b, 2),
         ])
     );
     assert_eq!(
         document_2002_line_endings,
-        BTreeMap::from([(TextLineEnding::CrLf, 353), (TextLineEnding::Cr, 3)])
+        BTreeMap::from([(TextLineEnding::CrLf, 357), (TextLineEnding::Cr, 4)])
     );
     assert_eq!(
         document_2002_feature_shapes,
         BTreeMap::from([
-            (0x0000, 80),
+            (0x0000, 85),
             (0x0001, 57),
             (0x0100, 10),
             (0x0800, 17),
@@ -6039,21 +6028,21 @@ fn legacy_word_fibs_round_trip() {
     assert_eq!(
         document_2002_style_filters,
         BTreeMap::from([
-            (0x0000, 99),
+            (0x0000, 103),
             (0x0004, 3),
             (0x0808, 1),
             (0x1f08, 2),
             (0x2801, 2),
             (0x3001, 1),
             (0x3f01, 79),
-            (0x5024, 169),
+            (0x5024, 170),
         ])
     );
-    assert_eq!(document_2002_booklet_pages, BTreeMap::from([(0, 356)]));
+    assert_eq!(document_2002_booklet_pages, BTreeMap::from([(0, 361)]));
     assert_eq!(
         document_2002_code_pages,
         BTreeMap::from([
-            (0, 112),
+            (0, 116),
             (936, 3),
             (950, 1),
             (1250, 37),
@@ -6062,27 +6051,27 @@ fn legacy_word_fibs_round_trip() {
             (1253, 2),
             (1255, 1),
             (1257, 1),
-            (10_000, 3),
+            (10_000, 4),
             (u32::MAX, 3),
         ])
     );
     assert_eq!(document_2002_nonzero_unused, 0);
     assert_eq!(
         document_2002_nonzero_revision_positions,
-        [282, 286, 285, 284, 286, 286, 286]
+        [283, 287, 286, 285, 287, 287, 287]
     );
     assert_eq!(
         document_2002_maximum_revision_positions,
         [i32::MAX as u32; 7]
     );
-    assert_eq!(document_2002_nonzero_root_revision_ids, 286);
-    assert_eq!(document_2002_root_revision_ids.len(), 263);
+    assert_eq!(document_2002_nonzero_root_revision_ids, 287);
+    assert_eq!(document_2002_root_revision_ids.len(), 264);
     assert_eq!(document_2002_root_revision_ids.first(), Some(&0));
     assert_eq!(document_2002_root_revision_ids.last(), Some(&3_745_368_673));
-    assert_eq!(document_2003_extensions, 272);
+    assert_eq!(document_2003_extensions, 273);
     assert_eq!(
         document_2003_flag_shapes,
-        BTreeMap::from([(0x0000, 40), (0x0400, 196), (0x0600, 36)])
+        BTreeMap::from([(0x0000, 40), (0x0400, 197), (0x0600, 36)])
     );
     assert_eq!(
         document_2003_protection_shapes,
@@ -6091,7 +6080,7 @@ fn legacy_word_fibs_round_trip() {
             (0x002a, 5),
             (0x002e, 1),
             (0x0030, 3),
-            (0x0032, 194),
+            (0x0032, 195),
             (0x0036, 19),
             (0x003e, 1),
             (0x00aa, 3),
@@ -6104,20 +6093,20 @@ fn legacy_word_fibs_round_trip() {
         BTreeMap::from([
             (DocumentProtectionMode::TrackedChanges, 1),
             (DocumentProtectionMode::Forms, 9),
-            (DocumentProtectionMode::RangePermissions, 262),
+            (DocumentProtectionMode::RangePermissions, 263),
         ])
     );
-    assert_eq!(document_2003_page_widths, BTreeMap::from([(0, 272)]));
-    assert_eq!(document_2003_page_heights, BTreeMap::from([(0, 272)]));
-    assert_eq!(document_2003_font_percentages, BTreeMap::from([(0, 272)]));
+    assert_eq!(document_2003_page_widths, BTreeMap::from([(0, 273)]));
+    assert_eq!(document_2003_page_heights, BTreeMap::from([(0, 273)]));
+    assert_eq!(document_2003_font_percentages, BTreeMap::from([(0, 273)]));
     assert_eq!(
         document_2003_toolbar_shapes,
-        BTreeMap::from([(0x00, 266), (0x01, 3), (0x02, 2), (0x03, 1)])
+        BTreeMap::from([(0x00, 267), (0x01, 3), (0x02, 2), (0x03, 1)])
     );
     assert_eq!(
         document_2003_cleanup_limits,
         BTreeMap::from([
-            (0, 259),
+            (0, 260),
             (1, 1),
             (3, 1),
             (4, 1),
@@ -6132,8 +6121,8 @@ fn legacy_word_fibs_round_trip() {
             (52, 1),
         ])
     );
-    assert_eq!(document_2007_extensions, 220);
-    assert_eq!(document_2007_reserved_values, BTreeMap::from([(0, 220)]));
+    assert_eq!(document_2007_extensions, 221);
+    assert_eq!(document_2007_reserved_values, BTreeMap::from([(0, 221)]));
     assert_eq!(
         document_2007_flag_shapes,
         BTreeMap::from([
@@ -6141,19 +6130,19 @@ fn legacy_word_fibs_round_trip() {
             (0x0001, 2),
             (0x0021, 17),
             (0x0401, 1),
-            (0x0421, 199),
+            (0x0421, 200),
         ])
     );
     assert_eq!(
         document_2007_style_sort_methods,
         BTreeMap::from([
             (StyleSortMethod::Name, 4),
-            (StyleSortMethod::ApplicationDefault, 216),
+            (StyleSortMethod::ApplicationDefault, 217),
         ])
     );
     assert_eq!(
         document_math_flag_shapes,
-        BTreeMap::from([(0x0000, 2), (0x1410, 2), (0x1c10, 214), (0x1d10, 2),])
+        BTreeMap::from([(0x0000, 2), (0x1410, 2), (0x1c10, 215), (0x1d10, 2),])
     );
     assert_eq!(
         document_math_enum_shapes,
@@ -6172,14 +6161,14 @@ fn legacy_word_fibs_round_trip() {
                     MathBinarySubtractionBreak::MinusMinus,
                     MathJustification::CenteredAsGroup,
                 ),
-                218,
+                219,
             ),
         ])
     );
     assert_eq!(
         document_math_fixed_constants,
         BTreeMap::from([
-            (MathFixedConstants::Standard120, 217),
+            (MathFixedConstants::Standard120, 218),
             (MathFixedConstants::ProducerCompatibilityZero, 3),
         ])
     );
@@ -6191,7 +6180,7 @@ fn legacy_word_fibs_round_trip() {
             (4, 55),
             (5, 52),
             (6, 33),
-            (7, 26),
+            (7, 27),
             (8, 17),
             (9, 9),
             (10, 5),
@@ -6203,32 +6192,32 @@ fn legacy_word_fibs_round_trip() {
             (34, 1),
         ])
     );
-    assert_eq!(document_math_left_margins, BTreeMap::from([(0, 220)]));
-    assert_eq!(document_math_right_margins, BTreeMap::from([(0, 220)]));
+    assert_eq!(document_math_left_margins, BTreeMap::from([(0, 221)]));
+    assert_eq!(document_math_right_margins, BTreeMap::from([(0, 221)]));
     assert_eq!(
         document_math_wrapped_indents,
-        BTreeMap::from([(0, 2), (1440, 218)])
+        BTreeMap::from([(0, 2), (1440, 219)])
     );
-    assert_eq!(document_2010_extensions, 158);
+    assert_eq!(document_2010_extensions, 159);
     assert_eq!(document_2010_compatibility_zero_contexts, 101);
-    assert_eq!(document_2010_standard_contexts.len(), 57);
+    assert_eq!(document_2010_standard_contexts.len(), 58);
     assert_eq!(document_2010_standard_contexts.first(), Some(&30_159_384));
     assert_eq!(document_2010_standard_contexts.last(), Some(&2_142_460_963));
     assert_eq!(
         document_2010_reserved_values,
-        BTreeMap::from([(0x0000_000b, 158)])
+        BTreeMap::from([(0x0000_000b, 159)])
     );
     assert_eq!(
         document_2010_discard_image_data,
-        BTreeMap::from([(false, 157), (true, 1)])
+        BTreeMap::from([(false, 158), (true, 1)])
     );
     assert_eq!(
         document_2010_image_resolutions,
-        BTreeMap::from([(0, 11), (220, 145), (300, 1), (32_767, 1)])
+        BTreeMap::from([(0, 11), (220, 146), (300, 1), (32_767, 1)])
     );
     assert_eq!(
         document_2013_chart_tracking,
-        BTreeMap::from([(false, 18), (true, 79)])
+        BTreeMap::from([(false, 18), (true, 80)])
     );
     assert_eq!(
         auto_summary_info_shapes,
@@ -6243,7 +6232,7 @@ fn legacy_word_fibs_round_trip() {
                     0,
                     0,
                 ),
-                344,
+                349,
             ),
             (
                 (
@@ -6287,11 +6276,11 @@ fn legacy_word_fibs_round_trip() {
     assert_eq!(auto_summary_ranges, 0);
     assert!(auto_summary_range_count_shapes.is_empty());
     assert!(auto_summary_priority_shapes.is_empty());
-    assert_eq!(style_sheets, 403);
+    assert_eq!(style_sheets, 408);
     assert_eq!(
         style_sheet_info_shapes,
         BTreeMap::from([
-            ((18, 10), 88),
+            ((18, 10), 92),
             ((20, 10), 27),
             ((20, 18), 16),
             ((646, 18), 51),
@@ -6311,16 +6300,16 @@ fn legacy_word_fibs_round_trip() {
             ((1554, 18), 9),
             ((1558, 18), 4),
             ((1562, 18), 8),
-            ((1566, 18), 29),
+            ((1566, 18), 30),
             ((1570, 18), 7),
         ])
     );
-    assert_eq!(styles, 12_514);
-    assert_eq!(empty_styles, 3_986);
-    assert_eq!(style_definition_bytes, 612_108);
-    assert_eq!(style_name_units, 101_716);
+    assert_eq!(styles, 12_665);
+    assert_eq!(empty_styles, 4_044);
+    assert_eq!(style_definition_bytes, 618_016);
+    assert_eq!(style_name_units, 102_690);
     assert_eq!(revision_marked_styles, 0);
-    assert_eq!(style_upx_prls, 43_260);
+    assert_eq!(style_upx_prls, 43_756);
     assert_eq!(
         field_tables,
         BTreeMap::from([
@@ -6421,14 +6410,14 @@ fn legacy_word_fibs_round_trip() {
     assert_eq!(bookmark_name_units, 23_617);
     assert_eq!(hidden_bookmarks, 1_717);
     assert_eq!(column_bookmarks, 0);
-    assert_eq!(header_tables, 209);
-    assert_eq!(header_boundaries, 3_295);
+    assert_eq!(header_tables, 210);
+    assert_eq!(header_boundaries, 3_309);
     assert_eq!(missing_header_boundaries, 4);
     assert_eq!(footnote_sets, 14);
     assert_eq!(footnote_references, 73);
     assert_eq!(footnote_custom_references, 0);
-    assert_eq!(endnote_sets, 7);
-    assert_eq!(endnote_references, 10);
+    assert_eq!(endnote_sets, 8);
+    assert_eq!(endnote_references, 11);
     assert_eq!(endnote_custom_references, 0);
     assert_eq!(annotation_sets, 13);
     assert_eq!(annotation_references, 86);
@@ -6741,47 +6730,47 @@ fn legacy_word_fibs_round_trip() {
     assert_eq!(
         textbox_story_sets,
         BTreeMap::from([
-            (TextboxDocumentPart::Main, 49),
+            (TextboxDocumentPart::Main, 50),
             (TextboxDocumentPart::Header, 14),
         ])
     );
-    assert_eq!(textbox_stories, 1_036);
-    assert_eq!(reusable_textbox_stories, 261);
+    assert_eq!(textbox_stories, 1_038);
+    assert_eq!(reusable_textbox_stories, 262);
     assert_eq!(
         textbox_break_sets,
         BTreeMap::from([
-            (TextboxDocumentPart::Main, 49),
+            (TextboxDocumentPart::Main, 50),
             (TextboxDocumentPart::Header, 14),
         ])
     );
-    assert_eq!(textbox_breaks, 1_036);
+    assert_eq!(textbox_breaks, 1_038);
     assert_eq!(textbox_overflows, 5);
     assert_eq!(
         shape_anchor_sets,
         BTreeMap::from([
-            (TextboxDocumentPart::Main, 90),
+            (TextboxDocumentPart::Main, 92),
             (TextboxDocumentPart::Header, 28),
         ])
     );
-    assert_eq!(shape_anchors, 429);
+    assert_eq!(shape_anchors, 431);
     assert_eq!(below_text_shapes, 42);
     assert_eq!(locked_shape_anchors, 168);
     assert_eq!(textbox_stories_without_anchor, 577);
-    assert_eq!(office_art_contents, 301);
+    assert_eq!(office_art_contents, 303);
     assert_eq!(
         office_art_drawings,
         BTreeMap::from([
-            (TextboxDocumentPart::Main, 301),
+            (TextboxDocumentPart::Main, 303),
             (TextboxDocumentPart::Header, 71),
         ])
     );
-    assert_eq!(office_art_records, 18_883);
+    assert_eq!(office_art_records, 18_924);
     assert_eq!(office_art_atom_bytes, 66);
     assert_eq!(office_art_atom_shapes, BTreeMap::from([((0xf004, 66), 1)]));
-    assert_eq!(office_art_graph_audit.graphs, 301);
+    assert_eq!(office_art_graph_audit.graphs, 303);
     assert_eq!(office_art_graph_audit.partial_graphs, 1);
-    assert_eq!(office_art_graph_audit.typed_graphs, 300);
-    assert_eq!(office_art_graph_audit.strict_graphs, 10);
+    assert_eq!(office_art_graph_audit.typed_graphs, 302);
+    assert_eq!(office_art_graph_audit.strict_graphs, 12);
     assert_eq!(office_art_graph_audit.compatibility_graphs, 290);
     assert_eq!(office_art_graph_audit.missing_or_multiple_dgg, 0);
     assert_eq!(office_art_graph_audit.missing_or_multiple_fdg, 0);
@@ -6790,15 +6779,15 @@ fn legacy_word_fibs_round_trip() {
     assert_eq!(office_art_graph_audit.shape_cluster_zero, 0);
     assert_eq!(office_art_graph_audit.shape_cluster_missing, 0);
     assert_eq!(office_art_graph_audit.shape_cluster_drawing_mismatches, 0);
-    assert_eq!(office_art_graph_audit.shapes, 2_893);
-    assert_eq!(office_art_graph_audit.patriarch_shapes, 371);
+    assert_eq!(office_art_graph_audit.shapes, 2_899);
+    assert_eq!(office_art_graph_audit.patriarch_shapes, 373);
     assert_eq!(office_art_graph_audit.deleted_shapes, 0);
-    assert_eq!(office_art_graph_audit.blip_stores, 57);
-    assert_eq!(office_art_graph_audit.blip_entries, 355);
-    assert_eq!(office_art_graph_audit.blip_references, 373);
+    assert_eq!(office_art_graph_audit.blip_stores, 58);
+    assert_eq!(office_art_graph_audit.blip_entries, 356);
+    assert_eq!(office_art_graph_audit.blip_references, 374);
     assert_eq!(
         office_art_graph_audit.blip_reference_count_relations,
-        BTreeMap::from([("EqualToActual".to_owned(), 355)])
+        BTreeMap::from([("EqualToActual".to_owned(), 356)])
     );
     assert_eq!(office_art_graph_audit.blip_store_entry_count_mismatches, 2);
     assert_eq!(
@@ -6809,11 +6798,11 @@ fn legacy_word_fibs_round_trip() {
     assert_eq!(office_art_graph_audit.empty_blip_store_slots_referenced, 0);
     assert_eq!(
         office_art_graph_audit.fdg_shape_count_deltas,
-        BTreeMap::from([(-1, 279), (0, 92)])
+        BTreeMap::from([(-1, 279), (0, 94)])
     );
     assert_eq!(
         office_art_graph_audit.dgg_saved_drawing_deltas,
-        BTreeMap::from([(0, 300)])
+        BTreeMap::from([(0, 302)])
     );
     assert!(
         !office_art_graph_audit
@@ -6831,34 +6820,34 @@ fn legacy_word_fibs_round_trip() {
             .contains_key("below")
     );
     eprintln!("DOC OfficeArt drawing graph: {office_art_graph_audit:#?}");
-    assert_eq!(word_client_anchors, 423);
-    assert_eq!(word_client_data, 2_521);
-    assert_eq!(word_client_textboxes, 623);
+    assert_eq!(word_client_anchors, 425);
+    assert_eq!(word_client_data, 2_525);
+    assert_eq!(word_client_textboxes, 624);
     assert_eq!(word_client_anchor_invalid_indexes, 0);
     assert_eq!(word_client_textbox_invalid_indexes, 0);
-    assert_eq!(list_definition_sets, 164);
-    assert_eq!(list_definitions, 2_278);
+    assert_eq!(list_definition_sets, 165);
+    assert_eq!(list_definitions, 2_280);
     assert_eq!(simple_list_definitions, 1_132);
-    assert_eq!(list_levels, 11_446);
-    assert_eq!(list_level_paragraph_prls, 53_433);
-    assert_eq!(list_level_character_prls, 28_258);
-    assert_eq!(list_level_text_units, 27_418);
-    assert_eq!(list_level_bytes, 759_880);
+    assert_eq!(list_levels, 11_464);
+    assert_eq!(list_level_paragraph_prls, 53_487);
+    assert_eq!(list_level_character_prls, 28_285);
+    assert_eq!(list_level_text_units, 27_427);
+    assert_eq!(list_level_bytes, 760_834);
     assert_eq!(list_levels_in_declared_length, 0);
     assert_eq!(
         list_level_incomplete_tails,
         BTreeMap::from([(("character", 4), 1), (("character", 10), 1),])
     );
-    assert_eq!(list_name_tables, 164);
-    assert_eq!(list_name_entries, 3_068);
-    assert_eq!(nonempty_list_names, 80);
-    assert_eq!(list_name_units, 675);
+    assert_eq!(list_name_tables, 165);
+    assert_eq!(list_name_entries, 3_070);
+    assert_eq!(nonempty_list_names, 81);
+    assert_eq!(list_name_units, 681);
     assert_eq!(maximum_list_name_length, 22);
     assert_eq!(
         list_name_count_shapes,
         BTreeMap::from([
             (1, 50),
-            (2, 18),
+            (2, 19),
             (3, 13),
             (4, 10),
             (5, 2),
@@ -6901,11 +6890,11 @@ fn legacy_word_fibs_round_trip() {
     );
     assert_eq!(
         list_name_definition_count_differences,
-        BTreeMap::from([(0, 159), (3, 1), (6, 1), (12, 1), (14, 1), (755, 1)])
+        BTreeMap::from([(0, 160), (3, 1), (6, 1), (12, 1), (14, 1), (755, 1)])
     );
-    assert_eq!(list_level_to_override_gaps, BTreeMap::from([(0, 164)]));
-    assert_eq!(list_override_sets, 165);
-    assert_eq!(list_overrides, 2_626);
+    assert_eq!(list_level_to_override_gaps, BTreeMap::from([(0, 165)]));
+    assert_eq!(list_override_sets, 166);
+    assert_eq!(list_overrides, 2_628);
     assert_eq!(list_override_levels, 481);
     assert_eq!(formatted_list_override_levels, 34);
     assert_eq!(list_override_level_prls, 201);
@@ -6914,7 +6903,7 @@ fn legacy_word_fibs_round_trip() {
     assert_eq!(office_art_partial_trees, 1);
     assert_eq!(shape_anchors_without_fsp, 0);
     assert_eq!(textbox_stories_without_fsp, 0);
-    assert_eq!(style_upx_padding, BTreeMap::from([(0x00, 3_486)]));
+    assert_eq!(style_upx_padding, BTreeMap::from([(0x00, 3_542)]));
     assert_eq!(
         style_upx_index_mismatches,
         BTreeMap::from([((0x000c, 0x0000), 32)])
@@ -6936,41 +6925,41 @@ fn legacy_word_fibs_round_trip() {
         style_upx_static_variable_operands,
         BTreeMap::from([
             ("auto-numbered-list-data", 31),
-            ("border", 956),
+            ("border", 958),
             ("conditional-formatting", 389),
             ("paragraph-change-tabs", 181),
-            ("paragraph-change-tabs-papx", 816),
+            ("paragraph-change-tabs-papx", 817),
             ("shading", 291),
             ("table-borders", 107),
-            ("table-cell-spacing", 586),
+            ("table-cell-spacing", 588),
         ])
     );
     assert_eq!(
         style_kind_counts,
         BTreeMap::from([
-            (StyleKind::Paragraph, 4_960),
-            (StyleKind::Character, 2_874),
-            (StyleKind::Table, 402),
-            (StyleKind::Numbering, 292),
+            (StyleKind::Paragraph, 5_011),
+            (StyleKind::Character, 2_914),
+            (StyleKind::Table, 403),
+            (StyleKind::Numbering, 293),
         ])
     );
     assert_eq!(
         style_cupx_shapes,
         BTreeMap::from([
-            ((StyleKind::Paragraph, 2, false), 4_960),
-            ((StyleKind::Character, 1, false), 2_874),
-            ((StyleKind::Table, 3, false), 402),
-            ((StyleKind::Numbering, 1, false), 292),
+            ((StyleKind::Paragraph, 2, false), 5_011),
+            ((StyleKind::Character, 1, false), 2_914),
+            ((StyleKind::Table, 3, false), 403),
+            ((StyleKind::Numbering, 1, false), 293),
         ])
     );
-    assert_eq!(latent_style_entries, 77_350);
-    assert_eq!(standard_style_prls, 1_546);
+    assert_eq!(latent_style_entries, 77_726);
+    assert_eq!(standard_style_prls, 1_554);
     assert!(style_alignment_padding.is_empty());
-    assert_eq!(section_tables, 403);
-    assert_eq!(sections, 484);
+    assert_eq!(section_tables, 408);
+    assert_eq!(sections, 489);
     assert_eq!(default_sections, 0);
-    assert_eq!(sepx_count, 484);
-    assert_eq!(sepx_prls, 5_969);
+    assert_eq!(sepx_count, 489);
+    assert_eq!(sepx_prls, 6_048);
     assert_eq!(sepx_unknown_sprms, BTreeSet::from([0x4231, 0xd238]));
     assert_eq!(
         sepx_unknown_fixed_shapes,
@@ -7007,14 +6996,14 @@ fn legacy_word_fibs_round_trip() {
     );
     assert!(sepx_trailing_bytes.is_empty());
     assert_eq!(table0, 4);
-    assert_eq!(table1, 399);
+    assert_eq!(table1, 404);
     assert_eq!(versions.get(&0x00c1), Some(&19));
     assert_eq!(versions.get(&0x00c2), Some(&1));
     assert_eq!(versions.get(&0x00c3), Some(&1));
     assert_eq!(versions.get(&0x00d9), Some(&37));
-    assert_eq!(versions.get(&0x0101), Some(&73));
+    assert_eq!(versions.get(&0x0101), Some(&77));
     assert_eq!(versions.get(&0x010c), Some(&55));
-    assert_eq!(versions.get(&0x0112), Some(&217));
+    assert_eq!(versions.get(&0x0112), Some(&218));
     assert_eq!(
         fc_lcb_shapes,
         BTreeMap::from([
@@ -7022,10 +7011,10 @@ fn legacy_word_fibs_round_trip() {
             ((0x00c2, 0x005d), 1),
             ((0x00c3, 0x006c), 1),
             ((0x00d9, 0x006c), 37),
-            ((0x0101, 0x0088), 73),
+            ((0x0101, 0x0088), 77),
             ((0x010c, 0x00a4), 53),
             ((0x010c, 0x00b7), 2),
-            ((0x0112, 0x00b7), 217),
+            ((0x0112, 0x00b7), 218),
         ])
     );
     assert_eq!(
@@ -7035,19 +7024,19 @@ fn legacy_word_fibs_round_trip() {
             ((0x00c2, 0), 1),
             ((0x00c3, 4), 1),
             ((0x00d9, 2), 37),
-            ((0x0101, 0), 54),
+            ((0x0101, 0), 58),
             ((0x0101, 2), 18),
             ((0x0101, 4), 1),
             ((0x010c, 2), 53),
             ((0x010c, 7), 2),
-            ((0x0112, 5), 217),
+            ((0x0112, 5), 218),
         ])
     );
-    assert_eq!(chpx_bte_count, 403);
-    assert_eq!(chpx_pages, 1_317);
-    assert_eq!(chpx_runs, 44_492);
-    assert_eq!(chpx_default_runs, 2_325);
-    assert_eq!(chpx_prls, 191_422);
+    assert_eq!(chpx_bte_count, 408);
+    assert_eq!(chpx_pages, 1_322);
+    assert_eq!(chpx_runs, 44_508);
+    assert_eq!(chpx_default_runs, 2_332);
+    assert_eq!(chpx_prls, 191_445);
     assert_eq!(chpx_sprm_frequencies.len(), 71);
     assert_eq!(chpx_unknown_sprms, BTreeSet::from([0x0000, 0x2a03]));
     assert_eq!(chpx_raw_variable_operands, 0);
@@ -7060,12 +7049,12 @@ fn legacy_word_fibs_round_trip() {
             ("shading", 61),
         ])
     );
-    assert_eq!(chpx_unused_bytes, 149_083);
-    assert_eq!(papx_bte_count, 403);
-    assert_eq!(papx_pages, 2_979);
-    assert_eq!(papx_runs, 31_008);
+    assert_eq!(chpx_unused_bytes, 151_445);
+    assert_eq!(papx_bte_count, 408);
+    assert_eq!(papx_pages, 2_984);
+    assert_eq!(papx_runs, 31_037);
     assert_eq!(papx_default_runs, 16);
-    assert_eq!(papx_prls, 133_928);
+    assert_eq!(papx_prls, 134_006);
     assert_eq!(papx_sprm_frequencies.len(), 116);
     assert_eq!(papx_unknown_sprms, BTreeSet::from([0x0000]));
     assert_eq!(papx_raw_variable_operands, 0);
@@ -7079,29 +7068,29 @@ fn legacy_word_fibs_round_trip() {
             ("paragraph-table-style-info", 254),
             ("property-revision-mark", 265),
             ("shading", 238),
-            ("table-border-colors", 5_472),
+            ("table-border-colors", 5_476),
             ("table-border", 239),
             ("table-borders", 861),
             ("table-borders-80", 1_094),
             ("table-cell-hide-mark", 5),
-            ("table-cell-spacing", 5_098),
-            ("table-definition", 2_394),
-            ("table-shading", 831),
-            ("table-shading-80", 329),
+            ("table-cell-spacing", 5_100),
+            ("table-definition", 2_395),
+            ("table-shading", 833),
+            ("table-shading-80", 330),
         ])
     );
-    assert_eq!(papx_short_lengths, 11_152);
-    assert_eq!(papx_extended_lengths, 19_840);
+    assert_eq!(papx_short_lengths, 11_168);
+    assert_eq!(papx_extended_lengths, 19_853);
     assert_eq!(
         papx_trailing_bytes,
         BTreeMap::from([(0x00, 1), (0x09, 1), (0x12, 1)])
     );
-    assert_eq!(papx_unused_bytes, 293_611);
-    assert_eq!(clx_count, 403);
+    assert_eq!(papx_unused_bytes, 295_203);
+    assert_eq!(clx_count, 408);
     assert_eq!(property_runs, 21);
-    assert_eq!(pieces, 1_478);
-    assert_eq!(compressed_pieces, 336);
-    assert_eq!(simple_property_modifiers, 1_034);
+    assert_eq!(pieces, 1_483);
+    assert_eq!(compressed_pieces, 337);
+    assert_eq!(simple_property_modifiers, 1_039);
     assert_eq!(complex_property_modifiers, 444);
     assert_eq!(prl_count, 55);
     assert_eq!(
@@ -7140,9 +7129,9 @@ fn legacy_word_fibs_round_trip() {
         ])
     );
     assert_eq!(variable_operand_bytes, 694);
-    assert_eq!(text_characters, 1_336_946);
-    assert_eq!(compressed_text_bytes, 1_119_724);
-    assert_eq!(utf16_text_units, 217_222);
+    assert_eq!(text_characters, 1_337_197);
+    assert_eq!(compressed_text_bytes, 1_119_738);
+    assert_eq!(utf16_text_units, 217_459);
     assert!(
         unknown_sprm_kinds.is_empty(),
         "CLX PRCs contain untyped known SPRMs: {unknown_sprm_kinds:#x?}"

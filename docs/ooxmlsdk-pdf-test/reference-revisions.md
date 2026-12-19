@@ -297,8 +297,8 @@ after the line-breaking repair.
 
 The single-case revision records the prior PDF, both new PDFs, print settings,
 the source and output hashes, and the previous environment registration.
-[Revision record](../../corpus_pdf_conv/reference-revisions/2be808a03aef087d240714779aaaf703c5aaef93d5443ea907d0a4a0c93ab9fa/review.json) ·
-[Page comparison](/tmp/ooxmlsdk-column2-2be808a0-20261119/exact-native-pixels.json)
+The [revision record](../../corpus_pdf_conv/reference-revisions/2be808a03aef087d240714779aaaf703c5aaef93d5443ea907d0a4a0c93ab9fa/review.json)
+includes the 12 page comparisons in `pixels`.
 
 ## Excel random quantities, 2026-12-03
 
@@ -409,3 +409,30 @@ The configured `tdf167019.xlsx` export prints the historical directory and
 filename in its `&Z&F` footer. Excel replayed at that path reproduces the stored
 page raster outside the date footer. The campaign uses the observed location
 with the original export clock. [Native receipt and page verification](../../corpus_pdf_conv/reference-input-context/4e8e5d19e7e36057b98f6ec8c1ce12bc18ac07d4b8ef925e165deeeb95a2ae94.json)
+
+## Binary Excel WEEKNUM, 2026-12-17
+
+Excel returned 10, 11 and `#NUM!` across multithreaded recalculations of
+`WEEKNUM(E9,-1)` in two Apache POI workbooks. Both BIFF caches and both
+independent expected cells contain error 0x24, consistent with the
+[documented invalid return type](https://support.microsoft.com/en-us/excel/functions/weeknum-function).
+The approved revisions keep each original workbook, locale and print settings.
+The archived worker repeated CalculateFull until all eight results matched
+the controls, then checked B9 after export. Only B9 on page 3 changed at 144 DPI.
+The retained SDK build already passes both revised references.
+
+| Workbook | Recalculations | Native evidence |
+| --- | ---: | --- |
+| WeekNumFunctionTestCaseData.xls | 15 | [Review](../../corpus_legacy_pdf_conv/reference-revisions/bf609b8c93e5431a484a26450285db333083a87fea6e1ac0d667d43868983db8/review.json) · [Original PDF](../../corpus_legacy_pdf_conv/reference-revisions/bf609b8c93e5431a484a26450285db333083a87fea6e1ac0d667d43868983db8/previous.pdf) |
+| WeekNumFunctionTestCaseData2013.xls | 4 | [Review](../../corpus_legacy_pdf_conv/reference-revisions/22b57da2b564f2a30f4b303d35ccba5ea90a76fa771d5276fd7378efc773e39e/review.json) · [Original PDF](../../corpus_legacy_pdf_conv/reference-revisions/22b57da2b564f2a30f4b303d35ccba5ea90a76fa771d5276fd7378efc773e39e/previous.pdf) |
+
+## Binary Excel RAND intervals, 2026-12-18
+
+Pages 5–7 of LibreOffice `opencl/database/dproduct.xls` print the 133 results
+of `INT(RAND()*15)+1` in `Sheet2!A1:A133`. A result of `v` identifies the
+interval `[(v-1)/15, v/15)`. The original draws are unknown. The replay
+records one midpoint per RAND call. Excel reproduced all seven page rasters
+at 144 DPI with either the midpoints or the lower quartiles. A fresh
+calculation changed 122 values. The XLS, PDF and print options are unchanged.
+[Calculation inputs](../../corpus_legacy_pdf_conv/reference-revisions/f3cf69a734033a2f245e63284fb5d21bcf847dd14a4e1b4f79cf49cef296c97b/receipt.json) ·
+[Verification](../../corpus_legacy_pdf_conv/reference-revisions/f3cf69a734033a2f245e63284fb5d21bcf847dd14a4e1b4f79cf49cef296c97b/review.json)

@@ -1036,7 +1036,9 @@ pub fn rendered_page_image_from_pdf(
 
     for (current_page_index, page) in document.pages().iter().enumerate() {
         if current_page_index == page_index {
-            return rendered_page_image(page_index, &page, target_width, true);
+            let mut image = rendered_page_image(page_index, &page, target_width, None)?;
+            image.rgba_crc32 = format!("{:08x}", crc32fast::hash(&image.rgba));
+            return Ok(image);
         }
     }
 
@@ -1055,7 +1057,7 @@ pub(crate) fn visit_rendered_page_pairs<E>(
     candidate_pdf: &[u8],
     golden_pdf: &[u8],
     target_width: i32,
-    mut visit: impl FnMut(usize, RenderedPageImage, RenderedPageImage) -> Result<(), E>,
+    mut visit: impl FnMut(usize, &RenderedPageImage, &RenderedPageImage) -> Result<(), E>,
 ) -> Result<(), RenderedPagePairError<E>> {
     // Load each PDF once for the complete visible-output pass. The previous
     // per-page helper reopened and copied both PDFs for every page, turning a
@@ -1082,17 +1084,23 @@ pub(crate) fn visit_rendered_page_pairs<E>(
         )));
     }
 
+    let mut candidate_buffer = None;
+    let mut golden_buffer = None;
     for (page_index, (candidate_page, golden_page)) in candidate
         .pages()
         .iter()
         .zip(golden.pages().iter())
         .enumerate()
     {
-        let candidate_image = rendered_page_image(page_index, &candidate_page, target_width, false)
-            .map_err(RenderedPagePairError::Pdf)?;
-        let golden_image = rendered_page_image(page_index, &golden_page, target_width, false)
-            .map_err(RenderedPagePairError::Pdf)?;
-        visit(page_index, candidate_image, golden_image).map_err(RenderedPagePairError::Visit)?;
+        let candidate_image =
+            rendered_page_image(page_index, &candidate_page, target_width, candidate_buffer)
+                .map_err(RenderedPagePairError::Pdf)?;
+        let golden_image =
+            rendered_page_image(page_index, &golden_page, target_width, golden_buffer)
+                .map_err(RenderedPagePairError::Pdf)?;
+        visit(page_index, &candidate_image, &golden_image).map_err(RenderedPagePairError::Visit)?;
+        candidate_buffer = Some(candidate_image);
+        golden_buffer = Some(golden_image);
     }
     Ok(())
 }
@@ -2515,33 +2523,49 @@ fn rendered_page_image(
     page_index: usize,
     page: &PdfPage<'_>,
     target_width: i32,
-    calculate_crc32: bool,
+    previous: Option<RenderedPageImage>,
 ) -> Result<RenderedPageImage, String> {
-    let bitmap = page
-        .render_with_config(
-            &PdfRenderConfig::new()
-                .set_target_width(target_width)
-                .set_reverse_byte_order(true),
-        )
-        .map_err(|error| format!("PDFium could not render page {page_index}: {error}"))?;
-    let width_px = bitmap.width() as u32;
-    let height_px = bitmap.height() as u32;
-    let rgba = bitmap.as_rgba_bytes();
-    let rgba_crc32 = if calculate_crc32 {
-        let mut crc = crc32fast::Hasher::new();
-        crc.update(&rgba);
-        format!("{:08x}", crc.finalize())
-    } else {
-        String::new()
-    };
+    let config = PdfRenderConfig::new()
+        .set_target_width(target_width)
+        .set_format(PdfBitmapFormat::BGRA)
+        .set_reverse_byte_order(true);
+    let page_width_pt = page.width().value;
+    let page_height_pt = page.height().value;
+    let render_error = |error| format!("PDFium could not render page {page_index}: {error}");
+    // Let PDFium choose the rounded pixel dimensions on each size change.
+    // For equal pages it can clear and paint directly into the last RGBA
+    // allocation. Reverse byte order makes BGRA a packed RGBA buffer.
+    #[cfg(not(target_arch = "wasm32"))]
+    if let Some(mut image) = previous.filter(|image| {
+        image.width_px as i32 == target_width
+            && image.page_width_pt == page_width_pt
+            && image.page_height_pt == page_height_pt
+    }) {
+        {
+            let mut bitmap = PdfBitmap::from_bytes(
+                image.width_px as i32,
+                image.height_px as i32,
+                PdfBitmapFormat::BGRA,
+                &mut image.rgba,
+            )
+            .map_err(render_error)?;
+            page.render_into_bitmap_with_config(&mut bitmap, &config)
+                .map_err(render_error)?;
+        }
+        image.page_index = page_index;
+        return Ok(image);
+    }
+    #[cfg(target_arch = "wasm32")]
+    drop(previous);
+    let bitmap = page.render_with_config(&config).map_err(render_error)?;
     Ok(RenderedPageImage {
         page_index,
-        width_px,
-        height_px,
-        page_width_pt: page.width().value,
-        page_height_pt: page.height().value,
-        rgba_crc32,
-        rgba,
+        width_px: bitmap.width() as u32,
+        height_px: bitmap.height() as u32,
+        page_width_pt,
+        page_height_pt,
+        rgba_crc32: String::new(),
+        rgba: bitmap.as_rgba_bytes(),
     })
 }
 
@@ -3135,6 +3159,66 @@ mod tests {
             },
             0.1,
         );
+    }
+
+    #[test]
+    fn paired_rasters_match_fresh_images_after_repaint_and_size_changes() {
+        use lopdf::dictionary;
+
+        fn document(heights: [i32; 4], color: &str) -> Vec<u8> {
+            let mut pdf = LopdfDocument::new();
+            let pages = pdf.new_object_id();
+            let mut kids = Vec::new();
+            for (index, height) in heights.into_iter().enumerate() {
+                let paint = if index == 1 {
+                    String::new()
+                } else {
+                    format!("{color} rg {} 0 25 100 re f", index * 15)
+                };
+                let content =
+                    pdf.add_object(lopdf::Stream::new(dictionary! {}, paint.into_bytes()));
+                let page = pdf.add_object(dictionary! {
+                    "Type" => "Page", "Parent" => pages, "Contents" => content,
+                    "MediaBox" => vec![0.into(), 0.into(), 100.into(), height.into()],
+                    "Resources" => dictionary!{},
+                });
+                kids.push(LopdfObject::Reference(page));
+            }
+            pdf.objects.insert(
+                pages,
+                dictionary! {
+                    "Type" => "Pages", "Kids" => kids, "Count" => 4,
+                }
+                .into(),
+            );
+            let root = pdf.add_object(dictionary! { "Type" => "Catalog", "Pages" => pages });
+            pdf.trailer.set("Root", root);
+            let mut bytes = Vec::new();
+            pdf.save_to(&mut bytes).unwrap();
+            bytes
+        }
+
+        let a = document([100, 100, 60, 60], "1 0 0");
+        let b = document([100, 100, 100, 60], "0 0 1");
+        let fresh = |pdf: &[u8]| {
+            (0..4)
+                .map(|index| rendered_page_image_from_pdf(pdf, index, 113).unwrap())
+                .collect::<Vec<_>>()
+        };
+        let expected = [fresh(&a), fresh(&b)];
+        let mut visited = 0;
+        let result = visit_rendered_page_pairs(&a, &b, 113, |index, left, right| {
+            for (actual, pages) in [left, right].into_iter().zip(&expected) {
+                let reference = &pages[index];
+                assert_eq!(actual.page_index, index);
+                assert_eq!(actual.height_px, reference.height_px);
+                assert!(actual.rgba == reference.rgba, "page {index}");
+            }
+            visited += 1;
+            Ok::<_, ()>(())
+        });
+        assert!(result.is_ok());
+        assert_eq!(visited, 4);
     }
 
     #[test]

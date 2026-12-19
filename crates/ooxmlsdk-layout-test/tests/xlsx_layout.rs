@@ -411,7 +411,7 @@ fn empty_sheet_headers_print_when_a_visible_cell_supplies_content() {
     use ooxmlsdk_layout::LayoutOptions;
 
     // Excel's unchanged sources export zero pages. Adding only A1 produces
-    // one page and preserves these headers, including their colors/styles.
+    // one page and preserves these headers. Style names depend on the UI.
     // See the Office controls linked from xlsx-legacy-assertion-resolution.md.
     for (file, sheet_index) in [
         ("hidden_sheets.xlsx", 1),
@@ -430,14 +430,12 @@ fn empty_sheet_headers_print_when_a_visible_cell_supplies_content() {
         let rows = &mut sheet.root_element_mut(&mut package).unwrap().sheet_data.row;
         assert!(rows.is_empty());
         rows.push(x::Row::from_bytes(br#"<row xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" r="1"><c r="A1" t="inlineStr"><is><t>Office print probe</t></is></c></row>"#).unwrap());
-        let document = ooxmlsdk_layout::xlsx::layout_document(
-            &package,
-            &LayoutOptions {
-                source_file_name: Some(file.into()),
-                ..LayoutOptions::default()
-            },
-        )
-        .unwrap();
+        let options = LayoutOptions {
+            source_file_name: Some(file.into()),
+            ui_language: Some("en-US".into()),
+            ..LayoutOptions::default()
+        };
+        let document = ooxmlsdk_layout::xlsx::layout_document(&package, &options).unwrap();
         assert_eq!(document.pages.len(), 1, "{file}");
         assert_page_contains(&document, 0, "Office print probe");
         match file {
@@ -482,6 +480,28 @@ fn empty_sheet_headers_print_when_a_visible_cell_supplies_content() {
                 }
             }
             "tdf134826.xlsx" => {
+                // English Excel prints the Hungarian face names Félkövér and
+                // Dőlt as regular. Only change the descriptors for the control.
+                for text in ["Bold", "Italic"] {
+                    assert!(
+                        page_display_items(&document, 0).iter().any(|item| matches!(
+                            item, DisplayItem::Text(run)
+                            if run.text == text && !run.style.bold && !run.style.italic
+                        )),
+                        "expected regular header {text}"
+                    );
+                }
+                let worksheet = sheet.root_element_mut(&mut package).unwrap();
+                let header = worksheet
+                    .header_footer
+                    .as_mut()
+                    .unwrap()
+                    .odd_header
+                    .as_mut()
+                    .unwrap();
+                header.0.xml_content =
+                    Some("&L&\"-,Bold\"Bold&\"-,Regular\"\n&\"-,Italic\"Italic".into());
+                let document = ooxmlsdk_layout::xlsx::layout_document(&package, &options).unwrap();
                 for (text, bold, italic) in [("Bold", true, false), ("Italic", false, true)] {
                     assert!(page_display_items(&document, 0).iter().any(|item| matches!(
                         item, DisplayItem::Text(run)

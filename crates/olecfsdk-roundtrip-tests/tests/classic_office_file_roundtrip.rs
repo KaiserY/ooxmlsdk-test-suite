@@ -116,9 +116,7 @@ fn doc_files_round_trip_through_typed_root() {
         let mut parsed_root = false;
         let result = (|| {
             let bytes = corpus_bytes(path).map_err(|error| error.to_string())?;
-            let outcome = DocFile::from_bytes(&bytes).map_err(|error| error.to_string())?;
-            let has_compatibility_diagnostics = !outcome.diagnostics().is_empty();
-            let file = outcome;
+            let file = DocFile::from_bytes(&bytes).map_err(|error| error.to_string())?;
             let content = file
                 .content_tree_compatible()
                 .map_err(|error| error.to_string())?;
@@ -292,7 +290,20 @@ fn doc_files_round_trip_through_typed_root() {
                     if paragraph.global_cp_range().len() != paragraph.local_cp_range().len() {
                         return Err("DOC paragraph CP projection changed its length".to_owned());
                     }
-                    let _ = paragraph.text_pieces().count();
+                    if paragraph.text_pieces().nth(1).is_some() {
+                        // MS-DOC 2.4.6.1 retains the terminal Pcd across piece boundaries.
+                        let range = paragraph.local_cp_range();
+                        let direct = |cp| {
+                            file.direct_paragraph_formatting_at_cp(part.part(), cp)
+                                .map_err(|error| error.to_string())
+                        };
+                        if direct(range.start.value())? != direct(range.end.value() - 1)? {
+                            return Err(format!(
+                                "DOC paragraph formatting changes within {:?} {range:?}",
+                                part.part()
+                            ));
+                        }
+                    }
                     let _ = paragraph.character_runs().count();
                     related_paragraphs += 1;
                 }
@@ -1012,7 +1023,7 @@ fn doc_files_round_trip_through_typed_root() {
         rejected.values().sum::<usize>()
     );
     assert_eq!(observed_exclusions, exclusions.keys().cloned().collect());
-    assert_eq!(opened, 403, "DOC corpus read coverage changed");
+    assert_eq!(opened, 408, "DOC corpus read coverage changed");
     assert!(
         missing_chpx_cp_trees.is_empty(),
         "conforming corpus files without a CHPX CP tree: {missing_chpx_cp_trees:#?}"
@@ -1023,18 +1034,15 @@ fn doc_files_round_trip_through_typed_root() {
         "PAPX CP-tree compatibility inventory changed: {missing_papx_cp_trees:#?}"
     );
     assert!(direct_formatting_queries > 0);
+    // Both the first piece and the first PAPX in hang-9.doc start at CP 2816.
     assert_eq!(
-        direct_formatting_errors
-            .values()
-            .map(BTreeSet::len)
-            .sum::<usize>(),
-        10,
-        "direct-formatting compatibility inventory changed: {direct_formatting_errors:#?}"
+        direct_formatting_errors,
+        BTreeMap::from([(
+            "invalid data at byte 0: direct-formatting CP has no containing PAPX run".to_owned(),
+            BTreeSet::from([corpus.join("LibreOffice/sw/qa/core/data/ww8/pass/hang-9.doc")]),
+        )]),
+        "direct-formatting compatibility inventory changed"
     );
-    assert!(direct_formatting_errors.keys().all(|error| {
-        error.contains("no containing CHPX run")
-            || error.contains("no containing PlcPcd text piece")
-    }));
     assert_eq!(
         comment_table_states,
         BTreeMap::from([((false, 0, false), 86)]),
@@ -1581,34 +1589,36 @@ fn ppt_files_round_trip_through_typed_root() {
         live_presentation_files > 0,
         "no PPT live presentation was constructed"
     );
-    assert_eq!(persist_directory_files, 167);
-    assert_eq!(current_persist_references, 2_338);
-    assert_eq!(superseded_persist_references, 189);
-    assert_eq!(incremental_save_metadata_records, 498);
+    // Four first-save gaps are now skipped. The 97 stream in the dual-format file
+    // contributes two masters, 105 slides and 105 notes.
+    assert_eq!(persist_directory_files, 173);
+    assert_eq!(current_persist_references, 2_570);
+    assert_eq!(superseded_persist_references, 199);
+    assert_eq!(incremental_save_metadata_records, 524);
     assert_eq!(unreferenced_top_level_records, 0);
     assert_eq!(
         persist_directory_errors,
         BTreeMap::from([
-            ("UserEditAtom offset is not a record".to_owned(), 7),
+            ("UserEditAtom offset is not a record".to_owned(), 3),
             (
                 "previous UserEditAtom offset is not before the current UserEditAtom".to_owned(),
                 1,
             ),
         ])
     );
-    assert_eq!(live_presentation_files, 138);
-    assert_eq!(live_master_slides, 199);
-    assert_eq!(live_presentation_slides, 821);
-    assert_eq!(live_notes_slides, 237);
+    assert_eq!(live_presentation_files, 143);
+    assert_eq!(live_master_slides, 205);
+    assert_eq!(live_presentation_slides, 930);
+    assert_eq!(live_notes_slides, 342);
     assert_eq!(live_active_x_controls, 0);
     assert_eq!(live_embedded_ole_objects, 74);
     assert_eq!(live_linked_ole_objects, 0);
     assert_eq!(live_vba_projects, 3);
-    assert_eq!(live_persist_object_records, 1_588);
-    assert_eq!(live_direct_persist_handles, 1_589);
-    assert_eq!(live_list_text_bodies, 847);
-    assert_eq!(live_outline_text_references, 682);
-    assert_eq!(live_outline_text_shape_references, 682);
+    assert_eq!(live_persist_object_records, 1_815);
+    assert_eq!(live_direct_persist_handles, 1_816);
+    assert_eq!(live_list_text_bodies, 1_060);
+    assert_eq!(live_outline_text_references, 891);
+    assert_eq!(live_outline_text_shape_references, 891);
     assert_eq!(
         live_unresolved_outline_text_references, 2,
         "PPT compatible outline-text inventory changed"
@@ -1618,14 +1628,14 @@ fn ppt_files_round_trip_through_typed_root() {
         2,
         "PPT strict outline-text relationship errors changed: {live_outline_text_errors:#?}"
     );
-    assert_eq!(live_slide_relationships, 821);
+    assert_eq!(live_slide_relationships, 930);
     assert_eq!(
         live_slide_master_links,
-        BTreeMap::from([("missing", 1), ("resolved", 820)])
+        BTreeMap::from([("missing", 1), ("resolved", 929)])
     );
     assert_eq!(
         live_slide_notes_links,
-        BTreeMap::from([("not-specified", 584), ("resolved", 237)])
+        BTreeMap::from([("not-specified", 588), ("resolved", 342)])
     );
     assert!(live_slide_relationship_errors.is_empty());
     assert_eq!(
@@ -1635,30 +1645,30 @@ fn ppt_files_round_trip_through_typed_root() {
         1,
         "PPT strict slide relationship errors changed: {strict_live_slide_relationship_errors:#?}"
     );
-    assert_eq!(dead_top_level_records, 177);
-    assert_eq!(live_drawing_graph_files, 138);
+    assert_eq!(dead_top_level_records, 187);
+    assert_eq!(live_drawing_graph_files, 143);
     assert_eq!(strict_live_drawing_graph_files, 0);
-    assert_eq!(compatibility_live_drawing_graph_files, 138);
-    assert_eq!(live_drawing_graph_drawings, 1_369);
-    assert_eq!(live_drawing_graph_shapes, 13_786);
-    assert_eq!(live_drawing_graph_blip_stores, 55);
-    assert_eq!(live_drawing_graph_blip_entries, 446);
-    assert_eq!(live_drawing_graph_blip_references, 735);
+    assert_eq!(compatibility_live_drawing_graph_files, 143);
+    assert_eq!(live_drawing_graph_drawings, 1_591);
+    assert_eq!(live_drawing_graph_shapes, 14_698);
+    assert_eq!(live_drawing_graph_blip_stores, 60);
+    assert_eq!(live_drawing_graph_blip_entries, 456);
+    assert_eq!(live_drawing_graph_blip_references, 742);
     assert_eq!(
         live_drawing_graph_blip_reference_count_relations,
         BTreeMap::from([
             ("AboveActual".to_owned(), 6),
             ("BelowActual".to_owned(), 1),
-            ("EqualToActual".to_owned(), 439),
+            ("EqualToActual".to_owned(), 449),
         ])
     );
     assert!(live_drawing_graph_errors.is_empty());
     assert_eq!(
         live_drawing_graph_issues,
         BTreeMap::from([
-            ("duplicate-drawing-id", 13),
+            ("duplicate-drawing-id", 15),
             ("duplicate-shape-id", 26),
-            ("shape-cluster-drawing-mismatch", 1_857),
+            ("shape-cluster-drawing-mismatch", 1_871),
             ("shape-cluster-missing", 1),
             ("shape-in-cluster-zero", 27),
         ])
@@ -1675,7 +1685,7 @@ fn ppt_files_round_trip_through_typed_root() {
                 "NotesPersistAtom.persistIdRef does not resolve to NotesContainer".to_owned(),
                 2,
             ),
-            ("PPT UserEditAtom offset is not a record".to_owned(), 7),
+            ("PPT UserEditAtom offset is not a record".to_owned(), 3),
             (
                 "PPT previous UserEditAtom offset is not before the current UserEditAtom"
                     .to_owned(),
@@ -1687,7 +1697,7 @@ fn ppt_files_round_trip_through_typed_root() {
             ),
             (
                 "VBAInfoAtom fHasMacros 0 or version 1 violates MS-PPT 2.4.11".to_owned(),
-                23,
+                24,
             ),
             (
                 "required DocumentContainer.documentAtom is missing".to_owned(),
@@ -1699,12 +1709,12 @@ fn ppt_files_round_trip_through_typed_root() {
             ),
         ])
     );
-    assert_eq!(compatible_live_presentation_files, 166);
-    assert_eq!(compatible_live_presentation_diagnostics, 30);
+    assert_eq!(compatible_live_presentation_files, 172);
+    assert_eq!(compatible_live_presentation_diagnostics, 31);
     assert_eq!(
         compatible_live_presentation_errors,
         BTreeMap::from([
-            ("PPT UserEditAtom offset is not a record".to_owned(), 7),
+            ("PPT UserEditAtom offset is not a record".to_owned(), 3),
             (
                 "PPT previous UserEditAtom offset is not before the current UserEditAtom"
                     .to_owned(),
@@ -2879,7 +2889,7 @@ fn xls_files_round_trip_through_typed_root() {
         "XLS unresolved BoundSheet8 relationship inventory changed"
     );
     assert_eq!(
-        unlinked_sheet_substreams, 69,
+        unlinked_sheet_substreams, 66,
         "XLS compatible unlinked substream inventory changed"
     );
     assert_eq!(
@@ -2888,17 +2898,17 @@ fn xls_files_round_trip_through_typed_root() {
         "BIFF8 compatible unlinked substream inventory changed:\n{}",
         unlinked_biff8_details.join("\n")
     );
-    assert_eq!(typed_rows, 506_466, "XLS sparse row inventory changed");
+    assert_eq!(typed_rows, 507_458, "XLS sparse row inventory changed");
     assert_eq!(
         duplicate_row_coordinates, 0,
         "XLS duplicate Row-coordinate inventory changed"
     );
-    assert_eq!(typed_cells, 2_379_566, "XLS logical cell inventory changed");
+    assert_eq!(typed_cells, 2_397_399, "XLS logical cell inventory changed");
     assert_eq!(
         duplicate_cell_coordinates, 5_579,
         "XLS duplicate cell-coordinate inventory changed"
     );
-    assert_eq!(typed_formulas, 98_651, "XLS formula inventory changed");
+    assert_eq!(typed_formulas, 98_864, "XLS formula inventory changed");
     assert_eq!(
         shared_formulas, 49_079,
         "XLS resolved shared-formula inventory changed"
@@ -2915,7 +2925,7 @@ fn xls_files_round_trip_through_typed_root() {
         unresolved_table_formulas, 0,
         "XLS compatible unresolved PtgTbl inventory changed"
     );
-    assert_eq!(merged_cells, 12_469, "XLS merged-cell inventory changed");
+    assert_eq!(merged_cells, 12_508, "XLS merged-cell inventory changed");
     assert_eq!(drawing_groups, 345, "XLS drawing-group inventory changed");
     assert_eq!(sheet_drawings, 603, "XLS sheet drawing inventory changed");
     assert!(
@@ -2945,7 +2955,7 @@ fn xls_files_round_trip_through_typed_root() {
         "XLS typed cell relationships failed: {cell_relationship_errors:#?}"
     );
     assert_eq!(
-        typed_file_entries, 2_986,
+        typed_file_entries, 3_002,
         "XLS typed storage/stream inventory changed"
     );
     assert_eq!(
