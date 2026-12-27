@@ -12,10 +12,15 @@
 
 | Total files | Round-trip candidates | Open-only | Invalid | Known failures | Last run | Passed | Failed |
 | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| 682 | 612 | 6 | 64 | 0 | 2026-12-10 | 682 | 0 |
+| 696 | 617 | 7 | 72 | 0 | 2026-12-27 | 696 | 0 |
 
 The current scaffold generates one ignored test per supported Office package
 fixture.
+
+The 14 Visio fixtures under `test-data/diagram/` are every Visio package at the
+pinned commit. Eight are fuzzer-minimized inputs with a damaged ZIP directory
+and are `invalid`. `github260.vsdx` is `open_only`: some shapes store cells
+after sections or nested shapes, and the SDK writes them in schema order.
 
 ## Last Run
 
@@ -26,8 +31,11 @@ cargo test -p ooxmlsdk-roundtrip-tests --test apache_poi_roundtrip -- --ignored
 Result:
 
 ```text
-test result: ok. 682 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.78s
+test result: ok. 696 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.00s
 ```
+
+The Visio files were added on 2026-12-27 and pass with KaiserY/ooxmlsdk#41 to
+KaiserY/ooxmlsdk#44.
 
 Rechecked for ooxmlsdk 0.16.0 on 2026-12-10 with zip 9.2.2, release
 optimization, and the default thread stack. The complete five-corpus run used

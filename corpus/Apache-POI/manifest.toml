@@ -470,6 +470,60 @@ mode = "invalid"
 reason = "corrupt package relationships"
 
 [[expectation]]
+file = "test-data/diagram/github260.vsdx"
+test = "roundtrip"
+mode = "open_only"
+reason = "shape child order does not match the schema sequence"
+
+[[expectation]]
+file = "test-data/diagram/clusterfuzz-testcase-minimized-POIVisioFuzzer-4513310052515840.vsdx"
+test = "roundtrip"
+mode = "invalid"
+reason = "fuzzer-minimized input with a damaged ZIP directory; the package cannot be opened"
+
+[[expectation]]
+file = "test-data/diagram/clusterfuzz-testcase-minimized-POIVisioFuzzer-5026516754628608.vsdx"
+test = "roundtrip"
+mode = "invalid"
+reason = "fuzzer-minimized input with a damaged ZIP directory; the package cannot be opened"
+
+[[expectation]]
+file = "test-data/diagram/clusterfuzz-testcase-minimized-POIVisioFuzzer-5313947071217664.vsdx"
+test = "roundtrip"
+mode = "invalid"
+reason = "fuzzer-minimized input with a damaged ZIP directory; the package cannot be opened"
+
+[[expectation]]
+file = "test-data/diagram/clusterfuzz-testcase-minimized-POIVisioFuzzer-5492358185353216.vsdx"
+test = "roundtrip"
+mode = "invalid"
+reason = "fuzzer-minimized input with a damaged ZIP directory; the package cannot be opened"
+
+[[expectation]]
+file = "test-data/diagram/clusterfuzz-testcase-minimized-POIVisioFuzzer-5842659694215168.vsdx"
+test = "roundtrip"
+mode = "invalid"
+reason = "fuzzer-minimized input with a damaged ZIP directory; the package cannot be opened"
+
+[[expectation]]
+file = "test-data/diagram/clusterfuzz-testcase-minimized-POIVisioFuzzer-5981064948219904.vsdx"
+test = "roundtrip"
+mode = "invalid"
+reason = "fuzzer-minimized input with a damaged ZIP directory; the package cannot be opened"
+
+[[expectation]]
+file = "test-data/diagram/clusterfuzz-testcase-minimized-POIVisioFuzzer-6312416206454784.vsdx"
+test = "roundtrip"
+mode = "invalid"
+reason = "fuzzer-minimized input with a damaged ZIP directory; the package cannot be opened"
+
+[[expectation]]
+file = "test-data/diagram/clusterfuzz-testcase-minimized-POIVisioFuzzer-6358126418591744.vsdx"
+test = "roundtrip"
+mode = "invalid"
+reason = "fuzzer-minimized input with a damaged ZIP directory; the package cannot be opened"
+
+[[expectation]]
 file = "test-data/document/clusterfuzz-testcase-minimized-POIHWPFFuzzer-4892412469968896.doc"
 test = "cfb_roundtrip"
 mode = "invalid"

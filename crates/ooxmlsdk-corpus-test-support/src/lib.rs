@@ -33,6 +33,7 @@ pub enum OfficeDocumentKind {
     Wordprocessing,
     Spreadsheet,
     Presentation,
+    Visio,
 }
 
 pub fn office_document_kind(path_or_name: impl AsRef<Path>) -> Option<OfficeDocumentKind> {
@@ -61,6 +62,13 @@ pub fn office_document_kind(path_or_name: impl AsRef<Path>) -> Option<OfficeDocu
                 .any(|expected| ext.eq_ignore_ascii_case(expected)) =>
         {
             Some(OfficeDocumentKind::Presentation)
+        }
+        Some(ext)
+            if ["vsdx", "vstx", "vssx", "vsdm", "vstm", "vssm"]
+                .iter()
+                .any(|expected| ext.eq_ignore_ascii_case(expected)) =>
+        {
+            Some(OfficeDocumentKind::Visio)
         }
         _ => None,
     }

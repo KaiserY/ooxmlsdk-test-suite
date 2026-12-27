@@ -12,7 +12,7 @@
 
 | Total files | Round-trip candidates | Open-only | Invalid | Known failures | Last run | Passed | Failed |
 | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| 3388 | 3355 | 7 | 26 | 0 | 2026-12-10 | 3388 | 0 |
+| 3391 | 3358 | 7 | 26 | 0 | 2026-12-27 | 3391 | 0 |
 
 The imported corpus preserves LibreOffice core-relative paths for supported
 Office package fixtures only.
@@ -30,6 +30,8 @@ Extension distribution:
 | `pptx` | 552 |
 | `pptm` | 1 |
 | `potx` | 4 |
+| `vsdx` | 2 |
+| `vstx` | 1 |
 
 ## Run Command
 
@@ -40,8 +42,11 @@ cargo test -p ooxmlsdk-roundtrip-tests --test libreoffice_roundtrip -- --ignored
 ## Last Run
 
 ```text
-test result: ok. 3388 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.98s
+test result: ok. 3391 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.57s
 ```
+
+The Visio files were added on 2026-12-27 and pass with KaiserY/ooxmlsdk#41 to
+KaiserY/ooxmlsdk#44.
 
 Rechecked for ooxmlsdk 0.16.0 on 2026-12-10 with zip 9.2.2, release
 optimization, and the default thread stack. The complete five-corpus run used

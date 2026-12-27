@@ -9,7 +9,8 @@ use std::{
 use ooxmlsdk::common::SdkError;
 use ooxmlsdk::parts::{
     PartRef, presentation_document::PresentationDocument,
-    spreadsheet_document::SpreadsheetDocument, wordprocessing_document::WordprocessingDocument,
+    spreadsheet_document::SpreadsheetDocument, visio_document::VisioDocument,
+    wordprocessing_document::WordprocessingDocument,
 };
 use ooxmlsdk::schemas::schemas_openxmlformats_org_wordprocessingml_2006_main::BodyChoice;
 use ooxmlsdk::sdk::{OpenSettings, PackageOpenMode, SdkPackage, SdkPart};
@@ -53,6 +54,15 @@ pub fn assert_package_file_round_trip(path: &Path, file_name: &str) {
             PresentationDocument::new_from_file_with_settings(path, eager_open_settings()),
             PresentationDocument::new_with_settings,
             assert_presentation_document_round_trip,
+            |_, _| {},
+        ),
+        OfficeDocumentKind::Visio => assert_round_trip(
+            path,
+            file_name,
+            "visio",
+            VisioDocument::new_from_file_with_settings(path, eager_open_settings()),
+            VisioDocument::new_with_settings,
+            assert_visio_document_round_trip,
             |_, _| {},
         ),
     }
@@ -172,6 +182,16 @@ pub fn assert_package_file_invalid(path: &Path, file_name: &str) {
                 },
             )
         }
+        OfficeDocumentKind::Visio => {
+            VisioDocument::new_from_file_with_settings(path, eager_open_settings()).and_then(
+                |package| {
+                    package
+                        .visio_document_part()?
+                        .root_element(&package)
+                        .map(|_| ())
+                },
+            )
+        }
     };
 
     assert!(
@@ -248,6 +268,12 @@ pub fn assert_package_file_opens(path: &Path, file_name: &str) {
                 "ppt/presentation.xml"
             );
         }
+        OfficeDocumentKind::Visio => {
+            let package =
+                VisioDocument::new_from_file_with_settings(path, eager_open_settings()).unwrap();
+            let document_part = package.visio_document_part().unwrap();
+            assert_eq!(part_path(&package, &document_part), "visio/document.xml");
+        }
     }
 }
 
@@ -321,6 +347,22 @@ fn assert_presentation_document_round_trip(
         roundtripped,
         original_presentation,
         roundtripped_presentation,
+    );
+}
+
+fn assert_visio_document_round_trip(original: &VisioDocument, roundtripped: &VisioDocument) {
+    let original_document = original.visio_document_part().unwrap();
+    let roundtripped_document = roundtripped.visio_document_part().unwrap();
+    assert_eq!(
+        part_path(original, &original_document),
+        part_path(roundtripped, &roundtripped_document)
+    );
+    assert_package_part_graph_equal(original, roundtripped);
+    assert_part_subgraph_equal(
+        original,
+        roundtripped,
+        original_document,
+        roundtripped_document,
     );
 }
 
@@ -1109,6 +1151,8 @@ struct SchemaFloatRules {
     #[serde(default)]
     compat_attrs: Vec<SchemaFloatAttrRule>,
     texts: Vec<SchemaFloatTextRule>,
+    #[serde(default)]
+    compat_texts: Vec<SchemaFloatTextRule>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -4343,6 +4387,7 @@ fn schema_float_kind_for_text(element_name: &str) -> Option<SchemaFloatKind> {
     schema_float_rules()
         .texts
         .iter()
+        .chain(&schema_float_rules().compat_texts)
         .find(|rule| rule.element == element_name)
         .map(|rule| rule.kind)
 }
