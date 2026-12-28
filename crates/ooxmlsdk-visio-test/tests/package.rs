@@ -124,7 +124,7 @@ fn authored_drawing() -> (VisioDocument, Ids) {
     add_color(&mut package, 1, "#000000").unwrap();
     add_page(&mut package, &mut ids, Some("First"), "8", "10").unwrap();
     add_page(&mut package, &mut ids, Some("Second"), "8", "10").unwrap();
-    add_master(&mut package, &mut ids, Some("Master")).unwrap();
+    add_master(&mut package, &mut ids, Some("Master"), "8", "10").unwrap();
     add_test_author(&mut package, 1);
     (package, ids)
 }
@@ -135,7 +135,7 @@ fn edit_and_validate_drawing(
 ) -> BTreeMap<String, String> {
     add_color(package, 2, "#FFFFFF").unwrap();
     add_page(package, ids, Some("Third"), "8", "10").unwrap();
-    add_master(package, ids, Some("Second master")).unwrap();
+    add_master(package, ids, Some("Second master"), "8", "10").unwrap();
     add_test_author(package, 2);
     let parts = xml_parts(package);
     assert_namespace_valid(&parts, 9);
@@ -145,13 +145,13 @@ fn edit_and_validate_drawing(
 
 #[test]
 fn minimal_drawing_exports_namespace_valid_xml() {
-    let package = minimal_drawing(&mut Ids::new()).unwrap();
+    let package = minimal_drawing(&mut Ids::new(), "8", "10").unwrap();
     assert_namespace_valid(&xml_parts(&package), 3);
 }
 
 #[test]
 fn editing_document_preserves_unrelated_relationship_prefix() {
-    let mut package = minimal_drawing(&mut Ids::new()).unwrap();
+    let mut package = minimal_drawing(&mut Ids::new(), "8", "10").unwrap();
     let part = package.visio_document_part().unwrap();
     part.set_data(
         &mut package,
@@ -207,7 +207,7 @@ fn editing_comments_preserves_unrelated_relationship_prefix() {
 #[test]
 fn adding_page_rejects_relationship_prefix_collision_before_mutation() {
     let mut ids = Ids::new();
-    let mut package = minimal_drawing(&mut ids).unwrap();
+    let mut package = minimal_drawing(&mut ids, "8", "10").unwrap();
     let document = package.visio_document_part().unwrap();
     let pages = document
         .child_part_by_relationship_type::<_, VisioPagesPart>(
@@ -239,7 +239,7 @@ fn minimal_drawing_page_rel_resolves_to_page_contents() {
     for _ in 0..16 {
         ids.page();
     }
-    let mut package = minimal_drawing(&mut ids).unwrap();
+    let mut package = minimal_drawing(&mut ids, "8", "10").unwrap();
     assert_page_relationships(&xml_parts(&package), &[17]);
     add_page(&mut package, &mut ids, Some("Next"), "8", "10").unwrap();
     let parts = xml_parts(&package);
@@ -263,6 +263,25 @@ fn editing_reopened_roots_keeps_namespace_bindings_unique() {
     edit_and_validate_drawing(&mut reopened, &mut ids);
 }
 
+/// Give the elements of unprefixed XML a prefix such as `v:`.
+fn prefix_elements(xml: &str, prefix: &str) -> String {
+    let mut pieces = xml.split('<');
+    let mut output = pieces.next().unwrap_or_default().to_string();
+    for piece in pieces {
+        let (slash, name) = match piece.strip_prefix('/') {
+            Some(name) => ("/", name),
+            None => ("", piece),
+        };
+        output.push('<');
+        output.push_str(slash);
+        if name.starts_with(|first: char| first.is_ascii_alphabetic()) {
+            output.push_str(prefix);
+        }
+        output.push_str(name);
+    }
+    output
+}
+
 #[test]
 fn editing_imported_roots_preserves_namespace_bindings() {
     for (visio_prefix, relationship_prefix, encoded) in [("", "rel", false), ("v", "rel", true)] {
@@ -278,19 +297,22 @@ fn editing_imported_roots_preserves_namespace_bindings() {
                 .root_element()
                 .lookup_namespace_uri(Some("r"))
                 .is_some();
-            *xml = xml.replace(
-                " xmlns:visio=",
-                " xmlns:extra=\"urn:test-extra\" xmlns:visio=",
-            );
+            let default = format!(" xmlns=\"{VISIO}\"");
+            assert!(xml.contains(&default), "{name}: {xml}");
             let (declaration, prefix) = if visio_prefix.is_empty() {
-                ("xmlns=".to_string(), String::new())
+                (default.clone(), String::new())
             } else {
-                (format!("xmlns:{visio_prefix}="), format!("{visio_prefix}:"))
+                let declaration = format!(" xmlns:{visio_prefix}=\"{VISIO}\"");
+                (declaration, format!("{visio_prefix}:"))
             };
+            // Saving an opened part also declares `visio`. An import need not.
             *xml = xml
-                .replace("xmlns:visio=", &declaration)
-                .replace("<visio:", &format!("<{prefix}"))
-                .replace("</visio:", &format!("</{prefix}"));
+                .replace(&format!(" xmlns:visio=\"{VISIO}\""), "")
+                .replace(
+                    &default,
+                    &format!(" xmlns:extra=\"urn:test-extra\"{declaration}"),
+                );
+            *xml = prefix_elements(xml, &prefix);
             *xml = xml
                 .replace("xmlns:r=", &format!("xmlns:{relationship_prefix}="))
                 .replace(" r:", &format!(" {relationship_prefix}:"));
