@@ -291,6 +291,12 @@ fn is_supported_document_path(path: &Path) -> bool {
                     | "potx"
                     | "pptm"
                     | "potm"
+                    | "vsdx"
+                    | "vstx"
+                    | "vssx"
+                    | "vsdm"
+                    | "vstm"
+                    | "vssm"
             )
         })
 }

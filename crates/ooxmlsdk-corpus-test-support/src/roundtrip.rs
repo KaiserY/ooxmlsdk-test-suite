@@ -6,9 +6,11 @@ use std::{
     sync::OnceLock,
 };
 
+use ooxmlsdk::common::SdkError;
 use ooxmlsdk::parts::{
     PartRef, presentation_document::PresentationDocument,
-    spreadsheet_document::SpreadsheetDocument, wordprocessing_document::WordprocessingDocument,
+    spreadsheet_document::SpreadsheetDocument, visio_document::VisioDocument,
+    wordprocessing_document::WordprocessingDocument,
 };
 use ooxmlsdk::schemas::schemas_openxmlformats_org_wordprocessingml_2006_main::BodyChoice;
 use ooxmlsdk::sdk::{OpenSettings, PackageOpenMode, SdkPackage, SdkPart};
@@ -16,12 +18,7 @@ use quick_xml::{Reader, XmlVersion, escape::unescape, events::Event};
 use serde::Deserialize;
 use zip::{CompressionMethod, ZipArchive};
 
-#[derive(Clone, Copy, Debug)]
-enum DocSampleKind {
-    Wordprocessing,
-    Spreadsheet,
-    Presentation,
-}
+use crate::{OfficeDocumentKind, office_document_kind};
 
 fn eager_open_settings() -> OpenSettings {
     OpenSettings {
@@ -31,131 +28,86 @@ fn eager_open_settings() -> OpenSettings {
 }
 
 pub fn assert_package_file_round_trip(path: &Path, file_name: &str) {
-    let kind = doc_sample_kind(file_name);
+    match doc_sample_kind(file_name) {
+        OfficeDocumentKind::Wordprocessing => assert_round_trip(
+            path,
+            file_name,
+            "wordprocessing",
+            WordprocessingDocument::new_from_file_with_settings(path, eager_open_settings()),
+            WordprocessingDocument::new_with_settings,
+            assert_wordprocessing_document_round_trip,
+            clear_deep_recursive_word_tables_for_known_fixture,
+        ),
+        OfficeDocumentKind::Spreadsheet => assert_round_trip(
+            path,
+            file_name,
+            "spreadsheet",
+            SpreadsheetDocument::new_from_file_with_settings(path, eager_open_settings()),
+            SpreadsheetDocument::new_with_settings,
+            assert_spreadsheet_document_round_trip,
+            |_, _| {},
+        ),
+        OfficeDocumentKind::Presentation => assert_round_trip(
+            path,
+            file_name,
+            "presentation",
+            PresentationDocument::new_from_file_with_settings(path, eager_open_settings()),
+            PresentationDocument::new_with_settings,
+            assert_presentation_document_round_trip,
+            |_, _| {},
+        ),
+        OfficeDocumentKind::Visio => assert_round_trip(
+            path,
+            file_name,
+            "visio",
+            VisioDocument::new_from_file_with_settings(path, eager_open_settings()),
+            VisioDocument::new_with_settings,
+            assert_visio_document_round_trip,
+            |_, _| {},
+        ),
+    }
+}
+
+/// Open, save, reopen and save again, comparing each generation.
+/// `before_drop` may trim a package that is about to be dropped.
+fn assert_round_trip<P: SdkPackage>(
+    path: &Path,
+    file_name: &str,
+    document_kind: &str,
+    original: Result<P, SdkError>,
+    reopen: fn(Cursor<Vec<u8>>, OpenSettings) -> Result<P, SdkError>,
+    assert_document: fn(&P, &P),
+    before_drop: fn(&mut P, &str),
+) {
+    let mut original = original.unwrap_or_else(|err| {
+        panic!("round-trip failed for {file_name} while opening original {document_kind} package {path:?}: {err:?}");
+    });
     let original_bytes = fs::read(path).unwrap_or_else(|err| {
         panic!("round-trip failed for {file_name} while reading source package {path:?}: {err}");
     });
+    let reopen = |bytes: &[u8], generation: &str| {
+        reopen(Cursor::new(bytes.to_vec()), eager_open_settings()).unwrap_or_else(|err| {
+            panic!("round-trip failed for {file_name} while reopening {generation} saved {document_kind} package: {err:?}");
+        })
+    };
 
-    match kind {
-        DocSampleKind::Wordprocessing => {
-            let mut original = WordprocessingDocument::new_from_file_with_settings(
-                path,
-                eager_open_settings(),
-            )
-            .unwrap_or_else(|err| {
-        panic!("round-trip failed for {file_name} while opening original wordprocessing package {path:?}: {err:?}");
-      });
-            let first_saved_bytes =
-                save_package_generation(&original, file_name, "wordprocessing", "first");
-            let mut first_reopened = WordprocessingDocument::new_with_settings(
-                Cursor::new(first_saved_bytes.as_slice()),
-                eager_open_settings(),
-            ).unwrap_or_else(|err| {
-        panic!("round-trip failed for {file_name} while reopening first saved wordprocessing package: {err:?}");
-            });
-            assert_wordprocessing_document_round_trip(&original, &first_reopened);
-            assert_doc_sample_zip_equivalent(&original_bytes, &first_saved_bytes, file_name);
-            drop(original_bytes);
-            clear_deep_recursive_word_tables_for_known_fixture(&mut original, file_name);
-            drop(original);
+    let first_saved_bytes = save_package_generation(&original, file_name, document_kind, "first");
+    let mut first_reopened = reopen(&first_saved_bytes, "first");
+    assert_document(&original, &first_reopened);
+    assert_doc_sample_zip_equivalent(&original_bytes, &first_saved_bytes, file_name);
+    drop(original_bytes);
+    before_drop(&mut original, file_name);
+    drop(original);
 
-            let second_saved_bytes =
-                save_package_generation(&first_reopened, file_name, "wordprocessing", "second");
-            let mut second_reopened = WordprocessingDocument::new_with_settings(
-                Cursor::new(second_saved_bytes.as_slice()),
-                eager_open_settings(),
-            )
-            .unwrap_or_else(|err| {
-                panic!("round-trip failed for {file_name} while reopening second saved wordprocessing package: {err:?}");
-            });
-            assert_wordprocessing_document_round_trip(&first_reopened, &second_reopened);
-            clear_deep_recursive_word_tables_for_known_fixture(&mut first_reopened, file_name);
-            clear_deep_recursive_word_tables_for_known_fixture(&mut second_reopened, file_name);
-            drop(first_reopened);
-            drop(second_reopened);
-            assert_sdk_saved_package_stable(&first_saved_bytes, &second_saved_bytes, file_name);
-        }
-        DocSampleKind::Spreadsheet => {
-            let original = SpreadsheetDocument::new_from_file_with_settings(
-                path,
-                eager_open_settings(),
-            )
-            .unwrap_or_else(|err| {
-        panic!("round-trip failed for {file_name} while opening original spreadsheet package {path:?}: {err:?}");
-      });
-            let first_saved_bytes =
-                save_package_generation(&original, file_name, "spreadsheet", "first");
-            let first_reopened = SpreadsheetDocument::new_with_settings(
-                Cursor::new(first_saved_bytes.as_slice()),
-                eager_open_settings(),
-            )
-        .unwrap_or_else(|err| {
-          panic!(
-            "round-trip failed for {file_name} while reopening first saved spreadsheet package: {err:?}"
-          );
-            });
-            assert_spreadsheet_document_round_trip(&original, &first_reopened);
-            assert_doc_sample_zip_equivalent(&original_bytes, &first_saved_bytes, file_name);
-            drop(original_bytes);
-            drop(original);
-
-            let second_saved_bytes =
-                save_package_generation(&first_reopened, file_name, "spreadsheet", "second");
-            let second_reopened = SpreadsheetDocument::new_with_settings(
-                Cursor::new(second_saved_bytes.as_slice()),
-                eager_open_settings(),
-            )
-            .unwrap_or_else(|err| {
-                panic!(
-                    "round-trip failed for {file_name} while reopening second saved spreadsheet package: {err:?}"
-                );
-            });
-            assert_spreadsheet_document_round_trip(&first_reopened, &second_reopened);
-            drop(first_reopened);
-            drop(second_reopened);
-            assert_sdk_saved_package_stable(&first_saved_bytes, &second_saved_bytes, file_name);
-        }
-        DocSampleKind::Presentation => {
-            let original = PresentationDocument::new_from_file_with_settings(
-                path,
-                eager_open_settings(),
-            )
-            .unwrap_or_else(|err| {
-        panic!("round-trip failed for {file_name} while opening original presentation package {path:?}: {err:?}");
-      });
-            let first_saved_bytes =
-                save_package_generation(&original, file_name, "presentation", "first");
-            let first_reopened = PresentationDocument::new_with_settings(
-                Cursor::new(first_saved_bytes.as_slice()),
-                eager_open_settings(),
-            )
-        .unwrap_or_else(|err| {
-          panic!(
-            "round-trip failed for {file_name} while reopening first saved presentation package: {err:?}"
-          );
-            });
-            assert_presentation_document_round_trip(&original, &first_reopened);
-            assert_doc_sample_zip_equivalent(&original_bytes, &first_saved_bytes, file_name);
-            drop(original_bytes);
-            drop(original);
-
-            let second_saved_bytes =
-                save_package_generation(&first_reopened, file_name, "presentation", "second");
-            let second_reopened = PresentationDocument::new_with_settings(
-                Cursor::new(second_saved_bytes.as_slice()),
-                eager_open_settings(),
-            )
-            .unwrap_or_else(|err| {
-                panic!(
-                    "round-trip failed for {file_name} while reopening second saved presentation package: {err:?}"
-                );
-            });
-            assert_presentation_document_round_trip(&first_reopened, &second_reopened);
-            drop(first_reopened);
-            drop(second_reopened);
-            assert_sdk_saved_package_stable(&first_saved_bytes, &second_saved_bytes, file_name);
-        }
-    }
+    let second_saved_bytes =
+        save_package_generation(&first_reopened, file_name, document_kind, "second");
+    let mut second_reopened = reopen(&second_saved_bytes, "second");
+    assert_document(&first_reopened, &second_reopened);
+    before_drop(&mut first_reopened, file_name);
+    before_drop(&mut second_reopened, file_name);
+    drop(first_reopened);
+    drop(second_reopened);
+    assert_sdk_saved_package_stable(&first_saved_bytes, &second_saved_bytes, file_name);
 }
 
 fn save_package_generation<P: SdkPackage>(
@@ -207,7 +159,7 @@ pub fn assert_package_file_invalid(path: &Path, file_name: &str) {
     }
 
     let result = match kind {
-        DocSampleKind::Wordprocessing => {
+        OfficeDocumentKind::Wordprocessing => {
             WordprocessingDocument::new_from_file_with_settings(path, eager_open_settings())
                 .and_then(|package| {
                     package
@@ -216,15 +168,25 @@ pub fn assert_package_file_invalid(path: &Path, file_name: &str) {
                         .map(|_| ())
                 })
         }
-        DocSampleKind::Spreadsheet => {
+        OfficeDocumentKind::Spreadsheet => {
             SpreadsheetDocument::new_from_file_with_settings(path, eager_open_settings())
                 .and_then(|package| package.workbook_part()?.root_element(&package).map(|_| ()))
         }
-        DocSampleKind::Presentation => {
+        OfficeDocumentKind::Presentation => {
             PresentationDocument::new_from_file_with_settings(path, eager_open_settings()).and_then(
                 |package| {
                     package
                         .presentation_part()?
+                        .root_element(&package)
+                        .map(|_| ())
+                },
+            )
+        }
+        OfficeDocumentKind::Visio => {
+            VisioDocument::new_from_file_with_settings(path, eager_open_settings()).and_then(
+                |package| {
+                    package
+                        .visio_document_part()?
                         .root_element(&package)
                         .map(|_| ())
                 },
@@ -278,7 +240,7 @@ pub fn assert_package_file_opens(path: &Path, file_name: &str) {
     let kind = doc_sample_kind(file_name);
 
     match kind {
-        DocSampleKind::Wordprocessing => {
+        OfficeDocumentKind::Wordprocessing => {
             let package =
                 WordprocessingDocument::new_from_file_with_settings(path, eager_open_settings())
                     .unwrap();
@@ -289,14 +251,14 @@ pub fn assert_package_file_opens(path: &Path, file_name: &str) {
                 "word/document.xml"
             );
         }
-        DocSampleKind::Spreadsheet => {
+        OfficeDocumentKind::Spreadsheet => {
             let package =
                 SpreadsheetDocument::new_from_file_with_settings(path, eager_open_settings())
                     .unwrap();
             let workbook_part = package.workbook_part().unwrap();
             assert_eq!(part_path(&package, &workbook_part), "xl/workbook.xml");
         }
-        DocSampleKind::Presentation => {
+        OfficeDocumentKind::Presentation => {
             let package =
                 PresentationDocument::new_from_file_with_settings(path, eager_open_settings())
                     .unwrap();
@@ -305,6 +267,12 @@ pub fn assert_package_file_opens(path: &Path, file_name: &str) {
                 part_path(&package, &presentation_part),
                 "ppt/presentation.xml"
             );
+        }
+        OfficeDocumentKind::Visio => {
+            let package =
+                VisioDocument::new_from_file_with_settings(path, eager_open_settings()).unwrap();
+            let document_part = package.visio_document_part().unwrap();
+            assert_eq!(part_path(&package, &document_part), "visio/document.xml");
         }
     }
 }
@@ -379,6 +347,22 @@ fn assert_presentation_document_round_trip(
         roundtripped,
         original_presentation,
         roundtripped_presentation,
+    );
+}
+
+fn assert_visio_document_round_trip(original: &VisioDocument, roundtripped: &VisioDocument) {
+    let original_document = original.visio_document_part().unwrap();
+    let roundtripped_document = roundtripped.visio_document_part().unwrap();
+    assert_eq!(
+        part_path(original, &original_document),
+        part_path(roundtripped, &roundtripped_document)
+    );
+    assert_package_part_graph_equal(original, roundtripped);
+    assert_part_subgraph_equal(
+        original,
+        roundtripped,
+        original_document,
+        roundtripped_document,
     );
 }
 
@@ -467,34 +451,9 @@ where
     part.path(package).unwrap()
 }
 
-fn doc_sample_kind(file_name: &str) -> DocSampleKind {
-    match Path::new(file_name)
-        .extension()
-        .and_then(|ext| ext.to_str())
-    {
-        Some(ext)
-            if ["docx", "dotx", "docm", "dotm"]
-                .iter()
-                .any(|expected| ext.eq_ignore_ascii_case(expected)) =>
-        {
-            DocSampleKind::Wordprocessing
-        }
-        Some(ext)
-            if ["xlsx", "xltx", "xlsm", "xltm"]
-                .iter()
-                .any(|expected| ext.eq_ignore_ascii_case(expected)) =>
-        {
-            DocSampleKind::Spreadsheet
-        }
-        Some(ext)
-            if ["pptx", "potx", "pptm", "potm"]
-                .iter()
-                .any(|expected| ext.eq_ignore_ascii_case(expected)) =>
-        {
-            DocSampleKind::Presentation
-        }
-        other => panic!("unsupported doc sample extension for {file_name}: {other:?}"),
-    }
+fn doc_sample_kind(file_name: &str) -> OfficeDocumentKind {
+    office_document_kind(file_name)
+        .unwrap_or_else(|| panic!("unsupported doc sample extension for {file_name}"))
 }
 
 fn assert_doc_sample_zip_equivalent(original: &[u8], roundtripped: &[u8], file_name: &str) {
@@ -560,7 +519,10 @@ fn read_original_zip_entries_for_comparison(
     read_zip_entries_with_word_repair(
         bytes,
         file_name,
-        matches!(doc_sample_kind(file_name), DocSampleKind::Wordprocessing),
+        matches!(
+            doc_sample_kind(file_name),
+            OfficeDocumentKind::Wordprocessing
+        ),
     )
 }
 
@@ -1189,6 +1151,8 @@ struct SchemaFloatRules {
     #[serde(default)]
     compat_attrs: Vec<SchemaFloatAttrRule>,
     texts: Vec<SchemaFloatTextRule>,
+    #[serde(default)]
+    compat_texts: Vec<SchemaFloatTextRule>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -4423,6 +4387,7 @@ fn schema_float_kind_for_text(element_name: &str) -> Option<SchemaFloatKind> {
     schema_float_rules()
         .texts
         .iter()
+        .chain(&schema_float_rules().compat_texts)
         .find(|rule| rule.element == element_name)
         .map(|rule| rule.kind)
 }

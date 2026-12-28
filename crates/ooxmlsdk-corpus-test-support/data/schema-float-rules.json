@@ -636,6 +636,61 @@
       "element": "{http://schemas.microsoft.com/office/drawing/2014/chartex}binSize",
       "attr": "val",
       "kind": "double"
+    },
+    {
+      "element": "{http://schemas.microsoft.com/office/visio/2012/main}ForeignData",
+      "attr": "CompressionLevel",
+      "kind": "double"
+    },
+    {
+      "element": "{http://schemas.microsoft.com/office/visio/2012/main}ForeignData",
+      "attr": "ExtentX",
+      "kind": "double"
+    },
+    {
+      "element": "{http://schemas.microsoft.com/office/visio/2012/main}ForeignData",
+      "attr": "ExtentY",
+      "kind": "double"
+    },
+    {
+      "element": "{http://schemas.microsoft.com/office/visio/2012/main}ForeignData",
+      "attr": "ObjectHeight",
+      "kind": "double"
+    },
+    {
+      "element": "{http://schemas.microsoft.com/office/visio/2012/main}ForeignData",
+      "attr": "ObjectWidth",
+      "kind": "double"
+    },
+    {
+      "element": "{http://schemas.microsoft.com/office/visio/2012/main}Page",
+      "attr": "ViewCenterX",
+      "kind": "double"
+    },
+    {
+      "element": "{http://schemas.microsoft.com/office/visio/2012/main}Page",
+      "attr": "ViewCenterY",
+      "kind": "double"
+    },
+    {
+      "element": "{http://schemas.microsoft.com/office/visio/2012/main}Page",
+      "attr": "ViewScale",
+      "kind": "double"
+    },
+    {
+      "element": "{http://schemas.microsoft.com/office/visio/2012/main}Window",
+      "attr": "ViewCenterX",
+      "kind": "double"
+    },
+    {
+      "element": "{http://schemas.microsoft.com/office/visio/2012/main}Window",
+      "attr": "ViewCenterY",
+      "kind": "double"
+    },
+    {
+      "element": "{http://schemas.microsoft.com/office/visio/2012/main}Window",
+      "attr": "ViewScale",
+      "kind": "double"
     }
   ],
   "texts": [
@@ -669,6 +724,24 @@
     },
     {
       "element": "{http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes}r8",
+      "kind": "double"
+    }
+  ],
+  "compat_texts": [
+    {
+      "element": "{http://schemas.microsoft.com/office/visio/2012/main}FooterMargin",
+      "kind": "double"
+    },
+    {
+      "element": "{http://schemas.microsoft.com/office/visio/2012/main}HeaderMargin",
+      "kind": "double"
+    },
+    {
+      "element": "{http://schemas.microsoft.com/office/visio/2012/main}SnapAngle",
+      "kind": "double"
+    },
+    {
+      "element": "{http://schemas.microsoft.com/office/visio/2012/main}TabSplitterPos",
       "kind": "double"
     }
   ]

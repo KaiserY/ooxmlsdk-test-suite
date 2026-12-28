@@ -10,7 +10,7 @@ use std::{
 use ooxmlsdk::{
     parts::{
         presentation_document::PresentationDocument, spreadsheet_document::SpreadsheetDocument,
-        wordprocessing_document::WordprocessingDocument,
+        visio_document::VisioDocument, wordprocessing_document::WordprocessingDocument,
     },
     sdk::{
         FileFormatVersion, MarkupCompatibilityProcessMode, MarkupCompatibilityProcessSettings,
@@ -109,6 +109,12 @@ fn is_office_package(path: &Path) -> bool {
                     | "potm"
                     | "ppsx"
                     | "ppsm"
+                    | "vsdx"
+                    | "vstx"
+                    | "vssx"
+                    | "vsdm"
+                    | "vstm"
+                    | "vssm"
             )
         })
 }
@@ -292,6 +298,16 @@ fn process_package(
             package
                 .save(&mut output)
                 .map_err(|err| format!("save presentation package: {err:?}"))?;
+        }
+        "vsdx" | "vstx" | "vssx" | "vsdm" | "vstm" | "vssm" => {
+            let package = VisioDocument::new_from_file_with_settings(path, settings)
+                .map_err(|err| format!("open visio package: {err:?}"))?;
+            if open_only {
+                return Ok(None);
+            }
+            package
+                .save(&mut output)
+                .map_err(|err| format!("save visio package: {err:?}"))?;
         }
         _ => return Err(format!("unsupported package extension {extension}")),
     }
