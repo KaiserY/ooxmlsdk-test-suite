@@ -10,5 +10,5 @@ license.workspace = true
 doctest = false
 
 [dependencies]
-ooxmlsdk = { workspace = true, features = ["mce"] }
+ooxmlsdk = { workspace = true, features = ["parts"] }
 ooxmlsdk-layout = { workspace = true }

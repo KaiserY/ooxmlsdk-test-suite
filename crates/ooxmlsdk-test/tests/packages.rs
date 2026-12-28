@@ -17,9 +17,7 @@ use ooxmlsdk::parts::{
     workbook_styles_part::WorkbookStylesPart, worksheet_part::WorksheetPart,
 };
 use ooxmlsdk::schemas::opc_relationships::TargetMode;
-#[cfg(feature = "mce")]
 use ooxmlsdk::schemas::schemas_openxmlformats_org_drawingml_2006_main::GraphicDataChoice;
-#[cfg(feature = "mce")]
 use ooxmlsdk::schemas::schemas_openxmlformats_org_presentationml_2006_main::ShapeTreeChoice;
 use ooxmlsdk::schemas::schemas_openxmlformats_org_presentationml_2006_main::{
     Presentation as PmlPresentation, Slide, SlideId, SlideIdList,
@@ -172,7 +170,6 @@ fn conflicting_zip_headers_keep_the_office_document_through_save() {
     }
 }
 
-#[cfg(feature = "mce")]
 fn office_2007_process_all_settings() -> OpenSettings {
     OpenSettings {
         open_mode: PackageOpenMode::Lazy,
@@ -184,7 +181,6 @@ fn office_2007_process_all_settings() -> OpenSettings {
     }
 }
 
-#[cfg(feature = "mce")]
 fn office_2010_process_loaded_settings() -> OpenSettings {
     OpenSettings {
         open_mode: PackageOpenMode::Lazy,
@@ -196,7 +192,6 @@ fn office_2010_process_loaded_settings() -> OpenSettings {
     }
 }
 
-#[cfg(feature = "mce")]
 fn saved_zip_part(bytes: &[u8], part_name: &str) -> String {
     let mut archive = zip::ZipArchive::new(Cursor::new(bytes)).unwrap();
     let mut part = archive.by_name(part_name).unwrap();
@@ -236,7 +231,6 @@ fn empty_body_document() -> Document {
     }
 }
 
-#[cfg(feature = "mce")]
 fn minimal_wordprocessing_package(document_xml: &str) -> Cursor<Vec<u8>> {
     let mut buffer = Cursor::new(Vec::new());
     {
@@ -388,7 +382,6 @@ fn package_entry_data(bytes: Vec<u8>, path: &str) -> Vec<u8> {
     data
 }
 
-#[cfg(feature = "flat-opc")]
 fn flat_opc_part_fragment<'a>(flat_opc: &'a str, name: &str) -> &'a str {
     let name_attr = format!("pkg:name=\"{name}\"");
     let name_index = flat_opc
@@ -401,7 +394,6 @@ fn flat_opc_part_fragment<'a>(flat_opc: &'a str, name: &str) -> &'a str {
 }
 
 #[test]
-#[cfg(feature = "flat-opc")]
 fn wordprocessing_document_loads_minimal_flat_opc_package() {
     // Source: mirrors Open XML SDK FlatOpcExtensions.FromFlatOpcString coverage.
     let flat_opc = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -440,7 +432,6 @@ fn wordprocessing_document_loads_minimal_flat_opc_package() {
 }
 
 #[test]
-#[cfg(feature = "flat-opc")]
 fn wordprocessing_document_flat_opc_reader_and_writer_apis_round_trip() {
     // Source: test/DocumentFormat.OpenXml.Tests/Documents/DocumentTests.FlatOpcTests.cs
     let mut package = WordprocessingDocument::create(WordprocessingDocumentType::Document);
@@ -481,7 +472,6 @@ fn wordprocessing_document_flat_opc_reader_and_writer_apis_round_trip() {
 }
 
 #[test]
-#[cfg(feature = "flat-opc")]
 fn wordprocessing_document_flat_opc_round_trips_xml_and_binary_parts() {
     // Source: aligned with Open XML SDK DocumentTests.FlatOpcTests and SVG/binary Flat OPC coverage.
     let mut package = WordprocessingDocument::create(WordprocessingDocumentType::Document);
@@ -515,7 +505,6 @@ fn wordprocessing_document_flat_opc_round_trips_xml_and_binary_parts() {
 }
 
 #[test]
-#[cfg(feature = "flat-opc")]
 fn wordprocessing_document_flat_opc_writes_alt_chunks_as_binary_parts() {
     // Source: test/DocumentFormat.OpenXml.Packaging.Tests/OpenXmlPackageTests.cs
     //   CanRoundTripWordprocessingDocumentWithAltChunks
@@ -590,7 +579,6 @@ fn wordprocessing_document_flat_opc_writes_alt_chunks_as_binary_parts() {
 }
 
 #[test]
-#[cfg(feature = "flat-opc")]
 fn wordprocessing_document_flat_opc_writes_svg_media_as_xml_part() {
     // Source: test/DocumentFormat.OpenXml.Tests/Documents/WordprocessingDocumentTests.cs
     //   CanSaveSvgToFlatOpc
@@ -671,9 +659,8 @@ fn wordprocessing_part_unload_root_element_matches_openxml_part_test() {
     assert!(main_part.is_root_element_loaded(&package));
 }
 
-#[cfg(feature = "mce")]
 #[test]
-fn process_all_parts_forces_lazy_package_roots_to_load_on_open() {
+fn process_all_parts_loads_lazy_package_roots_on_save() {
     let settings = OpenSettings {
         open_mode: PackageOpenMode::Lazy,
         markup_compatibility_process_settings: MarkupCompatibilityProcessSettings {
@@ -689,10 +676,12 @@ fn process_all_parts_forces_lazy_package_roots_to_load_on_open() {
     let main_part = package.main_document_part().unwrap();
 
     assert_eq!(package.open_settings(), &settings);
+    assert!(!main_part.is_root_element_loaded(&package));
+
+    package.to_package_bytes().unwrap();
     assert!(main_part.is_root_element_loaded(&package));
 }
 
-#[cfg(feature = "mce")]
 #[test]
 fn process_loaded_parts_only_processes_lazy_root_element() {
     let xml = r#"<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml"><w:body><mc:AlternateContent><mc:Choice Requires="w14"><w:p><w:r><w:t>choice</w:t></w:r></w:p></mc:Choice><mc:Fallback><w:p><w:r><w:t>fallback</w:t></w:r></w:p></mc:Fallback></mc:AlternateContent></w:body></w:document>"#;
@@ -723,7 +712,6 @@ fn process_loaded_parts_only_processes_lazy_root_element() {
     );
 }
 
-#[cfg(feature = "mce")]
 #[test]
 fn process_loaded_parts_only_processes_lazy_root_element_mut() {
     let xml = r#"<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml"><w:body><mc:AlternateContent><mc:Choice Requires="w14"><w:p><w:r><w:t>choice</w:t></w:r></w:p></mc:Choice><mc:Fallback><w:p><w:r><w:t>fallback</w:t></w:r></w:p></mc:Fallback></mc:AlternateContent></w:body></w:document>"#;
@@ -747,7 +735,6 @@ fn process_loaded_parts_only_processes_lazy_root_element_mut() {
     assert!(!serialized.contains("<w:t>fallback</w:t>"), "{serialized}");
 }
 
-#[cfg(feature = "mce")]
 #[test]
 fn process_loaded_parts_only_replaces_presentation_shape_tree_choice() {
     let settings = OpenSettings {
@@ -782,7 +769,6 @@ fn process_loaded_parts_only_replaces_presentation_shape_tree_choice() {
     assert!(!serialized.contains(r#"r:dm="rId7""#), "{serialized}");
 }
 
-#[cfg(feature = "mce")]
 #[test]
 fn process_all_parts_selects_typed_model3d_with_raster_preview() {
     let settings = OpenSettings {
@@ -831,7 +817,6 @@ fn process_all_parts_selects_typed_model3d_with_raster_preview() {
     assert!(!serialized.contains("<p:pic"), "{serialized}");
 }
 
-#[cfg(feature = "mce")]
 #[test]
 fn process_all_parts_selects_body_alternate_content_after_round_trip_parse() {
     // Source: test/DocumentFormat.OpenXml.Tests/ofapiTest/MCSupport.cs
@@ -850,7 +835,6 @@ fn process_all_parts_selects_body_alternate_content_after_round_trip_parse() {
         WordprocessingDocument::new_with_settings(minimal_wordprocessing_package(xml), settings)
             .unwrap();
     let main_part = package.main_document_part().unwrap();
-    assert!(main_part.is_root_element_loaded(&package));
     let root = main_part.root_element(&package).unwrap();
     let body = root.body.as_ref().unwrap();
 
@@ -867,7 +851,6 @@ fn process_all_parts_selects_body_alternate_content_after_round_trip_parse() {
     assert!(serialized.contains("<w:t>after</w:t>"));
 }
 
-#[cfg(feature = "mce")]
 #[test]
 fn process_all_parts_selects_alternate_content_with_non_mc_prefix() {
     // Source: Apache POI test-data/document/Bug51170.docx
@@ -892,7 +875,6 @@ fn process_all_parts_selects_alternate_content_with_non_mc_prefix() {
     assert!(serialized.contains("<w:t>after</w:t>"));
 }
 
-#[cfg(feature = "mce")]
 #[test]
 fn process_all_parts_applies_alternate_content_selection_edges() {
     // Source: test/DocumentFormat.OpenXml.Tests/OpenXmlDomTest/MarkupCompatibilityTest.cs
@@ -949,7 +931,6 @@ fn process_all_parts_applies_alternate_content_selection_edges() {
     }
 }
 
-#[cfg(feature = "mce")]
 #[test]
 fn process_all_parts_loads_ignorable_attributes_from_mcdoc_fixture() {
     // Source: test/DocumentFormat.OpenXml.Tests/ofapiTest/MCSupport.cs
@@ -981,32 +962,42 @@ fn process_all_parts_loads_ignorable_attributes_from_mcdoc_fixture() {
     assert!(paragraph.w14_edit_id.is_none());
 }
 
-#[cfg(feature = "mce")]
 #[test]
 fn process_all_parts_rejects_unsupported_must_understand_namespace() {
     // Source: test/DocumentFormat.OpenXml.Tests/ofapiTest/MCSupport.cs
     //   MustUnderstand_Known_NonIgnorableAttributes_FullMode
     let xml = r#"<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" mc:MustUnderstand="w14"><w:body><w:p><w:r><w:t>text</w:t></w:r></w:p></w:body></w:document>"#;
-    let settings = OpenSettings {
-        open_mode: PackageOpenMode::Lazy,
+    let settings = |open_mode| OpenSettings {
+        open_mode,
         markup_compatibility_process_settings: MarkupCompatibilityProcessSettings {
             process_mode: MarkupCompatibilityProcessMode::ProcessAllParts,
             target_file_format_version: FileFormatVersion::Office2007,
         },
         ..Default::default()
     };
+    let open = |open_mode| {
+        WordprocessingDocument::new_with_settings(
+            minimal_wordprocessing_package(xml),
+            settings(open_mode),
+        )
+    };
 
-    let err =
-        WordprocessingDocument::new_with_settings(minimal_wordprocessing_package(xml), settings)
-            .unwrap_err();
-    let err = format!("{err:?}");
-    assert!(
-        err.contains("MustUnderstand") && err.contains("Office2007") && err.contains("2010"),
-        "{err}"
-    );
+    // Eager loading reports the error on open, lazy loading on save.
+    for err in [
+        open(PackageOpenMode::Eager).unwrap_err(),
+        open(PackageOpenMode::Lazy)
+            .unwrap()
+            .to_package_bytes()
+            .unwrap_err(),
+    ] {
+        let err = format!("{err:?}");
+        assert!(
+            err.contains("MustUnderstand") && err.contains("Office2007") && err.contains("2010"),
+            "{err}"
+        );
+    }
 }
 
-#[cfg(feature = "mce")]
 #[test]
 fn process_all_parts_preserves_requested_ignorable_attributes_only() {
     // Source: test/DocumentFormat.OpenXml.Tests/ofapiTest/MCSupport.cs
@@ -1031,7 +1022,6 @@ fn process_all_parts_preserves_requested_ignorable_attributes_only() {
     assert!(!serialized.contains(r#"w14:paraId="12345678""#));
 }
 
-#[cfg(feature = "mce")]
 #[test]
 fn libreoffice_tdf90104_selects_data_validation_fallback_for_office_2007() {
     let path = corpus_file("corpus/LibreOffice/sc/qa/unit/data/xlsx/tdf90104.xlsx");
@@ -1047,7 +1037,6 @@ fn libreoffice_tdf90104_selects_data_validation_fallback_for_office_2007() {
     assert!(worksheet.contains("<formula1>"));
 }
 
-#[cfg(feature = "mce")]
 #[test]
 fn libreoffice_tdf134769_removes_nested_unsupported_controls_without_fallback() {
     let path = corpus_file("corpus/LibreOffice/sc/qa/unit/data/xlsx/tdf134769.xlsx");
@@ -1063,7 +1052,6 @@ fn libreoffice_tdf134769_removes_nested_unsupported_controls_without_fallback() 
     assert!(worksheet.contains("<legacyDrawing"));
 }
 
-#[cfg(feature = "mce")]
 #[test]
 fn libreoffice_fdo78957_selects_wordprocessing_fallbacks_for_office_2007() {
     let path = corpus_file("corpus/LibreOffice/sw/qa/extras/ooxmlexport/data/fdo78957.docx");
@@ -1080,7 +1068,6 @@ fn libreoffice_fdo78957_selects_wordprocessing_fallbacks_for_office_2007() {
     assert!(header.contains("<w:pict"));
 }
 
-#[cfg(feature = "mce")]
 #[test]
 fn apache_poi_style_alternate_content_selects_static_fallbacks() {
     let path = corpus_file("corpus/Apache-POI/test-data/spreadsheet/style-alternate-content.xlsx");
@@ -1098,7 +1085,6 @@ fn apache_poi_style_alternate_content_selects_static_fallbacks() {
     assert!(styles.contains("<dxfs"));
 }
 
-#[cfg(feature = "mce")]
 #[test]
 fn apache_poi_2411_selects_picture_blip_fallback_for_office_2007() {
     let path = corpus_file("corpus/Apache-POI/test-data/slideshow/2411-Performance_Up.pptx");

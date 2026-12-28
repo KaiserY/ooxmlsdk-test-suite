@@ -4,7 +4,6 @@ use std::path::{Path, PathBuf};
 
 use ooxmlsdk::parts::{PartRef, wordprocessing_document::WordprocessingDocument};
 use ooxmlsdk::sdk::CustomXmlPartType;
-#[cfg(feature = "flat-opc")]
 use std::io::Cursor;
 
 fn suite_root() -> PathBuf {
@@ -39,7 +38,6 @@ fn open_xml_sdk_fixture_test_file(path: &str) -> PathBuf {
     path
 }
 
-#[cfg(feature = "flat-opc")]
 fn package_entry_names(bytes: Vec<u8>) -> Vec<String> {
     let mut archive = zip::ZipArchive::new(Cursor::new(bytes)).unwrap();
     let mut names = Vec::new();
@@ -57,7 +55,6 @@ fn package_entry_names(bytes: Vec<u8>) -> Vec<String> {
     names
 }
 
-#[cfg(feature = "flat-opc")]
 fn package_entries(package: &WordprocessingDocument) -> Vec<String> {
     package_entry_names(package.to_package_bytes().unwrap())
 }
@@ -76,7 +73,6 @@ fn custom_xml_part_data(package: &WordprocessingDocument) -> Vec<Vec<u8>> {
 }
 
 #[test]
-#[cfg(feature = "flat-opc")]
 fn flat_opc_fixture_materializes_same_parts_as_hello_world_docx() {
     // Source: ../Open-XML-SDK/test/DocumentFormat.OpenXml.Tests/Documents/FlatOpcAndCloningTests.cs
     //   DocumentsHaveIdenticalParts
@@ -95,7 +91,6 @@ fn flat_opc_fixture_materializes_same_parts_as_hello_world_docx() {
 }
 
 #[test]
-#[cfg(feature = "flat-opc")]
 fn flat_opc_fixture_package_can_be_cloned() {
     // Source: ../Open-XML-SDK/test/DocumentFormat.OpenXml.Tests/Documents/FlatOpcAndCloningTests.cs
     //   CanCloneDocxDocument

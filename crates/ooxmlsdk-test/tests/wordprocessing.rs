@@ -3,14 +3,12 @@ use ooxmlsdk::schemas::schemas_openxmlformats_org_wordprocessingml_2006_main::{
     Hyperlink, HyperlinkChoice, Justification, LevelJustification, Paragraph, ParagraphChoice, Run,
     RunChoice, TabStop, TableJustification, Text, TextDirection,
 };
-#[cfg(not(feature = "mce"))]
 use ooxmlsdk::schemas::schemas_openxmlformats_org_wordprocessingml_2006_main::{
     SdtBlock, SdtPropertiesChoice,
 };
 use ooxmlsdk::sdk::SdkType;
 use ooxmlsdk::simple_type::TwipsMeasureValue;
 use ooxmlsdk_test::{assert_roundtrip, assert_stable_roundtrip, fixtures, trim_xml_declaration};
-#[cfg(not(feature = "mce"))]
 use ooxmlsdk_test::{assert_xml_namespace_prefixes, xml_namespace_prefixes_match};
 
 fn xml_namespace_prefix_matches(
@@ -64,7 +62,6 @@ fn first_hyperlink_run(hyperlink: &Hyperlink) -> &Run {
         .expect("expected hyperlink run")
 }
 
-#[cfg(not(feature = "mce"))]
 fn first_sdt_block(body: &Body) -> &SdtBlock {
     body.body_choice
         .iter()
@@ -117,7 +114,6 @@ fn twips_measure_attr_preserves_universal_measure_variant() {
     assert_eq!(numeric.space, Some(TwipsMeasureValue::Twips(720)));
 }
 
-#[cfg(not(feature = "mce"))]
 fn paragraph_text(paragraph: &Paragraph) -> String {
     let mut text = String::new();
 
@@ -232,7 +228,6 @@ fn body_choice_paragraph(choice: &BodyChoice) -> Option<&Paragraph> {
     }
 }
 
-#[cfg(not(feature = "mce"))]
 fn body_choice_sdt_block(choice: &BodyChoice) -> Option<&SdtBlock> {
     match choice {
         BodyChoice::SdtBlock(sdt) => Some(sdt.as_ref()),
@@ -240,7 +235,6 @@ fn body_choice_sdt_block(choice: &BodyChoice) -> Option<&SdtBlock> {
     }
 }
 
-#[cfg(not(feature = "mce"))]
 fn body_choice_alternate_content(choice: &BodyChoice) -> Option<String> {
     match choice {
         BodyChoice::AlternateContent(alternate_content) => alternate_content.to_xml().ok(),
@@ -248,7 +242,6 @@ fn body_choice_alternate_content(choice: &BodyChoice) -> Option<String> {
     }
 }
 
-#[cfg(not(feature = "mce"))]
 fn body_choice_alternate_content_model(
     choice: &BodyChoice,
 ) -> Option<
@@ -260,12 +253,10 @@ fn body_choice_alternate_content_model(
     }
 }
 
-#[cfg(not(feature = "mce"))]
 fn body_choice_has_bookmark_start(choice: &BodyChoice) -> bool {
     matches!(choice, BodyChoice::BookmarkStart(_))
 }
 
-#[cfg(not(feature = "mce"))]
 fn body_choice_has_bookmark_end(choice: &BodyChoice) -> bool {
     matches!(choice, BodyChoice::BookmarkEnd(_))
 }
@@ -721,7 +712,6 @@ fn document_round_trip_preserves_hello_world_text_from_openxml_asset() {
 }
 
 #[test]
-#[cfg(not(feature = "mce"))]
 fn document_round_trip_preserves_hello_o14_structure_from_openxml_asset() {
     let (parsed, serialized, reparsed) =
         assert_stable_roundtrip::<Document>(fixtures::WORDPROCESSING_DOCUMENT_HELLO_O14_XML);
@@ -753,7 +743,6 @@ fn document_round_trip_preserves_hello_o14_structure_from_openxml_asset() {
 }
 
 #[test]
-#[cfg(not(feature = "mce"))]
 fn document_round_trip_preserves_static_mce_attributes_and_alternate_content() {
     // Source: test/DocumentFormat.OpenXml.Tests/ofapiTest/MCSupport.cs
     //   LoadAttributeTest
@@ -834,7 +823,6 @@ fn document_preserves_known_extension_attribute_from_markup_compatibility_test()
 }
 
 #[test]
-#[cfg(not(feature = "mce"))]
 fn alternate_content_preserves_ignored_unknown_process_content_and_must_understand_metadata() {
     // Source: test/DocumentFormat.OpenXml.Tests/OpenXmlDomTest/MarkupCompatibilityTest.cs
     //   Ignored_UnknownElement_FullMode
@@ -881,7 +869,6 @@ fn alternate_content_preserves_ignored_unknown_process_content_and_must_understa
 }
 
 #[test]
-#[cfg(not(feature = "mce"))]
 fn alternate_content_preserves_xml_space_and_lang_process_content_metadata() {
     // Source: test/DocumentFormat.OpenXml.Tests/OpenXmlDomTest/MarkupCompatibilityTest.cs
     //   ProcessContent_xmlSpace_FullMode
@@ -907,7 +894,6 @@ fn alternate_content_preserves_xml_space_and_lang_process_content_metadata() {
 }
 
 #[test]
-#[cfg(not(feature = "mce"))]
 fn alternate_content_preserves_ignored_known_process_content_metadata() {
     // Source: test/DocumentFormat.OpenXml.Tests/OpenXmlDomTest/MarkupCompatibilityTest.cs
     //   Ignored_KnownElement_FullMode
@@ -932,7 +918,6 @@ fn alternate_content_preserves_ignored_known_process_content_metadata() {
 }
 
 #[test]
-#[cfg(not(feature = "mce"))]
 fn body_alternate_content_without_selected_content_round_trips() {
     // Source: test/DocumentFormat.OpenXml.Tests/OpenXmlDomTest/MarkupCompatibilityTest.cs
     //   NoChoice_NoFallback_FullMode
@@ -995,7 +980,6 @@ fn body_alternate_content_without_selected_content_round_trips() {
 }
 
 #[test]
-#[cfg(not(feature = "mce"))]
 fn body_alternate_content_fallback_preserves_multiple_known_children() {
     // Source: test/DocumentFormat.OpenXml.Tests/OpenXmlDomTest/MarkupCompatibilityTest.cs
     //   MultipleChoice_NoMatches_OneFallback_FullMode
@@ -1078,7 +1062,6 @@ fn comments_round_trip_from_openxml_part_test() {
 }
 
 #[test]
-#[cfg(not(feature = "mce"))]
 fn document_round_trip_preserves_rich_content_and_hyperlinks_from_openxml_asset() {
     let (parsed, serialized, reparsed) =
         assert_stable_roundtrip::<Document>(fixtures::WORDPROCESSING_DOCUMENT_DOCUMENT_XML);

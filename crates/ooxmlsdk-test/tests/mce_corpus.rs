@@ -1,4 +1,4 @@
-#![cfg(feature = "mce")]
+#![cfg(feature = "parts")]
 
 use std::{
     collections::{HashMap, HashSet},

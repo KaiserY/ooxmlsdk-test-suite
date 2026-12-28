@@ -366,23 +366,37 @@ fn worksheet_wrapped_controls_stay_after_added_legacy_drawing() {
     );
 }
 
-#[cfg(feature = "mce")]
+#[cfg(feature = "parts")]
 #[test]
-fn slide_process_mce_promotes_wrapped_timing_from_its_slot() {
+fn slide_mce_promotes_wrapped_timing_from_its_slot() {
+    use ooxmlsdk::parts::presentation_document::PresentationDocument;
     use ooxmlsdk::sdk::{
         FileFormatVersion, MarkupCompatibilityProcessMode, MarkupCompatibilityProcessSettings,
+        OpenSettings,
     };
+    use ooxmlsdk_test::fixtures;
 
     for version in [FileFormatVersion::Office2007, FileFormatVersion::Office2010] {
-        let mut slide = slide(&format!("{TRANSITION}{WRAPPED_TIMING}"))
-            .parse::<Slide>()
+        let mut package = PresentationDocument::new_from_file_with_settings(
+            fixtures::doc_sample_path("mcppt.pptx"),
+            OpenSettings {
+                markup_compatibility_process_settings: MarkupCompatibilityProcessSettings {
+                    process_mode: MarkupCompatibilityProcessMode::ProcessAllParts,
+                    target_file_format_version: version,
+                },
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        let presentation_part = package.presentation_part().unwrap();
+        let slide_part = presentation_part.slide_parts(&package).next().unwrap();
+        slide_part
+            .set_data(
+                &mut package,
+                slide(&format!("{TRANSITION}{WRAPPED_TIMING}")),
+            )
             .unwrap();
-        slide
-            .process_mce(&MarkupCompatibilityProcessSettings {
-                process_mode: MarkupCompatibilityProcessMode::ProcessAllParts,
-                target_file_format_version: version,
-            })
-            .unwrap();
+        let slide = slide_part.root_element(&package).unwrap();
         assert!(slide.alternate_content_0.is_empty() && slide.alternate_content_1.is_empty());
         assert!(
             slide.transition.is_some() && slide.timing.is_some(),

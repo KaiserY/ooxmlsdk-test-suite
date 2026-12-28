@@ -1,27 +1,30 @@
 use std::io::{Cursor, Read};
 
-#[cfg(feature = "mce")]
-use ooxmlsdk::schemas::schemas_openxmlformats_org_drawingml_2006_chart::{
-    ChartSpace, ChartSpaceChoice,
+#[cfg(feature = "parts")]
+use ooxmlsdk::parts::{
+    spreadsheet_document::SpreadsheetDocument, wordprocessing_document::WordprocessingDocument,
 };
+#[cfg(feature = "parts")]
+use ooxmlsdk::schemas::schemas_openxmlformats_org_drawingml_2006_chart::ChartSpaceChoice;
 use ooxmlsdk::schemas::schemas_openxmlformats_org_markup_compatibility_2006::{
     AlternateContent, AlternateContentChoice, Choice, Fallback,
 };
-#[cfg(feature = "mce")]
-use ooxmlsdk::schemas::schemas_openxmlformats_org_spreadsheetml_2006_main::Worksheet;
-#[cfg(feature = "mce")]
+#[cfg(feature = "parts")]
 use ooxmlsdk::schemas::schemas_openxmlformats_org_wordprocessingml_2006_main::ParagraphProperties;
 use ooxmlsdk::schemas::schemas_openxmlformats_org_wordprocessingml_2006_main::{
     BodyChoice, Document, Paragraph,
 };
-#[cfg(feature = "mce")]
+#[cfg(feature = "parts")]
 use ooxmlsdk::schemas::schemas_openxmlformats_org_wordprocessingml_2006_main::{
     ParagraphChoice, RunChoice,
 };
-#[cfg(feature = "mce")]
+#[cfg(feature = "parts")]
 use ooxmlsdk::sdk::{
-    FileFormatVersion, MarkupCompatibilityProcessMode, MarkupCompatibilityProcessSettings, SdkType,
+    FileFormatVersion, MarkupCompatibilityProcessMode, MarkupCompatibilityProcessSettings,
+    OpenSettings, SdkType,
 };
+#[cfg(feature = "parts")]
+use ooxmlsdk_test::read_document_with_mce;
 use ooxmlsdk_test::{assert_stable_roundtrip, assert_xml_namespace_prefixes, fixtures};
 
 fn doc_sample_part(file_name: &str, part_name: &str) -> String {
@@ -58,7 +61,7 @@ fn first_mc_choice(alternate_content: &AlternateContent) -> &Choice {
         .expect("expected mc:Choice")
 }
 
-#[cfg(feature = "mce")]
+#[cfg(feature = "parts")]
 fn microsoft_365_mce_settings() -> MarkupCompatibilityProcessSettings {
     MarkupCompatibilityProcessSettings {
         process_mode: MarkupCompatibilityProcessMode::ProcessAllParts,
@@ -66,13 +69,19 @@ fn microsoft_365_mce_settings() -> MarkupCompatibilityProcessSettings {
     }
 }
 
-#[cfg(feature = "mce")]
+#[cfg(feature = "parts")]
+fn microsoft_365_open_settings() -> OpenSettings {
+    OpenSettings {
+        markup_compatibility_process_settings: microsoft_365_mce_settings(),
+        ..Default::default()
+    }
+}
+
+#[cfg(feature = "parts")]
 #[test]
 fn paragraph_alternate_content_is_replaced_with_typed_run_choice() {
     let xml = r#"<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml"><w:body><w:p><mc:AlternateContent><mc:Choice Requires="w14"><w:r><w:t>choice</w:t></w:r></mc:Choice><mc:Fallback><w:r><w:t>fallback</w:t></w:r></mc:Fallback></mc:AlternateContent></w:p></w:body></w:document>"#;
-    let mut document = xml.parse::<Document>().unwrap();
-
-    document.process_mce(&microsoft_365_mce_settings()).unwrap();
+    let document = read_document_with_mce(xml, microsoft_365_mce_settings()).unwrap();
 
     let paragraph = first_paragraph(&document);
     let serialized = document.to_xml().unwrap();
@@ -90,13 +99,11 @@ fn paragraph_alternate_content_is_replaced_with_typed_run_choice() {
     assert!(!serialized.contains(">fallback<"), "{serialized}");
 }
 
-#[cfg(feature = "mce")]
+#[cfg(feature = "parts")]
 #[test]
 fn run_alternate_content_is_replaced_with_typed_drawing_choice() {
     let xml = r#"<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"><w:body><w:p><w:r><mc:AlternateContent><mc:Choice Requires="wps"><w:drawing/></mc:Choice><mc:Fallback><w:pict/></mc:Fallback></mc:AlternateContent></w:r></w:p></w:body></w:document>"#;
-    let mut document = xml.parse::<Document>().unwrap();
-
-    document.process_mce(&microsoft_365_mce_settings()).unwrap();
+    let document = read_document_with_mce(xml, microsoft_365_mce_settings()).unwrap();
 
     let paragraph = first_paragraph(&document);
     let run = paragraph
@@ -110,15 +117,19 @@ fn run_alternate_content_is_replaced_with_typed_drawing_choice() {
     assert!(matches!(run.run_choice.as_slice(), [RunChoice::Drawing(_)]));
 }
 
-#[cfg(feature = "mce")]
+#[cfg(feature = "parts")]
 #[test]
 fn chart_space_alternate_content_is_replaced_with_typed_style_choice() {
     let xml = r#"<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:c14="http://schemas.microsoft.com/office/drawing/2007/8/2/chart" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:AlternateContent><mc:Choice Requires="c14"><c14:style val="10"/></mc:Choice><mc:Fallback><c:style val="2"/></mc:Fallback></mc:AlternateContent><c:chart><c:plotArea><c:layout/></c:plotArea></c:chart></c:chartSpace>"#;
-    let mut chart_space = xml.parse::<ChartSpace>().unwrap();
-
-    chart_space
-        .process_mce(&microsoft_365_mce_settings())
-        .unwrap();
+    let mut package = WordprocessingDocument::new_from_file_with_settings(
+        fixtures::doc_sample_path("Of16-08.docx"),
+        microsoft_365_open_settings(),
+    )
+    .unwrap();
+    let main_part = package.main_document_part().unwrap();
+    let chart_part = main_part.chart_parts(&package).next().unwrap();
+    chart_part.set_data(&mut package, xml).unwrap();
+    let chart_space = chart_part.root_element(&package).unwrap();
 
     assert!(matches!(
         chart_space.chart_space_choice,
@@ -126,15 +137,19 @@ fn chart_space_alternate_content_is_replaced_with_typed_style_choice() {
     ));
 }
 
-#[cfg(feature = "mce")]
+#[cfg(feature = "parts")]
 #[test]
 fn worksheet_alternate_content_is_dispatched_by_selected_child_qname() {
     let xml = r#"<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><sheetData/><drawing r:id="rId1" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"/><mc:AlternateContent><mc:Choice Requires="x14"><controls/></mc:Choice></mc:AlternateContent></worksheet>"#;
-    let mut worksheet = xml.parse::<Worksheet>().unwrap();
-
-    worksheet
-        .process_mce(&microsoft_365_mce_settings())
-        .unwrap();
+    let mut package = SpreadsheetDocument::new_from_file_with_settings(
+        fixtures::doc_sample_path("Comments.xlsx"),
+        microsoft_365_open_settings(),
+    )
+    .unwrap();
+    let workbook_part = package.workbook_part().unwrap();
+    let worksheet_part = workbook_part.worksheet_parts(&package).next().unwrap();
+    worksheet_part.set_data(&mut package, xml).unwrap();
+    let worksheet = worksheet_part.root_element(&package).unwrap();
 
     assert!(worksheet.controls.is_some());
     assert!(worksheet.alternate_content_0.is_empty());
@@ -159,7 +174,7 @@ fn mcsupport_load_attribute_test() {
     assert!(!serialized.contains(r#"mc:PreserveAttributes="w14:*""#));
 }
 
-#[cfg(feature = "mce")]
+#[cfg(feature = "parts")]
 #[test]
 fn mcsupport_load_preserve_attr() {
     // Source: test/DocumentFormat.OpenXml.Tests/ofapiTest/MCSupport.cs
@@ -172,8 +187,7 @@ fn mcsupport_load_preserve_attr() {
         target_file_format_version: FileFormatVersion::Office2007,
     };
 
-    let mut document = xml.parse::<Document>().unwrap();
-    document.process_mce(&settings).unwrap();
+    let document = read_document_with_mce(xml, settings).unwrap();
     let paragraph = first_paragraph(&document);
 
     assert!(paragraph.w14_edit_id.is_some());
@@ -181,7 +195,7 @@ fn mcsupport_load_preserve_attr() {
     assert!(paragraph.text_id.is_none());
 }
 
-#[cfg(feature = "mce")]
+#[cfg(feature = "parts")]
 #[test]
 fn markup_compatibility_preserve_attributes_namespace_wildcard_on_static_attributes() {
     let xml = r#"<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" mc:Ignorable="w14" mc:PreserveAttributes="w14:*"><w:body><w:p w14:paraId="57290E37" w14:editId="5B733B31" w14:textId="5B733B31"/></w:body></w:document>"#;
@@ -190,8 +204,7 @@ fn markup_compatibility_preserve_attributes_namespace_wildcard_on_static_attribu
         target_file_format_version: FileFormatVersion::Office2007,
     };
 
-    let mut document = xml.parse::<Document>().unwrap();
-    document.process_mce(&settings).unwrap();
+    let document = read_document_with_mce(xml, settings).unwrap();
     let paragraph = first_paragraph(&document);
 
     assert!(paragraph.paragraph_id.is_some());
@@ -199,7 +212,7 @@ fn markup_compatibility_preserve_attributes_namespace_wildcard_on_static_attribu
     assert!(paragraph.text_id.is_some());
 }
 
-#[cfg(feature = "mce")]
+#[cfg(feature = "parts")]
 #[test]
 fn mcsupport_load_ignorable() {
     // Source: test/DocumentFormat.OpenXml.Tests/ofapiTest/MCSupport.cs
@@ -210,8 +223,7 @@ fn mcsupport_load_ignorable() {
         target_file_format_version: FileFormatVersion::Office2007,
     };
 
-    let mut document = xml.parse::<Document>().unwrap();
-    document.process_mce(&settings).unwrap();
+    let document = read_document_with_mce(&xml, settings).unwrap();
     let paragraph = first_paragraph(&document);
 
     assert!(paragraph.w14_edit_id.is_none());
@@ -219,7 +231,7 @@ fn mcsupport_load_ignorable() {
     assert!(paragraph.text_id.is_none());
 }
 
-#[cfg(feature = "mce")]
+#[cfg(feature = "parts")]
 #[test]
 fn markup_compatibility_keeps_supported_static_versioned_namespace_attributes() {
     let xml = r#"<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" mc:Ignorable="w14"><w:body><w:p w14:noSpellErr="1" w14:editId="12345678"/></w:body></w:document>"#;
@@ -228,8 +240,7 @@ fn markup_compatibility_keeps_supported_static_versioned_namespace_attributes() 
         target_file_format_version: FileFormatVersion::Office2010,
     };
 
-    let mut document = xml.parse::<Document>().unwrap();
-    document.process_mce(&settings).unwrap();
+    let document = read_document_with_mce(xml, settings).unwrap();
     let paragraph = first_paragraph(&document);
 
     assert!(paragraph.no_spell_error.is_some());
@@ -237,7 +248,7 @@ fn markup_compatibility_keeps_supported_static_versioned_namespace_attributes() 
 }
 
 #[test]
-#[cfg(feature = "mce")]
+#[cfg(feature = "parts")]
 fn markup_compatibility_ignore_whitespaces_full_mode() {
     // Source: test/DocumentFormat.OpenXml.Tests/OpenXmlDomTest/MarkupCompatibilityTest.cs
     //   Ignore_Whitespaces_FullMode
@@ -246,16 +257,12 @@ fn markup_compatibility_ignore_whitespaces_full_mode() {
         target_file_format_version: FileFormatVersion::Office2007,
     };
     let xml = r#"<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" mc:Ignorable="  &#x9;&#xA;&#xD; "><w:body><w:p w14:editId="5B733B31"/></w:body></w:document>"#;
-    let mut document = xml.parse::<Document>().unwrap();
-
-    document.process_mce(&settings).unwrap();
+    let document = read_document_with_mce(xml, settings).unwrap();
 
     assert!(first_paragraph(&document).w14_edit_id.is_some());
 
     let xml = r#"<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" xmlns:wp14="http://schemas.microsoft.com/office/word/2008/9/16/wordprocessingDrawing" mc:Ignorable="w14&#x9;wp14"><w:body><w:p w14:editId="5B733B31"/></w:body></w:document>"#;
-    let mut document = xml.parse::<Document>().unwrap();
-
-    document.process_mce(&settings).unwrap();
+    let document = read_document_with_mce(xml, settings).unwrap();
 
     assert!(first_paragraph(&document).w14_edit_id.is_none());
 }
@@ -274,7 +281,7 @@ fn markup_compatibility_ignored_known_attribute_full_mode() {
     assert!(serialized.contains(r#"w14:editId="5B733B31""#));
 }
 
-#[cfg(feature = "mce")]
+#[cfg(feature = "parts")]
 #[test]
 fn markup_compatibility_ignored_known_attribute_o12_mode() {
     // Source: test/DocumentFormat.OpenXml.Tests/OpenXmlDomTest/MarkupCompatibilityTest.cs
@@ -285,8 +292,7 @@ fn markup_compatibility_ignored_known_attribute_o12_mode() {
         target_file_format_version: FileFormatVersion::Office2007,
     };
 
-    let mut document = xml.parse::<Document>().unwrap();
-    document.process_mce(&settings).unwrap();
+    let document = read_document_with_mce(xml, settings).unwrap();
 
     let paragraph = first_paragraph(&document);
     assert!(paragraph.paragraph_id.is_none());
@@ -316,7 +322,7 @@ fn markup_compatibility_process_content_ignored_unknown_element_full_mode() {
     assert!(serialized.contains("<uns1:e1uk1>"));
 }
 
-#[cfg(feature = "mce")]
+#[cfg(feature = "parts")]
 #[test]
 fn markup_compatibility_process_content_ignored_known_element_o12_mode() {
     // Source: test/DocumentFormat.OpenXml.Tests/OpenXmlDomTest/MarkupCompatibilityTest.cs
@@ -435,7 +441,7 @@ fn markup_compatibility_preserve_wildcard_with_supported_static_attributes_full_
     assert!(serialized.contains(r#"w14:editId="5B733B31""#));
 }
 
-#[cfg(feature = "mce")]
+#[cfg(feature = "parts")]
 #[test]
 fn markup_compatibility_preserve_ignored_unknown_element_wildcard_o12_mode() {
     // Source: test/DocumentFormat.OpenXml.Tests/OpenXmlDomTest/MarkupCompatibilityTest.cs
@@ -448,8 +454,7 @@ fn markup_compatibility_preserve_ignored_unknown_element_wildcard_o12_mode() {
         target_file_format_version: FileFormatVersion::Office2007,
     };
 
-    let mut document = xml.parse::<Document>().unwrap();
-    document.process_mce(&settings).unwrap();
+    let document = read_document_with_mce(xml, settings).unwrap();
     let paragraph = first_paragraph(&document);
 
     assert!(paragraph.paragraph_id.is_some());
@@ -457,23 +462,22 @@ fn markup_compatibility_preserve_ignored_unknown_element_wildcard_o12_mode() {
     assert!(paragraph.text_id.is_some());
 }
 
-#[cfg(feature = "mce")]
+#[cfg(feature = "parts")]
 fn process_word_document_for_office_2007(xml: &str) -> String {
     process_word_document(xml, FileFormatVersion::Office2007)
 }
 
-#[cfg(feature = "mce")]
+#[cfg(feature = "parts")]
 fn process_word_document(xml: &str, target_file_format_version: FileFormatVersion) -> String {
     let settings = MarkupCompatibilityProcessSettings {
         process_mode: MarkupCompatibilityProcessMode::ProcessAllParts,
         target_file_format_version,
     };
-    let mut document = xml.parse::<Document>().unwrap();
-    document.process_mce(&settings).unwrap();
+    let document = read_document_with_mce(xml, settings).unwrap();
     document.to_xml().unwrap()
 }
 
-#[cfg(feature = "mce")]
+#[cfg(feature = "parts")]
 #[test]
 fn markup_compatibility_preserve_elements_exact_and_wildcard_on_static_children() {
     let document = |preserve: &str| {
@@ -507,7 +511,7 @@ fn markup_compatibility_preserve_elements_exact_and_wildcard_on_static_children(
     assert!(supported.contains("<w14:reflection"));
 }
 
-#[cfg(feature = "mce")]
+#[cfg(feature = "parts")]
 #[test]
 fn markup_compatibility_preserve_elements_targets_one_static_choice_variant() {
     let document = |preserve: &str| {
@@ -531,7 +535,7 @@ fn markup_compatibility_preserve_elements_targets_one_static_choice_variant() {
     assert!(preserved.contains(">after<"));
 }
 
-#[cfg(feature = "mce")]
+#[cfg(feature = "parts")]
 #[test]
 fn markup_compatibility_process_content_promotes_static_choice_children() {
     let xml = r#"<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml"><w:body><mc:AlternateContent><mc:Choice Requires="w" mc:Ignorable="w14" mc:ProcessContent="w14:conflictIns"><w:p><w:r><w:t>before</w:t></w:r><w14:conflictIns w:author="A" w:id="1"><w:r><w:t>inside</w:t></w:r></w14:conflictIns><w:r><w:t>after</w:t></w:r></w:p></mc:Choice></mc:AlternateContent></w:body></w:document>"#;
@@ -544,7 +548,7 @@ fn markup_compatibility_process_content_promotes_static_choice_children() {
     assert!(processed.contains(">after<"));
 }
 
-#[cfg(feature = "mce")]
+#[cfg(feature = "parts")]
 #[test]
 fn markup_compatibility_preserve_elements_scope_does_not_leak_from_selected_choice() {
     let xml = r#"<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" mc:Ignorable="w14"><w:body><mc:AlternateContent><mc:Choice Requires="w" mc:PreserveElements="w14:glow"><w:p><w:r><w:rPr><w14:glow/></w:rPr><w:t>inside choice</w:t></w:r></w:p></mc:Choice></mc:AlternateContent><w:p><w:r><w:rPr><w14:glow/></w:rPr><w:t>after choice</w:t></w:r></w:p></w:body></w:document>"#;
@@ -569,7 +573,7 @@ fn markup_compatibility_must_understand_ignored_unknown_element_full_mode() {
     assert!(serialized.contains(r#"mc:MustUnderstand="w14""#));
 }
 
-#[cfg(feature = "mce")]
+#[cfg(feature = "parts")]
 #[test]
 fn markup_compatibility_must_understand_ignored_unknown_element_o12_mode() {
     // Source: test/DocumentFormat.OpenXml.Tests/OpenXmlDomTest/MarkupCompatibilityTest.cs
@@ -580,10 +584,7 @@ fn markup_compatibility_must_understand_ignored_unknown_element_o12_mode() {
         target_file_format_version: FileFormatVersion::Office2007,
     };
 
-    let mut document = xml.parse::<Document>().unwrap();
-    let processed = document.process_mce(&settings);
-
-    assert!(processed.is_err());
+    assert!(read_document_with_mce(xml, settings).is_err());
 }
 
 #[test]

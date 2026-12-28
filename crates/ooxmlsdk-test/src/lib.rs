@@ -73,3 +73,27 @@ pub fn trim_xml_declaration(xml: &str) -> &str {
         xml
     }
 }
+
+/// Reads `xml` as the main part of a Word package opened with `settings`.
+/// Markup compatibility is applied when a part is loaded, not on a parsed root.
+#[cfg(feature = "parts")]
+pub fn read_document_with_mce(
+    xml: &str,
+    settings: ooxmlsdk::sdk::MarkupCompatibilityProcessSettings,
+) -> Result<
+    ooxmlsdk::schemas::schemas_openxmlformats_org_wordprocessingml_2006_main::Document,
+    ooxmlsdk::common::SdkError,
+> {
+    use ooxmlsdk::parts::wordprocessing_document::WordprocessingDocument;
+
+    let mut package = WordprocessingDocument::new_from_file_with_settings(
+        fixtures::doc_sample_path("HelloWorld.docx"),
+        ooxmlsdk::sdk::OpenSettings {
+            markup_compatibility_process_settings: settings,
+            ..Default::default()
+        },
+    )?;
+    let main_part = package.main_document_part()?;
+    main_part.set_data(&mut package, xml.as_bytes().to_vec())?;
+    main_part.root_element(&package).cloned()
+}

@@ -152,24 +152,24 @@ fn document_preserve_elements_survives_package_edit_save_reopen() {
     assert_eq!(document.space, Some(SpaceProcessingModeValues::Preserve));
 }
 
-#[cfg(feature = "mce")]
+#[cfg(feature = "parts")]
 #[test]
 fn preserve_elements_keeps_modeled_ignorable_children_for_older_office() {
     use ooxmlsdk::sdk::{
         FileFormatVersion, MarkupCompatibilityProcessMode, MarkupCompatibilityProcessSettings,
     };
+    use ooxmlsdk_test::read_document_with_mce;
 
     let xml = r#"<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" mc:Ignorable="w14" mc:PreserveElements="w14:checkbox"><w:body><w:sdt><w:sdtPr><w14:checkbox/></w:sdtPr><w:sdtContent><w:p/></w:sdtContent></w:sdt></w:body></w:document>"#;
     let settings = MarkupCompatibilityProcessSettings {
         process_mode: MarkupCompatibilityProcessMode::ProcessAllParts,
         target_file_format_version: FileFormatVersion::Office2007,
     };
-    let mut preserved = Document::from_bytes(xml.as_bytes()).unwrap();
-    let mut ignored = preserved.clone();
-    ignored.mc_preserve_elements = None;
+    let without_preserve = xml.replace(r#" mc:PreserveElements="w14:checkbox""#, "");
+    assert_ne!(without_preserve, xml);
 
-    preserved.process_mce(&settings).unwrap();
-    ignored.process_mce(&settings).unwrap();
+    let preserved = read_document_with_mce(xml, settings).unwrap();
+    let ignored = read_document_with_mce(&without_preserve, settings).unwrap();
 
     assert!(preserved.to_xml().unwrap().contains("<w14:checkbox"));
     assert!(!ignored.to_xml().unwrap().contains("<w14:checkbox"));

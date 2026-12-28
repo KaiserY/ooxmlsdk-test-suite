@@ -32,7 +32,7 @@ The former in-repository `ooxmlsdk` test crate has been moved into the standalon
 Migration calibration notes:
 
 - `tests/open_xml_sdk_fixtures.rs` adds public Rust assertions from upstream `FlatOpcAndCloningTests.cs` and `SaveAndCloneTests.cs`.
-- Flat OPC tests are gated behind the suite crate's `flat-opc` feature, matching the runtime API surface.
+- Flat OPC tests are gated behind the suite crate's `parts` feature, matching the runtime API surface.
 - Validator union tests now construct optional `Color.val` values explicitly with `Some(...)`, matching the generated Rust schema model while preserving the upstream valid/invalid cases.
 - MCE package tests import `SdkType` explicitly for `to_xml()` calls exposed through the trait.
 - Former `samples` XML files are all source-backed. Files under `snippets/` come from upstream Open XML SDK test literals, and files under `extracted-xml/` are package-part XML extracted from upstream test assets. The former normalized `spreadsheet_workbook_complex01.xml` fixture was removed; the focused workbook test now reads `Complex01.xlsx :: xl/workbook.xml` directly from `corpus/Open-XML-SDK`.
